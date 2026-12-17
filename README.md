@@ -17,4 +17,4 @@ Interface sombre et claire (thème auto), barre d'onglets en bas sur iPhone, bar
 ## Utilisation
 
 Ouvre `index.html` dans un navigateur, ou active GitHub Pages sur la branche `main` (Settings → Pages).
-Hors de Claude, les données sont gardées dans le `localStorage` du navigateur. Utilise « Copier la sauvegarde » / « Importer une sauvegarde » pour les transférer.
+Les données sont gardées dans le navigateur et, une fois connecté (Réglages → Synchronisation), synchronisées entre appareils via Supabase (table `bankroll_items`, protégée par RLS). L’export CSV et la sauvegarde JSON restent disponibles.
