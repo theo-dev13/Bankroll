@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bankroll</title>
-<meta name="claude:search" content="Application de gestion de bankroll et de suivi de paris sportifs, organisée en onglets : tableau de bord, paris, calculateur, mouvements et réglages. On y enregistre ses paris (cote, mise, bookmaker, sport), on les règle gagnés ou perdus et on suit le capital, le ROI et le taux de réussite. Interface noir et blanc avec accents rouge et vert, courbe de bankroll, calculateur Kelly et combiné. Aussi appelé bet tracker.">
+<meta name="theme-color" content="#0e0e0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bankroll">
+<meta name="description" content="Application de gestion de bankroll et de suivi de paris sportifs, organisée en onglets : tableau de bord, paris, calculateur, mouvements et réglages. On y enregistre ses paris (cote, mise, bookmaker, sport), on les règle gagnés ou perdus et on suit le capital, le ROI et le taux de réussite. Interface noir et blanc avec accents rouge et vert, courbe de bankroll, calculateur Kelly et combiné. Aussi appelé bet tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -551,6 +554,5 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',filtered().map(b=>(
 $('mDate').value=today();show();render();boot();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#mvForm input,#mvForm select,#cUnit,#cProb,#cOdds,#cFrac').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
