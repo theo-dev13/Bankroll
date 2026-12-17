@@ -1,0 +1,16 @@
+# Bankroll — gestion de paris sportifs
+
+Application web (un seul fichier `index.html`, sans dépendance) pour suivre sa bankroll et ses paris sportifs.
+
+## Fonctionnalités
+
+- **Tableau de bord** : bankroll actuelle, courbe d'évolution, profit, ROI, taux de réussite, cote moyenne, paris en cours, forme récente et objectif.
+- **Paris** : ajout, modification, duplication et suppression ; règlement en un clic (gagné / perdu), remboursé ou cash out ; filtres par statut, sport, période et recherche.
+- **Statistiques** : profit et ROI par sport, bookmaker, tranche de cote, type de pari et mois ; records.
+- **Calculateur** : taille d'unité, mise Kelly (entier, 1/2, 1/4) avec calcul de la value, cote d'un combiné.
+- **Dépôts et retraits**, **réglages** (bankroll de départ, objectif), export CSV, sauvegarde et import JSON.
+
+## Utilisation
+
+Ouvre `index.html` dans un navigateur, ou active GitHub Pages sur la branche `main` (Settings → Pages).
+Hors de Claude, les données sont gardées dans le `localStorage` du navigateur. Utilise « Copier la sauvegarde » / « Importer une sauvegarde » pour les transférer.
