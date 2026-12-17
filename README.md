@@ -2,6 +2,10 @@
 
 Application web (un seul fichier `index.html`, sans dépendance) pour suivre sa bankroll et ses paris sportifs.
 
+## Design
+
+Interface sombre et claire (thème auto), barre d'onglets en bas sur iPhone, barre latérale sur iPad et ordinateur, graphique interactif de la bankroll (7J à MAX), masquage des montants.
+
 ## Fonctionnalités
 
 - **Tableau de bord** : bankroll actuelle, courbe d'évolution, profit, ROI, taux de réussite, cote moyenne, paris en cours, forme récente et objectif.
