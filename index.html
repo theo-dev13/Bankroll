@@ -1195,8 +1195,8 @@ function hideUI(){
 function renderDash(t){
  countTo($('hBank'),t.avail,money);
  $('hPend').innerHTML=t.pn?`${ic('ticket')}<span><b class="tnum">${money(t.pend)}</b> en jeu sur ${t.pn} pari${t.pn>1?'s':''} en cours</span>`:'';$('hPend').hidden=!t.pn;
- countTo($('kProfit'),t.pr,smoney);$('kProfit').className='v tnum '+cls(t.pr);
- $('kProfitS').textContent=`sur ${money(t.staked)} misés`;
+ const net=t.pr-t.pend;countTo($('kProfit'),net,smoney);$('kProfit').className='v tnum '+cls(net);
+ $('kProfitS').textContent=t.pend?`${smoney(t.pr)} réglés − ${money(t.pend)} en jeu`:`sur ${money(t.staked)} misés`;
  countTo($('kRoi'),t.roi,v=>(v>0.05?'+':'')+dec(v,1)+' %');$('kRoi').className='v tnum '+cls(t.roi);
  $('kWin').textContent=dec(t.win,0)+' %';$('kWL').textContent=`${t.W} gagné${t.W>1?'s':''} · ${t.L} perdu${t.L>1?'s':''}`;
  $('kOdds').textContent=t.avg?dec(t.avg):'–';$('kN').textContent=`${t.n} pari${t.n>1?'s':''} réglé${t.n>1?'s':''}`;
