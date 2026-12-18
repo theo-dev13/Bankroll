@@ -6,6 +6,15 @@ Application web (un seul fichier `index.html`, sans dépendance) pour suivre sa 
 
 Interface sombre et claire (thème auto), barre d'onglets en bas sur iPhone, barre latérale sur iPad et ordinateur, graphique interactif de la bankroll (7J à MAX), masquage des montants.
 
+## Paris combinés
+
+- Une fiche par sélection : sport, compétition, match, date et heure, type de pari (16 marchés, champs adaptés), pronostic, cote, statut.
+- Ajout, duplication, suppression et réorganisation des sélections.
+- Cote totale calculée (produit des cotes), cote finale du bookmaker saisissable (boost, sélections corrélées), mise comptée une seule fois.
+- Règles automatiques : une sélection perdue = combiné perdu ; toutes gagnées = gagné ; remboursée/annulée = cote 1,00 ; tout annulé = mise remboursée ; sinon le combiné reste ouvert. Correction manuelle possible.
+- Freebets, cotes boostées, cash out, détection des doublons, brouillon automatique, historique des résultats.
+- Statistiques : réussite des sélections et des combinés, rentabilité par nombre de sélections, simples vs combinés, championnats, marchés, calendrier mensuel.
+
 ## Fonctionnalités
 
 - **Tableau de bord** : bankroll actuelle, courbe d'évolution, profit, ROI, taux de réussite, cote moyenne, paris en cours, forme récente et objectif.
