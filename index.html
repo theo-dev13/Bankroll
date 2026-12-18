@@ -1423,7 +1423,7 @@ const setSw=(id,v)=>$(id).setAttribute('aria-checked',!!v);
 const decIn=n=>n||n===0?String(+(+n).toFixed(4)).replace('.',','):'';
 
 /* marchés : [clé, libellé, champs, valeurs] */
-const MK=[['','Non précisé','none'],['1n2','Victoire simple (1N2)','ch',['1','N','2']],['dc','Double chance','ch',['1N','12','N2']],['btts','Les deux équipes marquent','ch',['Oui','Non']],['ou','Plus ou moins de buts','ou','2,5'],['scorer','Buteur','pl'],['assist','Passeur décisif','pl'],['shots','Tirs et tirs cadrés','shots'],['corners','Corners','ou','9,5'],['cards','Cartons','ou','3,5'],['hcp','Handicap','hcp'],['cs','Score exact','score'],['pen','Penalty','ch',['Oui','Non']],['head','But de la tête','pl'],['htft','Mi-temps / Fin de match','ch',['1/1','1/N','1/2','N/1','N/N','N/2','2/1','2/N','2/2']],['custom','Pari personnalisé','free'],['other','Autre','free']];
+const MK=[['','Non précisé','none'],['1n2','Victoire simple (1N2)','ch',['1','N','2']],['dc','Double chance','ch',['1N','12','N2']],['btts','Les deux équipes marquent','ch',['Oui','Non']],['ou','Plus ou moins de buts','ou','2,5'],['scorer','Buteur','pl'],['assist','Passeur décisif','pl'],['decisive','Joueur décisif (but ou passe)','pl'],['shots','Tirs et tirs cadrés','shots'],['corners','Corners','ou','9,5'],['cards','Cartons','ou','3,5'],['hcp','Handicap','hcp'],['cs','Score exact','score'],['pen','Penalty','ch',['Oui','Non']],['head','But de la tête','pl'],['htft','Mi-temps / Fin de match','ch',['1/1','1/N','1/2','N/1','N/N','N/2','2/1','2/N','2/2']],['custom','Pari personnalisé','free'],['other','Autre','free']];
 const MKM=Object.fromEntries(MK.map(m=>[m[0],m]));
 const teams=ev=>{const p=String(ev||'').split(/\s+[–—-]\s+|\s+vs\.?\s+/i);return p.length>=2&&p[0].trim()&&p[1].trim()?[p[0].trim(),p[1].trim()]:['domicile','extérieur']};
 function composePick(o,ev){
@@ -1437,6 +1437,7 @@ function composePick(o,ev){
   case 'cards':return x&&y?`${x} de ${y} cartons`:'';
   case 'scorer':return y?`${y} buteur`:'';
   case 'assist':return y?`${y} passeur décisif`:'';
+  case 'decisive':return y?`${y} décisif (but ou passe)`:'';
   case 'head':return y?`${y} marque de la tête`:'';
   case 'shots':return y&&z?`${y} : ${z}+ ${(x||'tirs').toLowerCase()}`:'';
   case 'hcp':return y&&z?`${y} ${z}`:'';
@@ -1667,7 +1668,7 @@ const SCORES_URL=SB+'/functions/v1/bankroll-scores';
 const ANON_JWT='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhlanBpanNhY3hrbWRwaHZid3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDg1MTUsImV4cCI6MjExMTEyNDUxNX0.LRYRP6hEyzu8BZfUCNLlyQUri9NCEOqEVwL2bJRiwTc';
 if(ui.track===undefined)ui.track=true;
 if(ui.auto===undefined)ui.auto=true;
-const LIVE={games:{},link:{},at:0,err:''};
+const LIVE={games:{},link:{},sum:{},at:0,err:''};
 let trackT=null,trackBusy=false;
 const TALIAS={'psg':'paris saint germain','paris sg':'paris saint germain','om':'marseille','olympique de marseille':'marseille','ol':'lyon','olympique lyonnais':'lyon','inter':'internazionale','inter milan':'internazionale','inter milano':'internazionale','ac milan':'milan','bayern':'bayern munich','bayern munchen':'bayern munich','werder breme':'werder bremen','barca':'barcelona','barcelone':'barcelona','fc barcelone':'barcelona','real':'real madrid','atletico':'atletico madrid','atletico de madrid':'atletico madrid','man utd':'manchester united','man united':'manchester united','man city':'manchester city','juve':'juventus','rennes':'stade rennais','naples':'napoli','rome':'roma','as rome':'roma','seville':'sevilla','fc seville':'sevilla','betis':'real betis','tottenham':'tottenham hotspur','spurs':'tottenham hotspur','wolves':'wolverhampton wanderers','monaco':'as monaco','sporting portugal':'sporting cp','sporting lisbonne':'sporting cp','benfica lisbonne':'benfica','bvb':'borussia dortmund','dortmund':'borussia dortmund','leverkusen':'bayer leverkusen','francfort':'eintracht frankfurt','eintracht francfort':'eintracht frankfurt','cologne':'fc koln','mayence':'mainz','stade brestois':'brest','saint etienne':'st etienne','asse':'st etienne','losc':'lille','rc lens':'lens','stade de reims':'reims','rc strasbourg':'strasbourg','ogc nice':'nice','toulouse fc':'toulouse','fc nantes':'nantes','galatasaray sk':'galatasaray','besiktas jk':'besiktas','fenerbahce sk':'fenerbahce','etoile rouge belgrade':'crvena zvezda','ajax amsterdam':'ajax','psv eindhoven':'psv','celtic glasgow':'celtic','rangers glasgow':'rangers','athletic bilbao':'athletic club','la corogne':'deportivo','genes':'genoa','florence':'fiorentina','fiorentina':'fiorentina','turin':'torino','lazio rome':'lazio'};
 const TSTOP=new Set(['fc','cf','ac','as','sc','ss','us','afc','rc','ogc','cd','ud','sd','club','de','calcio','sk','fk','bk','jk','the','sv','1','cp']);
@@ -1732,6 +1733,10 @@ function legRule(o,event){
   case 'htft':{const m=String(o.mx||pk).match(/([12N])\s*\/\s*([12N])/i);return m?{k:'htft',h:m[1].toUpperCase(),f:m[2].toUpperCase()}:null}
   case 'scorer':return(o.my||pk)?{k:'scorer',pl:o.my||pk.replace(/\s*buteur.*$/i,'')}:null;
   case 'head':return(o.my||pk)?{k:'head',pl:o.my||pk}:null;
+  case 'assist':return(o.my||pk)?{k:'assist',pl:o.my||pk.replace(/\s*passeur.*$/i,'')}:null;
+  case 'decisive':return(o.my||pk)?{k:'dec',pl:o.my||pk.replace(/\s*d[ée]cisif.*$/i,'')}:null;
+  case 'shots':{const pl=o.my||'',n=num(o.mz);return pl&&n>0?{k:'shots',pl,kind:/cadr/i.test(o.mx||'')?'sot':'sh',min:n}:null}
+  case 'corners':{const r=o.mx&&o.my?{dir:o.mx==='Plus'?'over':'under',line:num(o.my)}:ouOf(pk);return r?{k:'corners',...r}:null}
   case 'pen':{const x=(o.mx||yn(pk)).toLowerCase();return x?{k:'pen',x}:null}
   case 'cards':{const r=o.mx&&o.my?{dir:o.mx==='Plus'?'over':'under',line:num(o.my)}:ouOf(pk);return r&&r.dir==='over'?{k:'cardsOver',line:r.line}:null}
   case 'hcp':{const s=side(o.my||'');const l=num(String(o.mz||'').replace('+',''));return s&&o.mz&&Math.abs(l%1)===.5?{k:'hcp',s,l}:null}
@@ -1747,6 +1752,8 @@ function legRule(o,event){
 }
 const outcome=(a,b)=>a>b?'1':a<b?'2':'N';
 const plMatch=(want,pl)=>{const w=ttoks(want),p=ttoks(pl);return w.length&&p.length&&(w.at(-1)===p.at(-1)||w.every(t=>p.includes(t)))};
+const findPl=(s,name)=>{const P=s.sum?.players||[];return P.find(p=>plMatch(name,p.n))||P.find(p=>p.ln&&ttoks(p.ln).length&&ttoks(name).at(-1)===ttoks(p.ln).at(-1))||null};
+const NEEDS_SUM=new Set(['assist','dec','shots','corners']);
 /* décide si une sélection est gagnée / perdue, le plus tôt possible */
 function judge(rule,s){
  if(!rule||(!s.live&&!s.final))return null;
@@ -1763,6 +1770,11 @@ function judge(rule,s){
   case 'head':return s.seqOk&&s.gl.some(x=>!x.og&&/header|t[êe]te/i.test(x.t)&&plMatch(rule.pl,x.pl))?'won':null;
   case 'pen':{if(s.pens)return rule.x==='oui'?'won':'lost';return F?(rule.x==='oui'?'lost':'won'):null}
   case 'cardsOver':return s.cards>rule.line?'won':null;
+  case 'assist':case 'dec':case 'shots':{
+   const p=findPl(s,rule.pl);if(!p)return null;
+   const v=rule.k==='assist'?p.a:rule.k==='dec'?p.g+p.a:rule.kind==='sot'?p.sot:p.sh,need=rule.k==='shots'?rule.min:1;
+   if(v>=need)return'won';return F&&s.sumDone&&p.on?'lost':null}
+  case 'corners':{const T=s.sum?.teams;if(!T)return null;const tot=Object.values(T).reduce((a,t)=>a+(t.wonCorners||0),0);if(tot>rule.line)return rule.dir==='over'?'won':'lost';return F&&s.sumDone?(rule.dir==='over'?'lost':'won'):null}
   case 'lead2':{const ml=rule.s===1?s.maxLead1:s.maxLead2,my=rule.s===1?t1:t2;if(s.seqOk&&ml>=2)return'won';if(!F)return null;if(outcome(t1,t2)===String(rule.s))return'won';if(s.seqOk||my<2)return'lost';return null}
  }
  return null;
@@ -1793,13 +1805,21 @@ async function track(){
    const j=await r.json();(j.events||[]).forEach(g=>{LIVE.games[g.id]=g});
   }
   LIVE.at=Date.now();LIVE.err='';
-  const decided=[];LIVE.link={};
+  const decided=[],todo=[];LIVE.link={};
   for(const it of items){
    const m=findGame(it.event,daysFor(it));if(!m)continue;
    const s=readGame(m.g,m.swap);LIVE.link[it.key]=s;
+   todo.push({it,s,rule:legRule(it.l||it.b,it.event)});
+  }
+  const need=[...new Set(todo.filter(x=>x.rule&&NEEDS_SUM.has(x.rule.k)&&(x.s.live||x.s.final)).map(x=>x.s.g.id))];
+  for(let i=0;i<need.length;i+=12){
+   try{const r=await fetch(SCORES_URL+'?events='+need.slice(i,i+12).join(','),{headers:{apikey:SBK,Authorization:'Bearer '+ANON_JWT}});
+    if(r.ok){const j=await r.json();(j.summaries||[]).forEach(x=>{LIVE.sum[x.id]=x})}}catch{}
+  }
+  for(const x of todo){
+   x.s.sum=LIVE.sum[x.s.g.id]||null;x.s.sumDone=!!x.s.sum?.done;
    if(!ui.auto)continue;
-   const o=it.l||it.b,res=judge(legRule(o,it.event),s);
-   if(res)decided.push({it,res,s});
+   const res=judge(x.rule,x.s);if(res)decided.push({it:x.it,res,s:x.s});
   }
   applyDecisions(decided);
  }catch(e){LIVE.err=e.message||'erreur'}
@@ -1843,11 +1863,11 @@ $('trackSw').setAttribute('aria-checked',ui.track);$('autoSw').setAttribute('ari
 
 /* ---------- import d'un ticket (capture ou texte) ---------- */
 const OCR_V='5.1.1';
-const MK_RULES=[[/(2|deux) [ée]quipes? marquent/i,'btts'],[/double chance/i,'dc'],[/r[ée]sultat|vainqueur du match|\b1\s*n\s*2\b/i,'1n2'],[/buteur/i,'scorer'],[/passeur/i,'assist'],[/corner/i,'corners'],[/carton/i,'cards'],[/handicap/i,'hcp'],[/score exact/i,'cs'],[/mi-?\s?temps\s*\/\s*fin|mi-temps.*fin de match/i,'htft'],[/p[ée]nalty/i,'pen'],[/de la t[êe]te/i,'head'],[/tirs/i,'shots'],[/(plus|moins).*(buts?)|nombre de buts|total de buts/i,'ou']];
+const MK_RULES=[[/d[ée]cisif|buteur ou passeur/i,'decisive'],[/(2|deux) [ée]quipes? marquent/i,'btts'],[/double chance/i,'dc'],[/r[ée]sultat|vainqueur du match|\b1\s*n\s*2\b/i,'1n2'],[/buteur/i,'scorer'],[/passeur/i,'assist'],[/corner/i,'corners'],[/carton/i,'cards'],[/handicap/i,'hcp'],[/score exact/i,'cs'],[/mi-?\s?temps\s*\/\s*fin|mi-temps.*fin de match/i,'htft'],[/p[ée]nalty/i,'pen'],[/de la t[êe]te/i,'head'],[/tirs/i,'shots'],[/(plus|moins).*(buts?)|nombre de buts|total de buts/i,'ou']];
 function mapMarket(txt,pick){
  const t=String(txt||'').trim();for(const[re,k]of MK_RULES)if(re.test(t)){const o={market:k,mx:'',my:'',mz:'',mo:''};
   if(k==='btts'&&/^(oui|non)$/i.test(pick))o.mx=pick[0].toUpperCase()+pick.slice(1).toLowerCase();
-  if(['scorer','assist','head'].includes(k))o.my=pick;
+  if(['scorer','assist','head','decisive'].includes(k))o.my=pick;
   if(k==='ou'){const m=String(pick+' '+t).match(/(plus|moins)[^0-9]*(\d+[,.]\d)/i);if(m){o.mx=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();o.my=m[2].replace('.',',')}}
   return o}
  return t?{market:'other',mx:'',my:'',mz:'',mo:t}:{market:'',mx:'',my:'',mz:'',mo:''};

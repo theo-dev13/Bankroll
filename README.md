@@ -18,7 +18,7 @@ Interface sombre et claire (thème auto), barre d'onglets en bas sur iPhone, bar
 
 ## Suivi des scores en direct
 
-Les paris de football en cours sont suivis automatiquement (scores ESPN, via la fonction Supabase `bankroll-scores`). Chaque sélection est validée dès que le résultat est acquis : « Plus de 2,5 buts » au 3e but, buteur dès son but, score exact perdu dès qu'il est dépassé, 1N2 et double chance au coup de sifflet final (temps réglementaire). Désactivable dans Réglages.
+Les paris de football en cours sont suivis automatiquement (scores ESPN, via la fonction Supabase `bankroll-scores`). Chaque sélection est validée dès que le résultat est acquis : « Plus de 2,5 buts » au 3e but, buteur dès son but, score exact perdu dès qu’il est dépassé, passeur et joueur décisif dès leur passe ou leur but, tirs cadrés et corners dès que le seuil est atteint, 1N2 et double chance au coup de sifflet final (temps réglementaire). Désactivable dans Réglages.
 
 
 - **Tableau de bord** : bankroll actuelle, courbe d'évolution, profit, ROI, taux de réussite, cote moyenne, paris en cours, forme récente et objectif.
