@@ -467,6 +467,8 @@ label.btn.dis{opacity:.5;pointer-events:none}
 .lv.on{color:var(--accT);font-weight:600}
 .lv.on i{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:lvp 1.4s ease-in-out infinite}
 @keyframes lvp{50%{opacity:.25}}
+.imp-sh{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--rs);background:var(--card2)}
+.imp-sh .btns{display:flex;gap:6px}
 .imp-f{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hist summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--mut);padding:6px 0}
 .hist div{display:grid;gap:6px;margin-top:6px}
@@ -1899,32 +1901,48 @@ function parseTicket(txt){
  const NOISE=/gouvernement|joueurs-info|parieur|quitter le jeu|appel non|^simple\b.*syst|combin[ée]\s*\(\d|^syst[èe]me$|assurance|^parier$|^valider|cash ?out|^ticket\b|n°\s*\d|^pari (simple|combin)|^mes paris|^historique|^termin[ée]s?$|^partager|^voir (le|les|plus)|^rejouer|^r[ée]utiliser|^\d+ s[ée]lections?$|^combin[ée]( x?\d+)?$|^simple$|^d[ée]tails?$|^pari plac[ée]|^plac[ée] le/i;
  const junk=l=>{const letters=(l.match(/\p{L}/gu)||[]).length;return(letters<2||letters/l.length<.45||/^[A-Z\s]{1,6}$/.test(l))&&!ODD.test(l)};
  const out={legs:[],stake:0,total:0,gains:[],book:/betclic|multiboost|t\.\s*r[ée]g/i.test(txt)?'Betclic':/winamax/i.test(txt)?'Winamax':/unibet/i.test(txt)?'Unibet':/parions ?sport/i.test(txt)?'Parions Sport':/zebet/i.test(txt)?'ZEbet':''};
- let cur=null;
- const blank=()=>({event:'',pre:[],post:[],odds:0,dt:'',st:'wait',score:''});
- const push=()=>{if(cur&&(cur.odds||cur.event))out.legs.push(cur);cur=null};
+ // 1) découpage en éléments : match (E), cote (O), texte (X), date (D), statut (S)
+ const tok=[];
  for(const l of lines){
   let m;
   if(/^mise\b/i.test(l)){const a=l.match(/^mise[^\d€]*(\d+(?:[.,]\d{1,2})?)\s*€/i);if(a)out.stake=num(a[1]);const b=l.match(/€\s*(\d{1,3}[.,]\d{2})\s*$/);if(b)out.total=num(b[1]);continue}
   if(/gains?|multiboost|retour|paiement/i.test(l)){const v=l.match(/(\d[\d\s]*[,.]\d{2})\s*€/);if(v)out.gains.push(money(v[1]));continue}
   if(/^cotes?( totale| finale| combin[ée]e)?\b/i.test(l)){const v=l.match(/(\d+[,.]\d{2})/);if(v)out.total=num(v[1]);continue}
   const st=LEG_WORD.find(([re])=>re.test(l));
-  if(st){if(cur)cur.st=st[1];continue}
+  if(st){tok.push({t:'S',v:st[1]});continue}
   const w=parseWhen(l);
-  if(w&&(l.replace(/[\d\s:h/.,-]/gi,'').length<14||/^(lun|mar|mer|jeu|ven|sam|dim|auj|dem|hier|\d)/i.test(l))){if(cur&&!cur.dt)cur.dt=w;else if(!cur){cur=blank();cur.dt=w}continue}
+  if(w&&(l.replace(/[\d\s:h/.,-]/gi,'').length<14||/^(lun|mar|mer|jeu|ven|sam|dim|auj|dem|hier|\d)/i.test(l))){tok.push({t:'D',v:w});continue}
   if(NOISE.test(l)||junk(l))continue;
-  if((m=l.match(/^[^\p{L}\d]{0,3}\s*(\p{L}.*?)\s+(\d{1,2})\s*[-–—:]\s*(\d{1,2})\s+(\p{L}.*?)(?:\s+[x×✕X])?$/u))&&!ODD.test(l)){push();cur=blank();cur.score=m[2]+'-'+m[3];cur.event=`${m[1].trim()} – ${m[4].trim()}`;continue}
-  if((m=l.match(EV))&&!ODD.test(l)){
-   push();cur=blank();let a=m[1].trim(),b=m[2].trim();const sa=a.match(/\s(\d{1,2})$/),sb=b.match(/^(\d{1,2})\s/);
-   if(sa&&sb){cur.score=sa[1]+'-'+sb[1];a=a.slice(0,sa.index).trim();b=b.slice(sb[0].length).trim()}
-   cur.event=`${a} – ${b}`;continue}
-  if(!cur)cur=blank();
+  if((m=l.match(/^[^\p{L}\d]{0,3}\s*(\p{L}.*?)\s+(\d{1,2})\s*[-–—:]\s*(\d{1,2})\s+(\p{L}.*?)(?:\s+[x×✕X])?$/u))&&!ODD.test(l)){tok.push({t:'E',v:`${m[1].trim()} – ${m[4].trim()}`,sc:m[2]+'-'+m[3]});continue}
+  if((m=l.match(EV))&&!ODD.test(l)){let a=m[1].trim(),b=m[2].trim();tok.push({t:'E',v:`${a} – ${b}`});continue}
   const o=l.match(ODD);
-  if(o){const rest=l.slice(0,o.index).replace(/\b(cote|@)\s*:?\s*$/i,'').trim();
-   if(cur.odds){push();cur=blank()}
-   cur.odds=num(o[1]);if(rest)cur.pre.push(rest);continue}
-  (cur.odds?cur.post:cur.pre).push(l);
+  if(o){tok.push({t:'O',v:num(o[1]),rest:l.slice(0,o.index).replace(/\b(cote|@)\s*:?\s*$/i,'').trim()});continue}
+  tok.push({t:'X',v:l});
  }
- push();
+ // 2) assemblage : match écrit avant (A) ou après (B) le pronostic
+ const build=after=>{
+  const legs=[];let cur=null;
+  const blank=()=>({event:'',pre:[],post:[],odds:0,dt:'',st:'wait',score:''});
+  const push=()=>{if(cur&&(cur.odds||cur.event))legs.push(cur);cur=null};
+  const last=()=>cur||legs.at(-1);
+  for(const k of tok){
+   if(k.t==='S'){const x=last();if(x)x.st=k.v;continue}
+   if(k.t==='D'){const x=after?(cur&&!cur.odds?cur:legs.at(-1)||cur):(cur||null);if(x&&!x.dt)x.dt=k.v;else if(!x){cur=blank();cur.dt=k.v}continue}
+   if(k.t==='E'){
+    if(after){if(cur&&cur.odds&&!cur.event){cur.event=k.v;cur.score=k.sc||'';push()}else{const p=legs.at(-1);if(!cur&&p&&!p.event){p.event=k.v;p.score=k.sc||''}}}
+    else{push();cur=blank();cur.event=k.v;cur.score=k.sc||''}
+    continue}
+   if(!cur)cur=blank();
+   if(k.t==='O'){if(cur.odds){push();cur=blank()}cur.odds=k.v;if(k.rest)cur.pre.push(k.rest);continue}
+   (cur.odds?cur.post:cur.pre).push(k.v);
+  }
+  push();return legs;
+ };
+ const A=build(false),B=build(true),ev=L=>L.filter(x=>x.odds>1&&x.event).length;
+ const iE=tok.map(k=>k.t).lastIndexOf('E'),iO=tok.map(k=>k.t).lastIndexOf('O'),fE=tok.findIndex(k=>k.t==='E'),fO=tok.findIndex(k=>k.t==='O');
+ const eventAfter=iE>iO&&fO>=0&&fO<fE;
+ out.layout=ev(B)>ev(A)||(ev(B)===ev(A)&&eventAfter)?'B':'A';
+ out.legs=out.layout==='B'?B:A;
  out.legs=out.legs.filter(x=>{if(!x.event&&!x.pre.length&&!x.post.length){if(x.odds>1&&!out.total)out.total=x.odds;return false}return x.odds>1&&x.odds<1000}).map(x=>{
   const pre=[...x.pre];
   const isMk=t=>MK_RULES.some(([re])=>re.test(t))||/r[ée]sultat|vainqueur|nombre de|total de|march[ée]|\(t\.?\s*r[ée]g/i.test(t);
@@ -1946,6 +1964,7 @@ function showImp(t,raw){
  e.hidden=false;
  e.innerHTML=`<div class="ch" style="margin:0"><h3>${t.legs.length} sélection${t.legs.length>1?'s':''} trouvée${t.legs.length>1?'s':''}</h3><span class="label">${t.book?esc(t.book)+' · ':''}cote ${dec(t.total>1?t.total:prod)}${t.stake?' · mise '+eur(t.stake):''}</span></div>
  <p class="hint" style="margin:-4px 0 4px">Vérifie, corrige si besoin, et retire ce qui n’est pas une sélection.</p>
+ ${t.legs.length>1?`<div class="imp-sh"><span class="hint">Les matchs ne sont pas en face des bons pronostics ?</span><div class="btns"><button type="button" class="btn ghost sm" data-shift="-1">${ic('up')}Remonter</button><button type="button" class="btn ghost sm" data-shift="1">${ic('down')}Descendre</button></div></div>`:''}
  <button type="button" class="btn pri full" data-use>${ic('check')}Remplir le pari avec ${t.legs.length>1?'ces sélections':'cette sélection'}</button>
  <div class="lgs">${t.legs.map((l,i)=>`<div class="lg open" data-ii="${i}"><div class="lg-b" style="border-top:0">
   <label class="fld"><span>${i+1}. Match</span><input data-ik="event" value="${esc(l.event)}" placeholder="À compléter" autocomplete="off"></label>
@@ -1956,6 +1975,8 @@ function showImp(t,raw){
 }
 $('impRes').addEventListener('input',e=>{const el=e.target.closest('[data-ik]');if(!el||!IMP)return;const l=IMP.legs[+el.closest('[data-ii]').dataset.ii];const k=el.dataset.ik;if(k==='odds')l.odds=num(el.value);else l[k]=el.value});
 $('impRes').addEventListener('click',e=>{
+ const sh=e.target.closest('[data-shift]');
+ if(sh&&IMP){const L=IMP.legs,n=L.length,d=+sh.dataset.shift,ev=L.map(l=>({event:l.event,dt:l.dt}));L.forEach((l,i)=>{const src=ev[(i-d+n)%n];l.event=src.event;l.dt=src.dt});showImp(IMP);toast(d>0?'Matchs décalés vers le bas':'Matchs décalés vers le haut');return}
  const r=e.target.closest('[data-irm]');if(r&&IMP){IMP.legs.splice(+r.dataset.irm,1);showImp(IMP);return}
  if(e.target.closest('[data-use]')&&IMP){const bad=IMP.legs.findIndex(l=>!(l.odds>1));if(bad>=0){toast(`Sélection ${bad+1} : la cote doit être supérieure à 1`);return}if(applyTicket(IMP)){IMP=null;$('impRes').hidden=true;closeSheet($('impDlg'))}}
 });
