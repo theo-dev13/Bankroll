@@ -12,6 +12,7 @@ Interface sombre et claire (thème auto), barre d'onglets en bas sur iPhone, bar
 - Ajout, duplication, suppression et réorganisation des sélections.
 - Cote totale calculée (produit des cotes), cote finale du bookmaker saisissable (boost, sélections corrélées), mise comptée une seule fois.
 - Règles automatiques : une sélection perdue = combiné perdu ; toutes gagnées = gagné ; remboursée/annulée = cote 1,00 ; tout annulé = mise remboursée ; sinon le combiné reste ouvert. Correction manuelle possible.
+- Import d’un ticket depuis une capture d’écran (lecture sur l’appareil, sans service payant) ou depuis le texte copié.
 - Freebets, cotes boostées, cash out, détection des doublons, brouillon automatique, historique des résultats.
 - Statistiques : réussite des sélections et des combinés, rentabilité par nombre de sélections, simples vs combinés, championnats, marchés, calendrier mensuel.
 
