@@ -146,6 +146,7 @@ button.tab{background:transparent;border:0;font:inherit}
 .chg .pill{font-size:13px;padding:2px 8px;border-radius:8px}
 .chg .pos.pill{background:var(--accS)}.chg .neg.pill{background:var(--lossS)}
 .chg .when{color:var(--mut);font-weight:500;font-size:13px}
+.hpend{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--mut)}.hpend svg{width:15px;height:15px}.hpend b{color:var(--ink);font-weight:650}
 .chartw{position:relative;margin:18px -4px 0;height:210px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .chartw svg{display:block;width:100%;height:100%;overflow:visible}
 .chartw .ax{font-size:11px;fill:var(--mut2)}
@@ -607,10 +608,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
  <div class="dash">
   <div class="hero">
    <div class="top">
-    <div class="lb">Bankroll actuelle<button class="ib" type="button" data-hide aria-label="Masquer les montants"><i data-i="eye"></i></button></div>
+    <div class="lb">Solde disponible<button class="ib" type="button" data-hide aria-label="Masquer les montants"><i data-i="eye"></i></button></div>
     <button class="btn pri sm mob" type="button" data-new><i data-i="plus"></i>Nouveau pari</button>
    </div>
    <div class="amount tnum" id="hBank">0,00 €</div>
+   <div class="hpend" id="hPend" hidden></div>
    <div class="chg" id="hChg"></div>
    <div class="chartw" id="chartw"><svg id="chart" role="img" aria-label="Évolution de la bankroll"></svg></div>
    <div class="periods" id="periods" role="group" aria-label="Période">
@@ -1151,7 +1153,7 @@ function totals(){
  const st=bets.filter(settled),pr=st.reduce((a,b)=>a+profit(b),0),staked=st.filter(b=>b.status!=='void').reduce((a,b)=>a+realStake(b),0);
  const W=st.filter(b=>b.status==='won').length,L=st.filter(b=>b.status==='lost').length;
  const pb=bets.filter(b=>!settled(b)),pend=pb.reduce((a,b)=>a+realStake(b),0);
- return{bank:(+cfg.start||0)+dep-wd+pr,pr,staked,roi:staked?pr/staked*100:0,win:W+L?W/(W+L)*100:0,W,L,n:st.length,pend,pn:pb.length,avg:st.length?st.reduce((a,b)=>a+b.odds,0)/st.length:0,dep,wd};
+ return{bank:(+cfg.start||0)+dep-wd+pr,avail:(+cfg.start||0)+dep-wd+pr-pend,pr,staked,roi:staked?pr/staked*100:0,win:W+L?W/(W+L)*100:0,W,L,n:st.length,pend,pn:pb.length,avg:st.length?st.reduce((a,b)=>a+b.odds,0)/st.length:0,dep,wd};
 }
 const byDate=(a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0);
 const uniq=k=>[...new Set(bets.map(b=>b[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -1179,6 +1181,7 @@ addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 function render(){
  const t=totals();
  renderDash(t);renderList();renderMoves(t);calc();
+ if(cur==='accueil')drawChart(false);
  if(cur==='stats')renderStats();
  if(document.activeElement!==$('sStart'))$('sStart').value=cfg.start?dec(+cfg.start).replace(',00',''):'';
  if(document.activeElement!==$('sGoal'))$('sGoal').value=cfg.goal?dec(+cfg.goal).replace(',00',''):'';
@@ -1190,7 +1193,8 @@ function hideUI(){
 }
 
 function renderDash(t){
- countTo($('hBank'),t.bank,money);
+ countTo($('hBank'),t.avail,money);
+ $('hPend').innerHTML=t.pn?`${ic('ticket')}<span><b class="tnum">${money(t.pend)}</b> en jeu sur ${t.pn} pari${t.pn>1?'s':''} en cours</span>`:'';$('hPend').hidden=!t.pn;
  countTo($('kProfit'),t.pr,smoney);$('kProfit').className='v tnum '+cls(t.pr);
  $('kProfitS').textContent=`sur ${money(t.staked)} misés`;
  countTo($('kRoi'),t.roi,v=>(v>0.05?'+':'')+dec(v,1)+' %');$('kRoi').className='v tnum '+cls(t.roi);
@@ -1201,8 +1205,8 @@ function renderDash(t){
  $('today').textContent=longD(today());
  // objectif
  const g=+cfg.goal||0;
- if(g>0){const pc=Math.max(0,Math.min(100,t.bank/g*100)),C=2*Math.PI*26;
-  $('goal').innerHTML=`<div class="goalw"><svg class="ring" viewBox="0 0 64 64"><circle class="tr" cx="32" cy="32" r="26"/><circle class="fl" cx="32" cy="32" r="26" transform="rotate(-90 32 32)" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc/100)}"/><text x="32" y="36" text-anchor="middle" font-size="13" font-weight="650" fill="currentColor">${dec(pc,0)}%</text></svg><div><div class="big tnum">${money(g)}</div><div class="hint">${t.bank>=g?'Objectif atteint':'Encore '+money(g-t.bank)}</div></div></div>`}
+ if(g>0){const pc=Math.max(0,Math.min(100,t.avail/g*100)),C=2*Math.PI*26;
+  $('goal').innerHTML=`<div class="goalw"><svg class="ring" viewBox="0 0 64 64"><circle class="tr" cx="32" cy="32" r="26"/><circle class="fl" cx="32" cy="32" r="26" transform="rotate(-90 32 32)" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc/100)}"/><text x="32" y="36" text-anchor="middle" font-size="13" font-weight="650" fill="currentColor">${dec(pc,0)}%</text></svg><div><div class="big tnum">${money(g)}</div><div class="hint">${t.avail>=g?'Objectif atteint':'Encore '+money(g-t.avail)}</div></div></div>`}
  else $('goal').innerHTML=`<div class="goalw"><span class="ico n" style="width:44px;height:44px">${ic('target')}</span><div><div style="font-weight:600">Aucun objectif</div><div class="hint">Fixe un montant à atteindre dans les réglages.</div></div></div>`;
  // forme
  const last=bets.filter(b=>b.status==='won'||b.status==='lost').sort(byDate).slice(0,12).reverse();
@@ -1222,7 +1226,7 @@ function emptyState(icon,title,text,btn){return `<div class="empty"><span class=
 
 /* ---------- chart ---------- */
 function series(days){
- const ev=[...bets.filter(settled).map(b=>({d:b.date,ts:b.ts||0,v:profit(b)})),...moves.map(m=>({d:m.date,ts:m.ts||0,v:m.type==='dep'?m.amt:-m.amt}))].sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts);
+ const ev=[...bets.filter(settled).map(b=>({d:b.date,ts:b.ts||0,v:profit(b)})),...bets.filter(b=>!settled(b)&&realStake(b)>0).map(b=>({d:b.date,ts:b.ts||0,v:-realStake(b)})),...moves.map(m=>({d:m.date,ts:m.ts||0,v:m.type==='dep'?m.amt:-m.amt}))].sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts);
  if(!ev.length)return null;
  let end=today();if(ev.at(-1).d>end)end=ev.at(-1).d;
  let from;
@@ -1283,7 +1287,7 @@ function scrub(e){
  let tip=$('chartw').querySelector('.tip');if(!tip){tip=document.createElement('div');tip.className='tip';$('chartw').append(tip)}
  tip.textContent=longD(p.d);tip.style.left=Math.max(50,Math.min(r.width-50,px))+'px';
 }
-function endScrub(){if(!CH)return;$('cur').style.display='none';$('chartw').querySelector('.tip')?.remove();const t=totals();$('hBank').textContent=money(t.bank);$('hBank')._v=t.bank;$('hChg').innerHTML=chgHTML(CH.pts[0].v,CH.pts.at(-1).v,PER[+ui.per])}
+function endScrub(){if(!CH)return;$('cur').style.display='none';$('chartw').querySelector('.tip')?.remove();const t=totals();$('hBank').textContent=money(t.avail);$('hBank')._v=t.avail;$('hChg').innerHTML=chgHTML(CH.pts[0].v,CH.pts.at(-1).v,PER[+ui.per])}
 {const w=$('chartw');let down=false;
  w.addEventListener('pointerdown',e=>{down=true;scrub(e)});
  w.addEventListener('pointermove',e=>{if(down||e.pointerType==='mouse')scrub(e)});
