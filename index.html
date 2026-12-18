@@ -974,7 +974,7 @@ function countTo(el,val,fmt){
 }
 
 /* ---------- data (inchangé : clé bankroll.v1) ---------- */
-let bets=[],moves=[],cfg={start:0,goal:0},editing=null,store=null,fStat='',fSport='';
+let bets=[],moves=[],cfg={start:0,goal:0},editing=null,store=null,fStat='pending',fSport='';
 const profit=b=>b.freebet?(b.status==='won'?b.stake*(b.odds-1):b.status==='cashout'?(+b.cash||0):0):b.status==='won'?b.stake*(b.odds-1):b.status==='lost'?-b.stake:b.status==='cashout'?(+b.cash||0)-b.stake:0;
 /* mise réellement engagée : un freebet ne coûte rien */
 const realStake=b=>b.freebet?0:b.stake;
@@ -1169,6 +1169,7 @@ function route(){
  document.querySelectorAll('[data-tab]').forEach(a=>{a.removeAttribute('aria-current');if(a.dataset.tab===tb)a.setAttribute('aria-current','page')});
  document.title=(h==='accueil'?'':ROUTES[h]+' · ')+'Bankroll';
  closeMenu();
+ if(h==='paris'&&changed){fStat='pending';renderList()}
  if(h==='accueil')drawChart(changed);
  if(h==='stats')renderStats();
 }
@@ -1323,7 +1324,7 @@ function betCard(b){if(isCombo(b))return comboCard(b);const p=profit(b),pend=b.s
  ${pend?`<div class="bet-s"><span class="badge pending">En cours</span><div class="qs"><button class="btn sm win" type="button" data-a="won" data-id="${id}">${ic('check')}Gagné</button><button class="btn sm lossb" type="button" data-a="lost" data-id="${id}">${ic('x')}Perdu</button></div></div>`:''}${b.hist?.length?histHTML(b):''}</article>`}
 function renderList(){
  const cnt={'':bets.length,pending:0,won:0,lost:0,other:0};bets.forEach(b=>{if(['void','cashout'].includes(b.status))cnt.other++;else cnt[b.status]++});
- $('segStatus').innerHTML=[['','Tous'],['pending','En cours'],['won','Gagnés'],['lost','Perdus'],['other','Autres']].map(([k,l])=>`<button type="button" class="chip" data-s="${k}" aria-pressed="${k===fStat}">${l}<small>${cnt[k]}</small></button>`).join('');
+ $('segStatus').innerHTML=[['pending','En cours'],['won','Gagnés'],['lost','Perdus'],['other','Autres'],['','Tous']].map(([k,l])=>`<button type="button" class="chip" data-s="${k}" aria-pressed="${k===fStat}">${l}<small>${cnt[k]}</small></button>`).join('');
  const sp=uniq('sport');if(fSport&&!sp.includes(fSport))fSport='';
  $('chips').innerHTML=sp.length>1?[['',bets.length],...sp.map(s=>[s,bets.filter(b=>b.sport===s).length])].map(([s,n])=>`<button type="button" class="chip" data-sp="${esc(s)}" aria-pressed="${s===fSport}">${s?esc(s):'Tous les sports'}<small>${n}</small></button>`).join(''):'';
  $('chips').hidden=sp.length<2;
@@ -1331,7 +1332,7 @@ function renderList(){
  const pr=rows.reduce((a,b)=>a+profit(b),0),st=rows.filter(b=>settled(b)&&b.status!=='void').reduce((a,b)=>a+realStake(b),0);
  $('parisSub').textContent=bets.length?`${bets.length} pari${bets.length>1?'s':''} enregistré${bets.length>1?'s':''}`:'';
  $('sum').innerHTML=bets.length?`<span><b>${rows.length}</b> pari${rows.length>1?'s':''}</span><span>Bénéfice <b class="${cls(pr)}">${smoney(pr)}</b></span><span>ROI <b class="${cls(pr)}">${st?dec(pr/st*100,1):'0'} %</b></span>`:'';
- $('list').innerHTML=!bets.length?`<div class="card" style="grid-column:1/-1">${emptyState('ticket','Aucun pari pour l’instant','Chaque pari ajouté ici alimente ton tableau de bord et tes statistiques.',true)}</div>`:rows.length?rows.map(betCard).join(''):`<div class="card" style="grid-column:1/-1">${emptyState('search','Aucun résultat','Aucun pari ne correspond à ces filtres.')}</div>`;
+ $('list').innerHTML=!bets.length?`<div class="card" style="grid-column:1/-1">${emptyState('ticket','Aucun pari pour l’instant','Chaque pari ajouté ici alimente ton tableau de bord et tes statistiques.',true)}</div>`:rows.length?rows.map(betCard).join(''):`<div class="card" style="grid-column:1/-1">${(fStat==='pending'&&!$('q').value.trim()&&!fSport&&!$('qPeriod').value?emptyState('ticket','Aucun pari en cours','Tes paris réglés sont dans Gagnés, Perdus ou Tous.',true):emptyState('search','Aucun résultat','Aucun pari ne correspond à ces filtres.'))}</div>`;
 }
 $('segStatus').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;fStat=b.dataset.s;renderList()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;fSport=b.dataset.sp;renderList()});
