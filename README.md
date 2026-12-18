@@ -16,7 +16,10 @@ Interface sombre et claire (thème auto), barre d'onglets en bas sur iPhone, bar
 - Freebets, cotes boostées, cash out, détection des doublons, brouillon automatique, historique des résultats.
 - Statistiques : réussite des sélections et des combinés, rentabilité par nombre de sélections, simples vs combinés, championnats, marchés, calendrier mensuel.
 
-## Fonctionnalités
+## Suivi des scores en direct
+
+Les paris de football en cours sont suivis automatiquement (scores ESPN, via la fonction Supabase `bankroll-scores`). Chaque sélection est validée dès que le résultat est acquis : « Plus de 2,5 buts » au 3e but, buteur dès son but, score exact perdu dès qu'il est dépassé, 1N2 et double chance au coup de sifflet final (temps réglementaire). Désactivable dans Réglages.
+
 
 - **Tableau de bord** : bankroll actuelle, courbe d'évolution, profit, ROI, taux de réussite, cote moyenne, paris en cours, forme récente et objectif.
 - **Paris** : ajout, modification, duplication et suppression ; règlement en un clic (gagné / perdu), remboursé ou cash out ; filtres par statut, sport, période et recherche.
