@@ -27,6 +27,37 @@ Les paris de football en cours sont suivis automatiquement (scores ESPN, via la 
 - **Calculateur** : taille d'unité, mise Kelly (entier, 1/2, 1/4) avec calcul de la value, cote d'un combiné.
 - **Dépôts et retraits**, **réglages** (bankroll de départ, objectif), export CSV, sauvegarde et import JSON.
 
+## Gestion du budget
+
+Page **Budget** (menu Plus, Réglages ou carte du tableau de bord) :
+
+- Limites personnalisables : pertes du jour, de la semaine et du mois, dépôts du mois, argent engagé en même temps, mise maximale en euros et en % de la bankroll. Barres vertes, orange (50 %) puis rouges (80 %).
+- Alertes calculées sur tes propres paris : mise inhabituelle, hausse des mises après une défaite, défaites d'affilée, fréquence inhabituelle, limite dépassée, exposition sur un même match.
+- Contrôle à l'enregistrement d'un pari qui dépasse une limite.
+- Pause de 24 h, 48 h, 7 jours, 30 jours ou durée libre. Pendant la pause, seuls les paris déjà placés peuvent être enregistrés. La pause ne bloque pas les bookmakers (utilise leur auto-exclusion ou celle de l'ANJ).
+- Tableau financier : capital initial, solde disponible, argent engagé, capital total, gains potentiels (jamais comptés dans le solde), bénéfice net, dépôts, retraits, solde des freebets, plus forte baisse.
+
+## Synchronisation, sauvegardes et sécurité
+
+- Enregistrement local immédiat (localStorage + copie IndexedDB), synchronisation Supabase automatique, reprise au retour du réseau.
+- Indicateur discret : synchronisé, en attente, hors ligne, erreur. Conflits affichés avec choix de la version à garder, jamais d'écrasement silencieux.
+- Sauvegarde datée automatique chaque jour, avant chaque restauration et avant chaque import. Restauration avec aperçu et confirmation.
+- Export complet en `.json`, import avec aperçu (ajouter ou remplacer), export `.csv` compatible Excel / Numbers.
+- Code de verrouillage (4 ou 6 chiffres, stocké sous forme PBKDF2 salée), verrouillage automatique, attente progressive après 5 erreurs.
+- Face ID / Touch ID par clé d'accès (WebAuthn) avec vérification réelle de la signature, uniquement sur https.
+- Jetons de connexion chiffrés (AES-GCM, clé non exportable du navigateur). Données isolées par utilisateur grâce aux règles RLS de Supabase.
+- Déconnexion des autres appareils.
+- Appli installable et utilisable hors ligne (`sw.js`), avec proposition de mise à jour.
+
+## Statistiques
+
+Filtres combinables (période, dates, sport, championnat, équipe, bookmaker, type, marché, live, simple / combiné, argent réel / freebet), courbes interactives (bankroll, bénéfice cumulé, baisse, ROI), résultat par jour, calendrier, tranches de cotes, marchés, sports, équipes, bookmakers, combinés, live / avant-match et « Mes habitudes ».
+
+- ROI réel = bénéfice des paris en argent réel ÷ mises réelles réglées non annulées.
+- Conversion des freebets = gains nets des freebets ÷ valeur des freebets réglés non annulés.
+- Réussite = gagnés ÷ (gagnés + perdus). Les paris en cours sont exclus.
+- Le bénéfice d'un combiné n'est jamais réparti entre ses sélections.
+
 ## Utilisation
 
 Ouvre `index.html` dans un navigateur, ou active GitHub Pages sur la branche `main` (Settings → Pages).
