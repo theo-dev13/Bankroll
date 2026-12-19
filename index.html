@@ -1162,7 +1162,10 @@ const longD=s=>{const[y,m,d]=String(s).split('-');return d?(+d)+' '+MOL[m-1]+' '
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const STL={pending:'En cours',won:'Gagné',lost:'Perdu',void:'Remboursé',cashout:'Cash out'};
 const cls=v=>v>0?'pos':v<0?'neg':'';
-const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off';
+/* points d'extension pour les modules (js/) */
+const HOOK={},hook=(n,x)=>{for(const f of HOOK[n]||[])try{const r=f(x);if(r!==undefined)x=r}catch(e){console.error(e)}return x};
+const DEMO=(()=>{try{return sessionStorage.getItem('bankroll.demo')==='1'}catch{return false}})();
 
 /* ---------- icons (style Lucide) ---------- */
 const IC={camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',image:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01',clip:'M9 4h6v3H9zM7 5.5H5V21h14V5.5h-2',lock:'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11',shield:'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12l2 2 4-4',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',filter:'M4 5h16l-6 8v6l-4-2v-4z',home:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',list:'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01',plus:'M12 5v14M5 12h14',chart:'M3 3v18h18M8 16v-4M13 16V8M18 16v-7',more:'M5 12h.01M12 12h.01M19 12h.01',calc:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8.5 6.5h7M9 11h.01M12 11h.01M15 11h.01M9 14.5h.01M12 14.5h.01M15 14.5h.01M9 18h.01M12 18h.01M15 18h.01',swap:'M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4',settings:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',eyeoff:'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',x:'M18 6 6 18M6 6l12 12',kebab:'M12 5h.01M12 12h.01M12 19h.01',check:'M20 6 9 17l-5-5',copy:'M9 9h11v11H9zM5 15H4V4h11v1',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6',edit:'M17 3l4 4L8 20H4v-4L17 3z',down:'M12 5v14M5 12l7 7 7-7',up:'M12 19V5M5 12l7-7 7 7',chev:'M9 18l6-6-6-6',back:'M15 18l-6-6 6-6',file:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8',upload:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',ticket:'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4zM13 5v2M13 17v2M13 11v2',target:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',dup:'M8 8h12v12H8zM4 16V4h12',scan:'M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10M7 8h6M7 16h8',sync:'M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5'};
@@ -1196,7 +1199,7 @@ function countTo(el,val,fmt){
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('IndexedDB indisponible'));const r=indexedDB.open('bankroll',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('snaps'))d.createObjectStore('snaps',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>{p=null;rej(r.error)}}));
  const tx=(st,mode,f)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction(st,mode),q=f(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
  return{get:(st,k)=>tx(st,'readonly',s=>s.get(k)),put:(st,v,k)=>tx(st,'readwrite',s=>k===undefined?s.put(v):s.put(v,k)),del:(st,k)=>tx(st,'readwrite',s=>s.delete(k)),all:st=>tx(st,'readonly',s=>s.getAll())}})();
-let mirT;const mirror=()=>{clearTimeout(mirT);mirT=setTimeout(()=>{idb.put('kv',{bets,moves,cfg,t:Date.now()},'data').catch(()=>{});autoSnap()},400)};
+let mirT;const mirror=()=>{if(DEMO)return;clearTimeout(mirT);mirT=setTimeout(()=>{idb.put('kv',{bets,moves,cfg,t:Date.now()},'data').catch(()=>{});autoSnap()},400)};
 /* coffre : secrets chiffrés avec une clé non exportable gardée par le navigateur */
 const vault={k:null,async key(){if(this.k)return this.k;let k=await idb.get('kv','vk');if(!k){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idb.put('kv',k,'vk')}return this.k=k},
  async set(n,o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await this.key(),new TextEncoder().encode(JSON.stringify(o)));await idb.put('kv',{iv,ct},n)},
@@ -1251,19 +1254,22 @@ function logChanges(old,nb){
 }
 const settled=b=>b.status!=='pending';
 
-const LS='bankroll.v1';
+const LS=DEMO?'bankroll.demo.v1':'bankroll.v1';
 const lsLoad=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'{}');bets=d.bets||[];moves=d.moves||[];cfg=d.cfg||cfg}catch{}};
 let lsWarn=0;const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({bets,moves,cfg}))}catch{if(!lsWarn++)toast('Stockage du navigateur plein : exporte une sauvegarde')}mirror()};
 const local={saveBet:b=>{const i=bets.findIndex(x=>x.id===b.id);i<0?bets.push(b):bets[i]=b;lsSave();mark('bet:'+b.id);render();if(b.status==='pending')kickTrack()},delBet:id=>{bets=bets.filter(b=>b.id!==id);lsSave();mark('bet:'+id,1);render()},saveMove:m=>{moves.push(m);lsSave();mark('move:'+m.id);render()},delMove:id=>{moves=moves.filter(m=>m.id!==id);lsSave();mark('move:'+id,1);render()},saveCfg:c=>{cfg=c;lsSave();mark('cfg:cfg');render()}};
+/* ajout et suppression en lot (import massif, annulation) : un seul enregistrement et un seul rendu */
+const bulk={add(list){if(store!==local){list.forEach(b=>store.saveBet(b));return}const ids=new Set(list.map(b=>b.id));bets=bets.filter(b=>!ids.has(b.id)).concat(list);lsSave();list.forEach(b=>mark('bet:'+b.id));render();kickTrack()},
+ del(ids){if(store!==local){ids.forEach(i=>store.delBet(i));return}const S=new Set(ids);bets=bets.filter(b=>!S.has(b.id));lsSave();ids.forEach(i=>mark('bet:'+i,1));render()}};
 const setStore=t=>document.querySelectorAll('[data-store]').forEach(e=>e.textContent=t);
 const goLocal=async()=>{lsLoad();
  if(!localStorage.getItem(LS)){try{const d=await idb.get('kv','data');if(d&&(d.bets?.length||d.moves?.length)){bets=d.bets||[];moves=d.moves||[];cfg=d.cfg||cfg;lsSave();toast('Données récupérées depuis la copie locale')}}catch{}}
- if(!auth){try{auth=await vault.get('auth')}catch{}}else if(localStorage.getItem(AK))saveAuth();
+ if(DEMO){}else if(!auth){try{auth=await vault.get('auth')}catch{}}else if(localStorage.getItem(AK))saveAuth();
  store=local;renderSync();render();renderSec();if(auth)sync();setTimeout(track,600);mirror()};
 /* ---------- synchronisation (Supabase, sans dépendance) ---------- */
 const SB='https://hejpijsacxkmdphvbwzn.supabase.co',SBK='sb_publishable_FlEntPYgU_Qq2rgX4WUg0g__dDuMfJS';
 const AK='bankroll.auth',SK='bankroll.sync';
-let auth=null;try{auth=JSON.parse(localStorage.getItem(AK)||'null')}catch{}
+let auth=null;try{if(!DEMO)auth=JSON.parse(localStorage.getItem(AK)||'null')}catch{}
 const sm={u:{},dels:{},pend:{},conf:{},last:0};try{Object.assign(sm,JSON.parse(localStorage.getItem(SK)||'{}'))}catch{}
 const saveSm=()=>{try{localStorage.setItem(SK,JSON.stringify(sm))}catch{}};
 const saveAuth=()=>{const a=auth;if(!a){try{localStorage.removeItem(AK)}catch{}vault.del('auth').catch(()=>{});return}
@@ -1436,6 +1442,7 @@ function render(){
  if(cur==='stats')renderStats();
  if(document.activeElement!==$('sStart'))$('sStart').value=cfg.start?dec(+cfg.start).replace(',00',''):'';
  if(document.activeElement!==$('sGoal'))$('sGoal').value=cfg.goal?dec(+cfg.goal).replace(',00',''):'';
+ hook('render',t);
 }
 
 function hideUI(){
@@ -2411,7 +2418,7 @@ $('addBack').onclick=()=>{ADD.run++;addStep('choose')};
 $('addManual').onclick=()=>{closeSheet($('addDlg'));setTimeout(()=>openForm(null,0,{fresh:1}),220)};
 $('addDraft').onclick=()=>{closeSheet($('addDlg'));setTimeout(()=>openForm(),220)};
 $('addText').onclick=()=>{$('addTxt').value='';addStep('text');setTimeout(()=>$('addTxt').focus(),100)};
-$('addTxtGo').onclick=()=>{const t=$('addTxt').value.trim();if(!t)return toast('Colle d’abord le texte du ticket');ADD.res=[{T:parseTicket(t,{comps:allComps()}),thumb:'',sharp:999,text:1}];ADD.merge=false;buildTickets();addStep('review');renderReview()};
+$('addTxtGo').onclick=()=>{const t=$('addTxt').value.trim();if(!t)return toast('Colle d’abord le texte du ticket');ADD.res=[{T:hook('ticket',parseTicket(t,{comps:allComps()})),thumb:'',sharp:999,text:1}];ADD.merge=false;buildTickets();addStep('review');renderReview()};
 ['addGal','addCam'].forEach(i=>$(i).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)analyse(f)}));
 /* coller une image */
 $('addPaste').onclick=async()=>{
@@ -2428,7 +2435,7 @@ $('addDlg').addEventListener('drop',e=>{if(ADD.step!=='choose')return;e.preventD
 /* lecture */
 const PHASE={decode:'Ouverture de l’image',engine:'Préparation du moteur de lecture',read:'Lecture du texte',parse:'Analyse du ticket'};
 async function analyse(files){
- files=files.slice(0,10);const run=++ADD.run;ADD.files=files;ADD.res=[];addStep('busy');
+ files=files.slice(0,30);const run=++ADD.run;ADD.files=files;ADD.res=[];addStep('busy');
  $('busyList').innerHTML=files.map((f,i)=>`<div class="bi" data-bi="${i}"><div class="bth"><span class="spin"></span></div><div class="grow"><div class="t1">${files.length>1?`Capture ${i+1}`:'Ta capture'}</div><div class="t2" data-bt>En attente</div><div class="bpr"><i data-bp style="width:0"></i></div></div></div>`).join('');
  const firstLoad=!OCRW.w;let cur=0;
  const set=(i,txt,p)=>{const r=$('busyList').querySelector(`[data-bi="${i}"]`);if(!r)return;if(txt)r.querySelector('[data-bt]').textContent=txt;if(p!=null)r.querySelector('[data-bp]').style.width=Math.round(p*100)+'%'};
@@ -2437,7 +2444,7 @@ async function analyse(files){
  for(let i=0;i<files.length;i++){cur=i;
   try{const r=await readImage(files[i],ph=>{if(run===ADD.run)set(i,PHASE[ph]||'',ph==='decode'?.03:null)});
    if(run!==ADD.run)return;
-   set(i,PHASE.parse,.97);r.T=parseTicket(r.rows,{comps:allComps()});
+   set(i,PHASE.parse,.97);r.T=hook('ticket',parseTicket(r.rows,{comps:allComps()}));
    const th=$('busyList').querySelector(`[data-bi="${i}"] .bth`);th.innerHTML=`<img src="${r.thumb}" alt="">`;
    set(i,r.T.legs.length?`${r.T.legs.length} sélection${r.T.legs.length>1?'s':''} trouvée${r.T.legs.length>1?'s':''}`:'Aucune sélection reconnue',1);ADD.res.push(r)}
   catch(e){if(run!==ADD.run)return;set(i,e.message||'Lecture impossible',1);$('busyList').querySelector(`[data-bi="${i}"]`)?.classList.add('err');ADD.res.push({err:e.message||'Lecture impossible',name:files[i].name});
@@ -2589,7 +2596,7 @@ $('rvSave').onclick=async()=>{
  if(li.length&&!await ask('Limite dépassée',`<p class="hint">Ces paris dépassent tes limites :</p><ul class="hint" style="margin:8px 0 0;padding-left:18px">${li.map(x=>`<li>${x}</li>`).join('')}</ul>`,'Enregistrer quand même',true))return;
  const dups=B.map(b=>[b,findDup(b)]).filter(x=>x[1]);
  if(dups.length&&!await ask('Ticket déjà enregistré ?',`<p class="hint">${dups.map(([b,d])=>`<b>${esc(d.event)}</b> · ${money(d.stake)} à ${dec(d.odds)}, le ${fmtD(d.date)}`).join('<br>')}</p><p class="hint" style="margin-top:8px">L’enregistrer quand même ?</p>`,'Enregistrer quand même'))return;
- B.forEach((b,k)=>{b.ts=Date.now()+k;store.saveBet(b)});
+ B.forEach((b,k)=>{b.ts=Date.now()+k;store.saveBet(b)});hook('saved',{tk:ADD.tk,bets:B});
  addStep('done');$('doneT').textContent=B.length>1?`${B.length} paris enregistrés`:'Pari enregistré';
  $('doneS').textContent=B.length===1?`${B[0].legs?`Combiné · ${B[0].legs.length} sélections`:B[0].event} · ${money(B[0].stake)} à ${dec(B[0].odds)}`:'';
  setTimeout(()=>{if(ADD.step==='done')closeSheet($('addDlg'))},reduce()?700:1300);
@@ -3345,8 +3352,15 @@ document.addEventListener('pointerdown',e=>{
  gleam.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>gleam.remove();
 });
 
+/* ---------- passerelle vers les modules (js/) ---------- */
+window.BR={HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
+ get bets(){return bets},get moves(){return moves},get cfg(){return cfg},get store(){return store},get auth(){return auth},get cur(){return cur},get LIVE(){return LIVE},
+ profit,realStake,potRet,settled,isCombo,comboCalc,totals,byDate,uniq,render,route,drawChart,hideUI,openSheet,closeSheet,ask,openAdd,addStep,analyse,buildTickets,renderReview,ADD,
+ parseTicket:(t,o={})=>hook('ticket',parseTicket(t,{comps:allComps(),...o})),openForm,openDet,openMenu,ROUTES,sameTicket,toEdit,eToBet,importFlow,bulk,MK,BOOKS,closeMenu,findDup,logChanges,normalize,sync:()=>auth?sync(true):Promise.resolve(),track:()=>track(),
+ token,SB,SBK,SCORES_URL,ANON_JWT,nameSim,splitTeams,tnorm,addDays,lockOn,lockNow,download,replaceAll,snap,legRule:(...a)=>legRule(...a),mkLabel:(...a)=>mkLabel(...a)};
 route();render();if(lockOn())lockNow();boot();
 }
 </script>
+<script src="js/app.js" defer></script>
 </body>
 </html>
