@@ -1174,7 +1174,7 @@ const paintIcons=(root=document)=>root.querySelectorAll('i[data-i]').forEach(e=>
 paintIcons();
 
 /* ---------- UI prefs (séparées des données) ---------- */
-const UIK='bankroll.ui';
+const UIK=DEMO?'bankroll.demo.ui':'bankroll.ui';
 const ui={hide:false,theme:'system',per:30};
 try{Object.assign(ui,JSON.parse(localStorage.getItem(UIK)||'{}'))}catch{}
 const saveUi=()=>{try{localStorage.setItem(UIK,JSON.stringify(ui))}catch{}};
@@ -1264,7 +1264,7 @@ const bulk={add(list){if(store!==local){list.forEach(b=>store.saveBet(b));return
  del(ids){if(store!==local){ids.forEach(i=>store.delBet(i));return}const S=new Set(ids);bets=bets.filter(b=>!S.has(b.id));lsSave();ids.forEach(i=>mark('bet:'+i,1));render()}};
 const setStore=t=>document.querySelectorAll('[data-store]').forEach(e=>e.textContent=t);
 const goLocal=async()=>{lsLoad();
- if(!localStorage.getItem(LS)){try{const d=await idb.get('kv','data');if(d&&(d.bets?.length||d.moves?.length)){bets=d.bets||[];moves=d.moves||[];cfg=d.cfg||cfg;lsSave();toast('Données récupérées depuis la copie locale')}}catch{}}
+ if(!DEMO&&!localStorage.getItem(LS)){try{const d=await idb.get('kv','data');if(d&&(d.bets?.length||d.moves?.length)){bets=d.bets||[];moves=d.moves||[];cfg=d.cfg||cfg;lsSave();toast('Données récupérées depuis la copie locale')}}catch{}}
  if(DEMO){}else if(!auth){try{auth=await vault.get('auth')}catch{}}else if(localStorage.getItem(AK))saveAuth();
  store=local;renderSync();render();renderSec();if(auth)sync();setTimeout(track,600);mirror()};
 /* ---------- synchronisation (Supabase, sans dépendance) ---------- */
@@ -3354,7 +3354,7 @@ document.addEventListener('pointerdown',e=>{
 });
 
 /* ---------- passerelle vers les modules (js/) ---------- */
-window.BR={toggleHide,syncTheme,get locked(){return locked},renderDash,HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
+window.BR={lim,limUse,toggleHide,syncTheme,get locked(){return locked},renderDash,HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
  get bets(){return bets},get moves(){return moves},get cfg(){return cfg},get store(){return store},get auth(){return auth},get cur(){return cur},get LIVE(){return LIVE},
  profit,realStake,potRet,settled,isCombo,comboCalc,totals,byDate,uniq,render,route,drawChart,hideUI,openSheet,closeSheet,ask,openAdd,addStep,analyse,buildTickets,renderReview,ADD,
  parseTicket:(t,o={})=>hook('ticket',parseTicket(t,{comps:allComps(),...o})),openForm,openDet,openMenu,ROUTES,sameTicket,toEdit,eToBet,importFlow,bulk,MK,BOOKS,closeMenu,findDup,logChanges,normalize,sync:()=>auth?sync(true):Promise.resolve(),track:()=>track(),
