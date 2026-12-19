@@ -252,3 +252,6 @@ html.demo .main{padding-top:calc(var(--sat) + 54px)}
 @media(min-width:768px){:root{--side:calc(236px + var(--sal))}.side{padding-left:calc(14px + var(--sal))}.main{padding-right:max(32px,calc(var(--sar) + 16px))}}
 @media(min-width:768px) and (max-width:1023px){:root{--side:calc(208px + var(--sal))}.main{padding-right:max(24px,calc(var(--sar) + 16px))}}
 @media(min-width:768px){.side{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}}
+/* texte reconnu (panneau facultatif) */
+.tkraw{margin-top:10px;border-radius:14px;background:var(--card2);padding:0 12px}.tkraw summary{cursor:pointer;padding:11px 0;font-size:13.5px;font-weight:600;color:var(--mut);list-style-position:inside}
+.tkraw pre{margin:0 0 12px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);-webkit-user-select:text;user-select:text}

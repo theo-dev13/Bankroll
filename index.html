@@ -1010,6 +1010,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
     <div class="li"><span class="ico g"><i data-i="chart"></i></span><div class="grow"><div class="t1">Suivi des scores en direct</div><div class="t2" id="trackInfo">Football uniquement · résultats ESPN.</div></div><button class="sw" type="button" role="switch" id="trackSw" aria-label="Suivi des scores en direct" aria-checked="true"></button></div>
     <div class="li"><span class="ico g"><i data-i="check"></i></span><div class="grow"><div class="t1">Valider automatiquement</div><div class="t2">Gagné ou perdu dès que le score le permet</div></div><button class="sw" type="button" role="switch" id="autoSw" aria-label="Valider automatiquement" aria-checked="true"></button></div>
     <div class="li"><span class="ico n"><i data-i="eyeoff"></i></span><div class="grow"><div class="t1">Masquer les montants</div><div class="t2">Les pourcentages restent visibles</div></div><button class="sw" type="button" role="switch" id="hideSw" aria-label="Masquer les montants" aria-checked="false"></button></div>
+    <div class="li"><span class="ico n"><i data-i="scan"></i></span><div class="grow"><div class="t1">Lecture des captures : délai maximal</div><div class="t2">Au-delà, la lecture s’arrête et garde ce qui a déjà été lu</div></div><select id="ocrT" aria-label="Délai maximal de lecture d’une capture" class="selx"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="240">4 min</option></select></div>
    </div>
   </div>
   <div>
@@ -1113,6 +1114,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
   </section>
   <section data-step="text" class="stack" hidden>
    <label class="fld"><span>Texte du ticket</span><textarea id="addTxt" rows="9" placeholder="Dans Photos, appuie longuement sur le texte de ta capture, « Tout sélectionner », « Copier », puis colle ici."></textarea></label>
+   <button type="button" class="btn ghost full" id="addTxtPaste">Coller depuis le presse-papiers</button>
    <button type="button" class="btn pri full" id="addTxtGo">Analyser le texte</button>
   </section>
   <section data-step="busy" class="stack" hidden>
@@ -1146,6 +1148,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
 <div class="menu" id="menu" role="menu" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="js/ticket.js"></script>
+<script src="js/ocr.js"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -2154,253 +2158,8 @@ for(const id of['trackSw','autoSw'])$(id).onclick=()=>{const k=id==='trackSw'?'t
 $('trackSw').setAttribute('aria-checked',ui.track);$('autoSw').setAttribute('aria-checked',ui.auto);
 
 
-/* ---------- lecture des images de tickets (sur l'appareil, sans envoi) ---------- */
-const OCR_V='5.1.1',HEIC_V='0.0.4',CDN='https://cdn.jsdelivr.net/npm/';
-const ocrErr=(m,code)=>Object.assign(new Error(m),{code});
-const loadScript=(src,test)=>new Promise((res,rej)=>{if(test())return res();const sc=document.createElement('script');sc.src=src;sc.crossOrigin='anonymous';sc.onload=()=>test()?res():rej(ocrErr('Outil de lecture incomplet','load'));sc.onerror=()=>{sc.remove();rej(ocrErr(navigator.onLine?'Impossible de télécharger l’outil de lecture. Réessaie dans un instant.':'Pas de connexion : la première lecture a besoin d’internet pour télécharger l’outil (quelques Mo).','net'))};document.head.append(sc)});
-let ocrP=null;const loadOCR=()=>ocrP||(ocrP=loadScript(`${CDN}tesseract.js@${OCR_V}/dist/tesseract.min.js`,()=>!!window.Tesseract).catch(e=>{ocrP=null;throw e}));
-const OCRW={w:null,p:null,t:0,log:null,
- get(){clearTimeout(this.t);if(this.w)return Promise.resolve(this.w);if(this.p)return this.p;
-  this.p=loadOCR().then(()=>Tesseract.createWorker('fra',1,{workerPath:`${CDN}tesseract.js@${OCR_V}/dist/worker.min.js`,corePath:`${CDN}tesseract.js-core@${OCR_V}`,langPath:`${CDN}@tesseract.js-data/fra@1.0.0/4.0.0_best_int`,gzip:true,logger:m=>this.log?.(m),errorHandler:()=>{}}))
-   .then(async w=>{await w.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'});this.w=w;this.p=null;return w})
-   .catch(e=>{this.p=null;throw e.code?e:ocrErr(navigator.onLine?'Le moteur de lecture n’a pas pu démarrer sur ce navigateur. Ferme d’autres onglets puis réessaie.':'Pas de connexion : la première lecture a besoin d’internet.','init')});
-  return this.p},
- release(){clearTimeout(this.t);this.t=setTimeout(async()=>{const w=this.w;this.w=null;try{await w?.terminate()}catch{}},120e3)},
- async kill(){clearTimeout(this.t);const w=this.w;this.w=null;try{await w?.terminate()}catch{}}};
-/* décodage : PNG, JPEG, WEBP, HEIC (natif dans Safari, sinon convertisseur gratuit) */
-const isHeic=f=>/image\/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
-async function decodeImage(file){
- if(!file||!file.size)throw ocrErr('Fichier vide ou illisible.','fmt');
- if(file.size>45e6)throw ocrErr('Image trop lourde (plus de 45 Mo).','size');
- if(file.type&&!/^image\//.test(file.type)&&!isHeic(file))throw ocrErr('Ce fichier n’est pas une image. Choisis une capture PNG, JPEG, WEBP ou HEIC.','fmt');
- const viaBitmap=b=>createImageBitmap(b,{imageOrientation:'from-image'}),viaImg=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b),i=new Image();i.decoding='async';i.onload=()=>{res(i);setTimeout(()=>URL.revokeObjectURL(u),5e3)};i.onerror=()=>{URL.revokeObjectURL(u);rej()};i.src=u});
- const tryAll=async b=>{try{return await viaBitmap(b)}catch{}return viaImg(b)};
- try{return await tryAll(file)}catch{}
- if(isHeic(file)){
-  await loadScript(`${CDN}heic2any@${HEIC_V}/dist/heic2any.min.js`,()=>!!window.heic2any);
-  let out;try{out=await heic2any({blob:file,toType:'image/jpeg',quality:.92})}catch{throw ocrErr('Cette photo HEIC n’a pas pu être convertie. Fais plutôt une capture d’écran (PNG).','fmt')}
-  return tryAll(Array.isArray(out)?out[0]:out);
- }
- throw ocrErr('Format d’image non reconnu. Utilise une capture PNG, JPEG, WEBP ou HEIC.','fmt');
-}
-/* préparation : rotation éventuelle, recadrage des marges unies, mise à l'échelle, gris, inversion du mode sombre, contraste, netteté */
-function prepCanvas(src,rot=0){
- const W0=src.width,H0=src.height,sw=rot%180?H0:W0,sh=rot%180?W0:H0;
- let k=sw<1000?1600/sw:sw>2200?2200/sw:1;if(sw*sh*k*k>9e6)k=Math.sqrt(9e6/(sw*sh));
- const c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);
- const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
- x.save();x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);x.drawImage(src,-W0*k/2,-H0*k/2,W0*k,H0*k);x.restore();
- const W=c.width,H=c.height,d=x.getImageData(0,0,W,H),p=d.data,g=new Uint8ClampedArray(W*H),hist=new Uint32Array(256);
- for(let i=0,j=0;j<g.length;i+=4,j++){const v=(p[i]*77+p[i+1]*150+p[i+2]*29)>>8;g[j]=v;hist[v]++}
- // netteté estimée (variance du laplacien sur une grille)
- let s=0,s2=0,n=0;for(let y=2;y<H-2;y+=3)for(let X=2;X<W-2;X+=3){const i=y*W+X,l=4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W];s+=l;s2+=l*l;n++}
- const sharp=n?s2/n-(s/n)**2:0;
- let acc=0,med=0;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=g.length/2){med=v;break}}
- const dark=med<100;
- let lo=0,hi=255,a2=0;const t1=g.length*.01,t2=g.length*.99;for(let v=0;v<256;v++){a2+=hist[v];if(a2<=t1)lo=v;if(a2<t2)hi=v}
- if(hi-lo<40){lo=0;hi=255}
- const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++){let t=(v-lo)/(hi-lo)*255;if(dark)t=255-t;lut[v]=t}
- for(let j=0;j<g.length;j++)g[j]=lut[g[j]];
- // netteté : masque flou léger
- const o=new Uint8ClampedArray(g.length);
- for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=y*W+X;if(y&&X&&y<H-1&&X<W-1){const b=(g[i-1]+g[i+1]+g[i-W]+g[i+W]+g[i]*4)>>3;o[i]=g[i]+((g[i]-b)*.7)}else o[i]=g[i]}
- // recadrage : retire les bandes quasi uniformes sur les bords
- const rowVar=y=>{let mn=255,mx=0;for(let X=0;X<W;X+=4){const v=o[y*W+X];if(v<mn)mn=v;if(v>mx)mx=v}return mx-mn},colVar=X=>{let mn=255,mx=0;for(let y=0;y<H;y+=4){const v=o[y*W+X];if(v<mn)mn=v;if(v>mx)mx=v}return mx-mn};
- let t=0,b=H-1,l=0,r=W-1;while(t<H/3&&rowVar(t)<25)t++;while(b>H*2/3&&rowVar(b)<25)b--;while(l<W/3&&colVar(l)<25)l++;while(r>W*2/3&&colVar(r)<25)r--;
- t=Math.max(0,t-12);b=Math.min(H-1,b+12);l=Math.max(0,l-12);r=Math.min(W-1,r+12);
- const cw=r-l+1,ch=b-t+1,out=document.createElement('canvas');out.width=cw;out.height=ch;const ox=out.getContext('2d'),od=ox.createImageData(cw,ch),q=od.data;
- for(let y=0;y<ch;y++)for(let X=0;X<cw;X++){const v=o[(y+t)*W+X+l],i=(y*cw+X)*4;q[i]=q[i+1]=q[i+2]=v;q[i+3]=255}
- ox.putImageData(od,0,0);
- return{c:out,sharp,dark,k};
-}
-const thumbOf=(src,max=900)=>{const k=Math.min(1,max/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)};
-/* rangées de texte reconstruites à partir de la position des mots (corrige les colonnes séparées par le moteur) */
-function rowsOf(data){
- const W=[];for(const b of data.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[])for(const w of l.words||[]){const t=(w.text||'').trim();if(t)W.push({t,c:w.confidence,x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1})}
- W.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));const R=[];
- for(const w of W){const h=w.y1-w.y0,cy=(w.y0+w.y1)/2;let best=null,bo=0;
-  for(const r of R.slice(-6)){const ov=Math.min(r.y1,w.y1)-Math.max(r.y0,w.y0),rh=r.y1-r.y0;const f=ov/Math.min(h,rh);if(f>.55&&Math.abs(cy-(r.y0+r.y1)/2)<Math.max(h,rh)*.6&&f>bo){bo=f;best=r}}
-  if(best){best.w.push(w);best.y0=Math.min(best.y0,w.y0);best.y1=Math.max(best.y1,w.y1)}else R.push({w:[w],y0:w.y0,y1:w.y1})}
- return R.map(r=>{r.w.sort((a,b)=>a.x0-b.x0);const h=Math.max(...r.w.map(w=>w.y1-w.y0));let t='';r.w.forEach((w,i)=>{if(i){const gap=w.x0-r.w[i-1].x1;t+=gap>h*1.6?'  ':' '}t+=w.t});
-  return{t,cf:Math.round(r.w.reduce((a,w)=>a+w.c,0)/r.w.length),y:r.y0,h:r.y1-r.y0,x0:r.w[0].x0,x1:r.w.at(-1).x1}}).sort((a,b)=>a.y-b.y);
-}
-async function readImage(file,onStep){
- onStep?.('decode',0);const src=await decodeImage(file);
- const thumb=thumbOf(src);
- onStep?.('engine',0);const w=await OCRW.get();
- const run=async rot=>{const P=prepCanvas(src,rot);onStep?.('read',0);const r=await w.recognize(P.c,{rotateAuto:true},{blocks:true,text:true});const rows=rowsOf(r.data);const good=rows.filter(x=>x.cf>=60).length;return{P,rows,score:good*(r.data.confidence||1),conf:r.data.confidence||0}};
- let best=await run(0);
- // photo pivotée : si la lecture est mauvaise, on essaie les autres sens
- if(best.conf<55||best.rows.filter(x=>/\d[,.]\d{2}/.test(x.t)).length<1){for(const rot of[90,270,180]){const r=await run(rot);if(r.score>best.score*1.3)best=r;if(best.conf>70)break}}
- src.close?.();OCRW.release();
- return{rows:best.rows,thumb,sharp:best.P.sharp,dark:best.P.dark,conf:best.conf};
-}
-
-/* ---------- analyse d'un ticket (texte lu ou collé) ---------- */
-const pNum=v=>{const s=String(v??'').replace(/\s/g,'').replace(/[^\d,.-]/g,'');if(!s)return 0;const t=/,\d{1,2}$/.test(s)?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');const n=parseFloat(t);return isFinite(n)?n:0};
-const MK_RULES=[[/d[ée]cisif|buteur ou passeur/i,'decisive'],[/(2|deux) [ée]quipes? marquent/i,'btts'],[/double chance/i,'dc'],[/r[ée]sultat|vainqueur du match|\b1\s*n\s*2\b/i,'1n2'],[/buteur/i,'scorer'],[/passeur/i,'assist'],[/corner/i,'corners'],[/carton/i,'cards'],[/handicap/i,'hcp'],[/score exact/i,'cs'],[/mi-?\s?temps\s*\/\s*fin|mi-temps.*fin de match/i,'htft'],[/p[ée]nalty/i,'pen'],[/de la t[êe]te/i,'head'],[/tirs/i,'shots'],[/(plus|moins).*(buts?)|nombre de buts|total de buts|nombre total/i,'ou']];
-const SPLIT_EV=ev=>{const p=String(ev||'').split(/\s+(?:[–—-]|vs\.?|contre)\s+/i);return p.length>=2?[p[0].trim(),p.slice(1).join(' - ').trim()]:['',''];};
-const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-function mapMarket(txt,pick,ev){
- const t=String(txt||'').trim(),pk=String(pick||'').trim(),all=t+' '+pk,o={market:'',mx:'',my:'',mz:'',mo:''};
- let k='';for(const[re,key]of MK_RULES)if(re.test(t)){k=key;break}
- if(!k)for(const[re,key]of MK_RULES)if(re.test(pk)&&key!=='1n2'){k=key;break}
- if(!k)return t?{...o,market:'other',mo:t}:o;
- o.market=k;const[h,a]=SPLIT_EV(ev),P=fold(pk.replace(/^.*:\s*/,''));
- if(k==='btts'){const m=all.match(/\b(oui|non)\b/i);if(m)o.mx=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()}
- if(k==='1n2'){if(/^(match )?nul$/.test(P))o.mx='N';else if(h&&P===fold(h))o.mx='1';else if(a&&P===fold(a))o.mx='2'}
- if(k==='dc'){const s=P.split(/\s+ou\s+/);if(s.length===2){const w=x=>x==='nul'||x==='match nul'?'N':h&&x===fold(h)?'1':a&&x===fold(a)?'2':'';const z=[w(s[0]),w(s[1])].sort((x,y)=>'1N2'.indexOf(x)-'1N2'.indexOf(y)).join('');if(['1N','12','N2'].includes(z))o.mx=z}}
- if(['scorer','assist','head','decisive'].includes(k))o.my=pk;
- if(k==='shots')o.my=pk.replace(/\s*\d+\+?.*$/,'');
- if(k==='ou'||k==='corners'||k==='cards'){const m=all.match(/(plus|moins)[^0-9]*(\d+[,.]\d)/i);if(m){o.mx=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();o.my=m[2].replace('.',',')}}
- if(k==='cs'){const m=all.match(/(\d+)\s*[-:]\s*(\d+)/);if(m)o.my=m[1]+'-'+m[2]}
- if(k==='pen'){const m=all.match(/\b(oui|non)\b/i);if(m)o.mx=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()}
- return o;
-}
-const LEG_WORD=[[/^(gagn[ée]e?s?|valid[ée]e?|won)$/i,'won'],[/^(perdue?s?|lost)$/i,'lost'],[/^rembours[ée]e?s?$/i,'void'],[/^annul[ée]e?s?$/i,'cancel'],[/^(en cours|en direct|live)$/i,'live'],[/^(en attente|à venir|a venir|non commenc[ée])$/i,'wait']];
-const TK_WORD=[[/gagn[ée]/i,'won'],[/perdu/i,'lost'],[/rembours/i,'void'],[/cash ?out/i,'cashout'],[/en cours|en attente/i,'pending']];
-const MOIS={janv:1,jan:1,fevr:2,fev:2,feb:2,mars:3,mar:3,avr:4,apr:4,mai:5,may:5,juin:6,jun:6,juil:7,jul:7,aout:8,aug:8,sept:9,sep:9,oct:10,nov:11,dec:12};
-const lev1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1};
-const fuzzyMonth=w=>{if(/^(sam|dim|lun|mar|mer|jeu|ven)$/.test(w))return 0;for(const k of['janv','fevr','mars','avr','mai','juin','juil','aout','sept','oct','nov','dec'])if(k.length>=3&&lev1(w.slice(0,k.length),k))return MOIS[k];return 0};
-function parseWhen(l,needTime=true){
- const t=l.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const hm=t.match(/(\d{1,2})\s*[h:]\s*(\d{2})(?!\s*[,.]\d)/);if(needTime&&!hm)return null;
- const now=new Date();let y=now.getFullYear(),mo=0,d=0,m;
- if((m=t.match(/(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?/))&&+m[2]<=12&&+m[1]<=31){d=+m[1];mo=+m[2];if(m[3])y=+(m[3].length===2?'20'+m[3]:m[3])}
- else if((m=t.match(/(\d{1,2})\s*(janv|jan|fevr|fev|feb|mars|mar|avr|apr|mai|may|juin|jun|juil|jul|aout|aug|sept|sep|oct|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?/))){d=+m[1];mo=MOIS[m[2]];if(m[3])y=+m[3]}
- else if((m=t.match(/(\d{1,2})\s+([a-z]{3,5})\.?(?:\s+(\d{4}))?/))&&fuzzyMonth(m[2])){d=+m[1];mo=fuzzyMonth(m[2]);if(m[3])y=+m[3]}
- else if(/aujourd|ce soir/.test(t)){d=now.getDate();mo=now.getMonth()+1}
- else if(/demain/.test(t)){const x=new Date(now);x.setDate(x.getDate()+1);d=x.getDate();mo=x.getMonth()+1;y=x.getFullYear()}
- else if(/hier/.test(t)){const x=new Date(now);x.setDate(x.getDate()-1);d=x.getDate();mo=x.getMonth()+1;y=x.getFullYear()}
- else return null;
- if(!m||!m[3]){if(mo&&mo<now.getMonth()+1-6)y++;if(mo>now.getMonth()+1+6)y--}
- if(!d||!mo||d>31)return null;const okT=hm&&+hm[1]<24&&+hm[2]<60;
- return`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`+(okT?`T${hm[1].padStart(2,'0')}:${hm[2]}`:'');
-}
-const COMPS=[['Ligue 1','Football'],['Ligue 2','Football'],['Premier League','Football'],['Championship','Football'],['LaLiga','Football'],['Liga','Football'],['Serie A','Football'],['Serie B','Football'],['Bundesliga','Football'],['2. Bundesliga','Football'],['Ligue des Champions','Football'],['Champions League','Football'],['Ligue Europa','Football'],['Europa League','Football'],['Conference League','Football'],['Coupe de France','Football'],['FA Cup','Football'],['Coupe du Roi','Football'],['Coupe d\'Italie','Football'],['Eredivisie','Football'],['Liga Portugal','Football'],['Super Lig','Football'],['Süper Lig','Football'],['Jupiler Pro League','Football'],['MLS','Football'],['Coupe du Monde','Football'],['Euro','Football'],['Ligue des Nations','Football'],['Saudi Pro League','Football'],['NBA','Basket'],['Euroleague','Basket'],['Betclic Élite','Basket'],['Pro A','Basket'],['ATP','Tennis'],['WTA','Tennis'],['Roland-Garros','Tennis'],['Wimbledon','Tennis'],['Open d\'Australie','Tennis'],['US Open','Tennis'],['Top 14','Rugby'],['Pro D2','Rugby'],['Six Nations','Rugby'],['NHL','Hockey'],['NFL','Football américain'],['UFC','MMA'],['Formule 1','Formule 1']];
-const SPORT_WORDS=[[/\b(football|foot)\b/i,'Football'],[/\btennis\b/i,'Tennis'],[/\b(basket|basketball)\b/i,'Basket'],[/\brugby\b/i,'Rugby'],[/\bhockey\b/i,'Hockey']];
-const FOOT=/\bbuts?\b|[ée]quipes? marquent|double chance|buteur|passeur|corner|carton|p[ée]nalty|t\.\s*r[ée]g|qualification/i;
-function compOf(t,extra=[]){const f=fold(t.replace(/^(football|foot|tennis|basket|rugby|hockey)\s*[·•\-–|,:]\s*/i,''));if(!f||f.length>40)return null;
- for(const c of extra)if(fold(c)===f)return{comp:c,sport:''};
- for(const[c,s]of COMPS){const fc=fold(c);if(f===fc||f.startsWith(fc+' ')&&f.length<fc.length+14)return{comp:t.replace(/^(football|foot|tennis|basket|rugby|hockey)\s*[·•\-–|,:]\s*/i,'').trim(),sport:s}}
- return null}
-function fillMissing(T,need){const L=T.legs;if(T.type!=='Combiné'||!(T.total>1))return;if(need&&T.declN!==L.length)return;const miss=L.filter(l=>!(l.odds>1));if(miss.length!==1||L.length<2)return;const p=L.filter(l=>l.odds>1).reduce((a,l)=>a*l.odds,1),v=+(T.total/p).toFixed(2);if(v>1.005&&v<100){miss[0].odds=v;miss[0].inf=1;miss[0].q.odds='warn';T.notes.push(`Cote illisible pour « ${miss[0].event||'une sélection'} » : ${String(v).replace('.',',')} déduite de la cote totale, à vérifier.`)}}
-function parseTicket(src,opt={}){
- const rows=(typeof src==='string'?src.split(/\r?\n/).map(t=>({t,cf:100})):src).map(r=>({cf:r.cf??100,t:String(r.t||'').replace(/[|«»“”"]/g,' ').replace(/(\d)\s*,\s+(\d{2})\b/g,'$1,$2').replace(/\s[_;~]+(?=\s)/g,'').replace(/^[^\p{L}\d(]{1,3}\s+/u,'').replace(/^[@®©Œ°*•·]\s*/,'').replace(/\s+[x×✕X]$/,'').replace(/\s+/g,' ').trim()})).filter(r=>r.t);
- const all=rows.map(r=>r.t).join('\n');
- const T={book:'',type:'',declN:0,status:'',stake:0,total:0,gains:[],free:false,boost:false,placed:'',legs:[],notes:[],cf:{}};
- const bk=[[/betclic|multiboost|t\.\s*r[ée]g/i,'Betclic'],[/winamax/i,'Winamax'],[/unibet/i,'Unibet'],[/parions ?sport|fdj/i,'Parions Sport'],[/zebet/i,'ZEbet'],[/pmu/i,'PMU'],[/bwin/i,'Bwin'],[/pokerstars/i,'PokerStars'],[/vbet/i,'Vbet'],[/netbet/i,'NetBet'],[/feelingbet/i,'Feelingbet'],[/genybet/i,'Genybet']].find(([re])=>re.test(all));
- if(bk){T.book=bk[1];T.cf.book=/betclic|multiboost|winamax|unibet|parions|zebet|pmu|bwin|pokerstars|vbet|netbet|feeling|geny/i.test(all)?'ok':'warn'}
- if(/bet ?builder|cr[ée]ateur de paris|pari sur mesure|mybet|same ?game|combi ?match/i.test(all))T.type='Bet Builder';
- if(/free ?bet|pari gratuit|paris? offert|\bbonus\b/i.test(all))T.free=true;
- if(/cote boost[ée]e|super ?cote|\bboost[ée]?\b|cote am[ée]lior[ée]e/i.test(all))T.boost=true;
- const ODD=/(?:^|\s|@|x|×)(\d{1,4}[,.]\d{2})(?!\s*€)(?:\s*[^\p{L}\d\s€]{1,3})?\s*$/u, ODD2=/(?:^|\s)(\d{1,3}[,.]\d{2})\s+(\d{1,3}[,.]\d{2})(?:\s*[^\p{L}\d\s€]{1,3})?\s*$/u;
- const EV=/^[^\p{L}\d]{0,3}\s*(\p{L}[^]*?\S)\s+(?:[-–—]|vs\.?|contre)\s+(\p{L}[^]*?)$/u;
- const NOISE=/gouvernement|joueurs-info|parieur|quitter le jeu|appel non|^simple\s+combin[ée]|syst[èe]me$|assurance|^parier$|^valider|^cash ?out$|^ticket\b|n°\s*\d|^mes paris|^historique|^en cours\s+termin|^termin[ée]s?$|^partager|^voir (le|les|plus)|^rejouer|^r[ée]utiliser|^\d+ s[ée]lections?$|^d[ée]tails?$|^\d{1,2}:\d{2}\b.{0,14}$|^\d{1,3}\s*%$|^r[ée]f[ée]rence|^id\b/i;
- const junk=l=>{const letters=(l.match(/\p{L}/gu)||[]).length;return(letters<2||letters/l.length<.4||/^[A-Z\s]{1,4}$/.test(l))&&!ODD.test(l)&&!/^\(?t\.?\s*r/i.test(l)};
- const tok=[];const amt=l=>{const m=[...l.matchAll(/(\d[\d\s]*[,.]\d{2})\s*€|€\s*(\d[\d\s]*[,.]\d{2})|(\d+)\s*€/g)];return m.map(x=>pNum(x[1]||x[2]||x[3]))};
- for(const r of rows){const l=r.t,cf=r.cf;let m;
-  if(m=l.match(/plac[ée]\s+le\s+(.*)$/i)){const w=parseWhen(m[1],false);if(w){T.placed=w;T.cf.placed=cf>=80?'ok':'warn'}continue}
-  if(m=l.match(/^(simple|combin[ée]|bet ?builder|cr[ée]ateur de paris)(?=[\s(]|$)\s*(?:\(?\s*(\d+)\s*\)?)?(.*)$/i)){if(!/\s(combin|syst)/i.test(l)&&m[3].length<30){const k=m[1].toLowerCase();T.type=T.type||(/simple/.test(k)?'Simple':/combin/.test(k)?'Combiné':'Bet Builder');if(m[2])T.declN=+m[2];const s=TK_WORD.find(([re])=>re.test(m[3]));if(s)T.status=s[1];if(/free ?bet/i.test(m[3]))T.free=true;if(/boost/i.test(m[3]))T.boost=true;continue}}
-  if(/^combin[ée]\s*\(\d+\)/i.test(l)&&/simple|syst/i.test(l)){T.declN=+l.match(/combin[ée]\s*\((\d+)\)/i)[1];continue}
-  if(/^mise\b/i.test(l)){const a=l.match(/^mise[^\d€]*(\d+(?:[.,]\d{1,2})?)\s*€/i);if(a){T.stake=pNum(a[1]);T.cf.stake=cf>=80?'ok':'warn'}const b=l.match(/€\s*(\d{1,4}[.,]\d{2})\s*$/);if(b&&!a){T.total=pNum(b[1]);T.cf.total=cf>=80?'ok':'warn'}if(/free ?bet|gratuit/i.test(l))T.free=true;continue}
-  if(/gains?|retour|paiement|gagn[ée]s? possibles?|avec\b.*boost/i.test(l)&&/€|\d[,.]\d{2}/.test(l)&&!/^\p{L}.*\s[-–]\s/u.test(l)){const v=amt(l);if(!v.length){const x=l.match(/(\d[\d\s]*[,.]\d{2})\s*$/);if(x)v.push(pNum(x[1]))}v.forEach(x=>T.gains.push({v:x,cf,boost:/boost/i.test(l)}));continue}
-  if(m=l.match(/^cotes?(?:\s+(?:totale|finale|combin[ée]e|boost[ée]e))?\b[^\d]*(\d{1,4}[,.]\d{2})(?:\s+(\d{1,4}[,.]\d{2}))?\s*$/i)){if(m[2]){T.total=pNum(m[2]);T.boost=true}else T.total=pNum(m[1]);T.cf.total=cf>=80?'ok':'warn';continue}
-  if(/^[\W_]*t\.?\s*r[ée]?\w{0,2}[\W_]*$/i.test(l))continue;
-  const st=LEG_WORD.find(([re])=>re.test(l));if(st){tok.push({t:'S',v:st[1],cf});continue}
-  const cp=compOf(l,opt.comps||[]);if(cp){tok.push({t:'C',v:cp.comp,sport:cp.sport,cf});continue}
-  let rest=l,stTail='';const se=rest.match(/\s+(gagn[ée]e?|perdue?|rembours[ée]e?|annul[ée]e?)$/i);if(se&&!ODD.test(rest)){stTail=LEG_WORD.find(([re])=>re.test(se[1]))?.[1]||'';rest=rest.slice(0,se.index)}
-  const w=parseWhen(rest);
-  if(w){const o2=rest.match(ODD2),o=rest.match(ODD),dpart=o2?rest.slice(0,o2.index):o?rest.slice(0,o.index):rest;
-   if(dpart.replace(/[\d\s:h\/.,-]/gi,'').length<16||/^(lun|mar|mer|jeu|ven|sam|dim|auj|dem|hier|ce soir|\d)/i.test(dpart)){tok.push({t:'D',v:w,cf});if(o2){tok.push({t:'O',v:pNum(o2[2]),old:pNum(o2[1]),rest:'',cf});T.boost=true}else if(o)tok.push({t:'O',v:pNum(o[1]),rest:'',cf});if(stTail)tok.push({t:'S',v:stTail,cf});continue}}
-  if(NOISE.test(rest)||junk(rest))continue;
-  if((m=rest.match(/^[^\p{L}\d]{0,3}\s*(\p{L}.*?)\s+(\d{1,2})\s*[-–—:]\s*(\d{1,2})\s+(\p{L}.*?)$/u))&&!ODD.test(rest)){tok.push({t:'E',v:`${m[1].trim()} – ${m[4].trim()}`,sc:m[2]+'-'+m[3],cf});continue}
-  if((m=rest.match(EV))&&!ODD.test(rest)&&!FOOT.test(rest)){tok.push({t:'E',v:`${m[1].trim()} – ${m[2].trim()}`,cf});continue}
-  const o2=rest.match(ODD2);if(o2){tok.push({t:'O',v:pNum(o2[2]),old:pNum(o2[1]),rest:rest.slice(0,o2.index).trim(),cf});T.boost=true;if(stTail)tok.push({t:'S',v:stTail,cf});continue}
-  const o=rest.match(ODD);if(o){tok.push({t:'O',v:pNum(o[1]),rest:rest.slice(0,o.index).replace(/\b(cote|@)\s*:?\s*$/i,'').trim(),cf});if(stTail)tok.push({t:'S',v:stTail,cf});continue}
-  tok.push({t:'X',v:rest,cf});if(stTail)tok.push({t:'S',v:stTail,cf});
- }
- const build=after=>{
-  const legs=[];let cur=null,pc=null;
-  const blank=()=>({event:'',ecf:0,comp:'',sport:'',tx:[],odds:0,old:0,ocf:0,dt:'',st:'wait',score:''});
-  const push=()=>{if(cur&&(cur.odds||cur.event||cur.tx.length))legs.push(cur);cur=null};
-  for(const k of tok){
-   if(k.t==='C'){if(after&&cur&&!cur.comp){cur.comp=k.v;cur.sport=k.sport}else pc=k;continue}
-   if(k.t==='S'){const x=cur||legs.at(-1);if(x)x.st=k.v;else if(!T.status)T.status={won:'won',lost:'lost',void:'void',cancel:'void',live:'pending',wait:'pending'}[k.v];continue}
-   if(k.t==='D'){const x=after?(cur&&!cur.event?cur:legs.at(-1)||cur):cur;if(x&&!x.dt)x.dt=k.v;else if(!x){cur=blank();cur.dt=k.v}continue}
-   if(k.t==='E'){
-    if(after){if(cur&&!cur.event&&(cur.odds||cur.tx.length)){cur.event=k.v;cur.ecf=k.cf;cur.score=k.sc||'';push()}else{const p=legs.at(-1);if(!cur&&p&&!p.event){p.event=k.v;p.ecf=k.cf}else{push();cur=blank();cur.event=k.v;cur.ecf=k.cf}}}
-    else{push();cur=blank();cur.event=k.v;cur.ecf=k.cf;cur.score=k.sc||'';if(pc){cur.comp=pc.v;cur.sport=pc.sport;pc=null}}
-    continue}
-   if(!cur){cur=blank();if(pc&&!after){cur.comp=pc.v;cur.sport=pc.sport;pc=null}}
-   if(k.t==='O'){if(cur.odds){push();cur=blank()}cur.odds=k.v;cur.old=k.old||0;cur.ocf=k.cf;if(k.rest)cur.tx.push({v:k.rest,cf:k.cf});continue}
-   cur.tx.push({v:k.v,cf:k.cf});
-  }
-  push();return legs;
- };
- const A=build(false),B=build(true),sc=L=>L.filter(x=>x.odds>1&&x.event).length;
- const ts=tok.map(k=>k.t),iE=ts.lastIndexOf('E'),iO=ts.lastIndexOf('O'),fE=ts.indexOf('E'),fO=ts.indexOf('O');
- T.layout=sc(B)>sc(A)||(sc(B)===sc(A)&&iE>iO&&fO>=0&&fO<fE)?'B':'A';
- let L=(T.layout==='B'?B:A);
- // une cote seule sans texte = cote totale
- L=L.filter(x=>{if(!x.event&&!x.tx.length){if(x.odds>1&&!T.total){T.total=x.odds;T.cf.total='warn'}return false}return true});
- const isMk=t=>/\(\s*t\.?\s*r|\bt\.\s*r[ée]g/i.test(t)||!/:\s*\S|\d[,.]\d/.test(t)&&/^(r[ée]sultat|vainqueur|qualification|march[ée]|nombre|total|double chance|les? (2|deux) [ée]quipes? marquent|buteur|passeur|joueur d[ée]cisif|handicap|score exact|mi-temps|corners?|cartons?|tirs|p[ée]nalty|but de la t[êe]te|l['’][ée]quipe)/i.test(t);
- const out=[];
- for(const x of L){
-  const tx=x.tx.filter(t=>t.v&&!/^[\W_]*t\.?\s*r[ée]?\w{0,2}[\W_]*$/i.test(t.v));
-  // plusieurs couples « choix / marché » sans cote : sélections d'un Bet Builder
-  const pairs=[];let p=null;
-  for(const t of tx){if(isMk(t.v)){if(p&&!p.mk){p.mk=t}else{pairs.push({pk:null,mk:t});p=null;continue}pairs.push(p);p=null}else{if(p)pairs.push(p);p={pk:t,mk:null}}}
-  if(p)pairs.push(p);
-  const plain=tx.filter(t=>!isMk(t.v));
-  const grp=(T.type==='Bet Builder'||!x.odds)&&pairs.filter(q=>q.mk).length>1?pairs:[{pk:plain[0]||null,mk:pairs.find(q=>q.mk)?.mk||(plain.length>1?plain[1]:null)}];
-  grp.forEach((g,i)=>{
-   const pick=(g.pk?.v||'').replace(/\s*\(\s*t\.?\s*r[ée]?\w{0,2}\.?\s*\)\s*$/i,'').trim(),mkText=(g.mk?.v||'').replace(/\s*\(\s*t\.?\s*r[ée]?\w{0,2}\.?\s*\)/gi,'').replace(/\s+/g,' ').trim();
-   const mk=mapMarket(mkText,pick,x.event);
-   let sport=x.sport,scf='ok';if(!sport){const sw=SPORT_WORDS.find(([re])=>re.test(all));if(sw)sport=sw[1];else if(FOOT.test(mkText+' '+pick+' '+all)){sport='Football';scf='warn'}else if(/jeux|sets?\b|tie-?break/i.test(mkText)){sport='Tennis';scf='warn'}else if(/points|quart[- ]temps/i.test(mkText)){sport='Basket';scf='warn'}else scf='miss'}
-   const q=c=>c>=80?'ok':'warn';
-   out.push({event:x.event,comp:x.comp,sport,pick,mkText,...mk,odds:i===0||grp.length===1?x.odds:0,old:x.old,dt:x.dt,st:x.st,score:x.score,
-    q:{event:x.event?q(x.ecf):'miss',pick:pick?q(g.pk.cf):mkText&&/oui|non|plus|moins/i.test(mkText)?'warn':'miss',odds:x.odds>1?(x.odds>1000?'warn':q(x.ocf)):T.type==='Bet Builder'?'':'miss',sport:scf,comp:x.comp?'ok':'',dt:x.dt?'ok':'',market:mk.market&&mk.market!=='other'?'ok':mkText?'warn':''}});
-  });
- }
- T.legs=out.filter(l=>l.odds<1000);
- // aucune cote et pas de Bet Builder : ce n'est pas un ticket lisible, on ne garde rien d'inventé
- if(T.type!=='Bet Builder'&&!T.legs.some(l=>l.odds>1)){T.notTicket=T.legs.length>0||!T.stake&&!(T.total>1);T.legs=[]}
- if(T.type==='Bet Builder'){const f=T.legs[0]||{};T.legs.forEach((l,i)=>{if(!i)return;if(!l.event&&f.event){l.event=f.event;l.q.event='warn'}if(fold(l.event)===fold(f.event)){if(!l.comp&&f.comp){l.comp=f.comp;l.q.comp='ok'}if(f.sport&&l.q.sport!=='ok'){l.sport=f.sport;l.q.sport=f.q.sport}if(!l.dt&&f.dt){l.dt=f.dt;l.q.dt='ok'}}if(l.odds===f.odds&&f.odds)l.odds=0})}
- if(!T.type)T.type=T.legs.length>1?'Combiné':'Simple';
- if(T.type==='Simple'&&T.legs.length>1)T.type='Combiné';
- // gains : le plus élevé (multiboost compris), le plus bas si plusieurs pour le gain standard
- const gs=T.gains.map(g=>g.v).filter(v=>v>0);T.gain=gs.length?Math.max(...gs):0;if(T.gain)T.cf.gain=T.gains.find(g=>g.v===T.gain).cf>=80?'ok':'warn';
- const base=gs.length>1?Math.min(...gs):0;if(T.gains.some(g=>g.boost&&g.v>0)&&base&&T.gain>base*1.005)T.boost=true;
- fillMissing(T,1);const prod=T.legs.reduce((a,l)=>a*(l.odds>1?l.odds:1),1);T.prod=prod;
- if(!T.total&&T.legs.length===1&&T.legs[0].odds>1){T.total=T.legs[0].odds;T.cf.total=T.legs[0].q.odds}
- if(T.total>1&&T.type==='Combiné'&&T.legs.length>1&&T.legs.every(l=>l.odds>1)&&Math.abs(T.total-prod)/prod>.015){T.cf.total='warn';T.notes.push(`La cote totale lue (${String(T.total).replace('.',',')}) ne correspond pas au produit des cotes (${prod.toFixed(2).replace('.',',')}) : vérifie les cotes ou une cote boostée.`)}
- if(T.stake>0&&T.total>1&&T.gain>0){const exp=T.free?T.stake*(T.total-1):T.stake*T.total;const r=T.gain/exp;
-  if(r>1.015){T.boost=true;T.cf.gain=T.cf.gain||'ok';T.boostOdds=+(T.free?T.gain/T.stake+1:T.gain/T.stake).toFixed(3);T.notes.push(`Gain affiché supérieur à mise × cote : cote boostée (cote effective ${String(T.boostOdds).replace('.',',')}).`)}
-  else if(r<.985&&!T.free&&Math.abs(T.gain-T.stake*(T.total-1))/T.gain<.015){T.free=true;T.notes.push('Le gain ne comprend pas la mise : pari en freebet.')}
-  else if(r<.985){T.cf.gain='warn';T.notes.push('Le gain affiché ne correspond pas à mise × cote : vérifie la mise, la cote et le gain.')}}
- if(T.declN&&T.declN>T.legs.length&&T.type!=='Simple')T.notes.push(`${T.declN} sélections annoncées, ${T.legs.length} lue${T.legs.length>1?'s':''} : ajoute une autre capture ou complète à la main.`);
- if(!T.status){const ls=T.legs.map(l=>l.st);T.status=T.legs.length===1&&['won','lost','void'].includes(ls[0])?ls[0]:''}
- T.cf.book=T.book?T.cf.book:'miss';T.cf.stake=T.stake?T.cf.stake:'miss';T.cf.total=T.total>1?T.cf.total||'ok':'miss';T.cf.gain=T.gain?T.cf.gain||'ok':'miss';T.cf.placed=T.placed?T.cf.placed:'';
- return T;
-}
-function sameTicket(list){if(list.length<2)return false;const key=l=>fold(l.event)+'|'+l.odds;
- const overlap=list.some((t,i)=>i&&t.legs.some(l=>list[i-1].legs.some(x=>key(x)===key(l)&&l.event)));
- const partial=list.some(t=>t.declN&&t.declN>t.legs.length),money=list.filter(t=>t.stake||t.total>1&&t.legs.length>1).length;
- return overlap||partial&&money<=1||money<=1&&list.some(t=>!t.stake&&!(t.total>1))}
-/* fusion de plusieurs captures d'un même ticket : sélections communes retirées */
-function mergeTickets(list){
- const T=JSON.parse(JSON.stringify(list[0]));T.notes=[];const key=l=>fold(l.event)+'|'+fold(l.pick)+'|'+l.odds;
- for(const t of list.slice(1)){for(const l of t.legs){const k=key(l);if(!T.legs.some(x=>key(x)===k||(x.odds===l.odds&&fold(x.event)===fold(l.event)&&l.event)))T.legs.push(l)}
-  for(const f of['book','stake','total','placed','status','declN'])if(!T[f]&&t[f]){T[f]=t[f];T.cf[f]=t.cf[f]}
-  if(t.gain>T.gain){T.gain=t.gain;T.cf.gain=t.cf.gain}T.free=T.free||t.free;T.boost=T.boost||t.boost;if(t.boostOdds)T.boostOdds=t.boostOdds;if(t.type==='Bet Builder')T.type='Bet Builder';T.notes.push(...t.notes.filter(n=>!/annoncées/.test(n)))}
- if(T.legs.length>1&&T.type==='Simple')T.type='Combiné';
- T.notes=T.notes.filter(n=>!/illisible/.test(n));T.legs.forEach(l=>{if(l.inf){l.odds=0;l.inf=0;l.q.odds='miss'}});if(!T.declN||T.declN===T.legs.length)fillMissing(T);
- const prod=T.legs.reduce((a,l)=>a*(l.odds>1?l.odds:1),1);T.prod=prod;
- if(T.total>1&&T.type==='Combiné'&&T.legs.every(l=>l.odds>1)){if(Math.abs(T.total-prod)/prod>.015){T.cf.total='warn';T.notes.push(`La cote totale lue ne correspond pas au produit des cotes (${prod.toFixed(2).replace('.',',')}).`)}else T.cf.total='ok'}
- if(T.declN&&T.declN>T.legs.length)T.notes.push(`${T.declN} sélections annoncées, ${T.legs.length} lues : il manque peut-être une capture.`);
- return T;
-}
+/* ---------- lecture des captures (js/ocr.js, sur l'appareil) et interprétation (js/ticket.js) ---------- */
+const{parseTicket,sameTicket,mergeTickets}=BRT,isHeic=f=>BROCR.isHeic(f);
 
 /* ---------- ajout d'un pari : choix, lecture, vérification, enregistrement ---------- */
 const ADD={files:[],res:[],tk:[],merge:false,run:0,lastStep:'choose'};
@@ -2412,18 +2171,20 @@ function addStep(s){ADD.step=s;const d=$('addDlg');d.querySelectorAll('[data-ste
  d.querySelector('.sb').scrollTop=0}
 function openAdd(){
  if(!store)return toast('Chargement en cours…');
- ADD.run++;ADD.res=[];ADD.tk=[];
+ ADD.run++;BROCR.abort();freeOrig();ADD.res=[];ADD.tk=[];
  let dr=null;try{dr=JSON.parse(localStorage.getItem(DK)||'null')}catch{}
  $('addDraft').hidden=!dr;
  $('addPasteHint').hidden=true;
  addStep('choose');if(!$('addDlg').open)openSheet($('addDlg'));
 }
-$('addClose').onclick=()=>{ADD.run++;closeSheet($('addDlg'))};
-$('addBack').onclick=()=>{ADD.run++;addStep('choose')};
+$('addClose').onclick=()=>{ADD.run++;BROCR.abort();closeSheet($('addDlg'))};
+$('addBack').onclick=()=>{ADD.run++;BROCR.abort();addStep('choose')};
 $('addManual').onclick=()=>{closeSheet($('addDlg'));setTimeout(()=>openForm(null,0,{fresh:1}),220)};
 $('addDraft').onclick=()=>{closeSheet($('addDlg'));setTimeout(()=>openForm(),220)};
+$('ocrT').value=String(ui.ocrT||60);$('ocrT').onchange=e=>{ui.ocrT=+e.target.value;saveUi();toast('Délai enregistré')};
+$('addTxtPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim())return toast('Le presse-papiers est vide');$('addTxt').value=t.slice(0,20000);$('addTxtGo').click()}catch{toast('Touche le champ, puis « Coller »');$('addTxt').focus()}};
 $('addText').onclick=()=>{$('addTxt').value='';addStep('text');setTimeout(()=>$('addTxt').focus(),100)};
-$('addTxtGo').onclick=()=>{const t=$('addTxt').value.trim();if(!t)return toast('Colle d’abord le texte du ticket');ADD.res=[{T:hook('ticket',parseTicket(t,{comps:allComps()})),thumb:'',sharp:999,text:1}];ADD.merge=false;buildTickets();addStep('review');renderReview()};
+$('addTxtGo').onclick=()=>{const t=$('addTxt').value.trim();if(!t)return toast('Colle d’abord le texte du ticket');ADD.res=[{T:hook('ticket',parseTicket(t,{comps:allComps()})),thumb:'',sharp:999,text:1,raw:t}];ADD.merge=false;buildTickets();addStep('review');renderReview()};
 ['addGal','addCam'].forEach(i=>$(i).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)analyse(f)}));
 /* coller une image */
 $('addPaste').onclick=async()=>{
@@ -2439,23 +2200,31 @@ $('addPasteZone').addEventListener('input',e=>{e.target.textContent=''});
 $('addDlg').addEventListener('drop',e=>{if(ADD.step!=='choose')return;e.preventDefault();const f=[...(e.dataTransfer?.files||[])].filter(x=>/^image\//.test(x.type)||isHeic(x));if(f.length)analyse(f)});
 /* lecture */
 const PHASE={decode:'Ouverture de l’image',engine:'Préparation du moteur de lecture',read:'Lecture du texte',parse:'Analyse du ticket'};
+const ocrMs=()=>(+ui.ocrT||60)*1000;
+function freeOrig(){for(const r of ADD.res||[])if(r.orig)URL.revokeObjectURL(r.orig)}
 async function analyse(files){
- files=files.slice(0,30);const run=++ADD.run;ADD.files=files;ADD.res=[];addStep('busy');
+ files=files.slice(0,30);BROCR.abort();freeOrig();const run=++ADD.run;ADD.files=files;ADD.res=[];addStep('busy');$('busyFail').hidden=true;
  $('busyList').innerHTML=files.map((f,i)=>`<div class="bi" data-bi="${i}"><div class="bth"><span class="spin"></span></div><div class="grow"><div class="t1">${files.length>1?`Capture ${i+1}`:'Ta capture'}</div><div class="t2" data-bt>En attente</div><div class="bpr"><i data-bp style="width:0"></i></div></div></div>`).join('');
- const firstLoad=!OCRW.w;let cur=0;
- const set=(i,txt,p)=>{const r=$('busyList').querySelector(`[data-bi="${i}"]`);if(!r)return;if(txt)r.querySelector('[data-bt]').textContent=txt;if(p!=null)r.querySelector('[data-bp]').style.width=Math.round(p*100)+'%'};
- OCRW.log=m=>{if(run!==ADD.run)return;if(m.status==='recognizing text')set(cur,`${PHASE.read} · ${Math.round(m.progress*100)} %`,.2+m.progress*.75);else if(/loading|initializ/.test(m.status))set(cur,firstLoad?'Téléchargement du moteur de lecture (première fois seulement)':PHASE.engine,.05+(m.progress||0)*.12)};
- $('busyNote').textContent=firstLoad?'La première lecture télécharge l’outil (environ 5 Mo), ensuite c’est plus rapide.':'Tout se passe sur ton appareil.';
- for(let i=0;i<files.length;i++){cur=i;
-  try{const r=await readImage(files[i],ph=>{if(run===ADD.run)set(i,PHASE[ph]||'',ph==='decode'?.03:null)});
-   if(run!==ADD.run)return;
-   set(i,PHASE.parse,.97);r.T=hook('ticket',parseTicket(r.rows,{comps:allComps()}));
-   const th=$('busyList').querySelector(`[data-bi="${i}"] .bth`);th.innerHTML=`<img src="${r.thumb}" alt="">`;
-   set(i,r.T.legs.length?`${r.T.legs.length} sélection${r.T.legs.length>1?'s':''} trouvée${r.T.legs.length>1?'s':''}`:'Aucune sélection reconnue',1);ADD.res.push(r)}
-  catch(e){if(run!==ADD.run)return;set(i,e.message||'Lecture impossible',1);$('busyList').querySelector(`[data-bi="${i}"]`)?.classList.add('err');ADD.res.push({err:e.message||'Lecture impossible',name:files[i].name});
-   if(e.code==='net'||e.code==='init'){OCRW.log=null;return busyFail(e.message)}}
+ const firstLoad=!BROCR.ready();
+ const set=(i,txt,p)=>{if(run!==ADD.run)return;const r=$('busyList').querySelector(`[data-bi="${i}"]`);if(!r)return;if(txt)r.querySelector('[data-bt]').textContent=txt;if(p!=null)r.querySelector('[data-bp]').style.width=Math.round(p*100)+'%'};
+ $('busyNote').textContent=firstLoad?'La première lecture prépare l’outil (environ 4 Mo, une seule fois). Tout se passe sur ton appareil.':'Tout se passe sur ton appareil : aucune image n’est envoyée.';
+ for(let i=0;i<files.length;i++){
+  try{const r=await BROCR.read(files[i],{timeout:ocrMs(),
+    onStep:ph=>set(i,PHASE[ph]||'',ph==='decode'?.03:ph==='engine'?.06:null),
+    onLoad:p=>set(i,firstLoad?'Préparation de l’outil de lecture (première fois seulement)':PHASE.engine,.05+p*.12),
+    onProgress:p=>set(i,`${PHASE.read} · ${Math.round(p*100)} %`,.18+p*.78)});
+   if(run!==ADD.run){if(r.orig)URL.revokeObjectURL(r.orig);return}
+   set(i,PHASE.parse,.97);
+   let T;try{T=hook('ticket',parseTicket(r.rows.length?r.rows:r.text,{comps:allComps(),book:favBook()}))}catch(e){console.warn(e);T=parseTicket('');T.notes.push('L’analyse du texte a échoué : complète le ticket à la main, le texte reconnu reste consultable.')}
+   if(r.partial)T.notes.unshift(`Lecture arrêtée après ${Math.round(ocrMs()/1000)} s : ${r.read} section${r.read>1?'s':''} sur ${r.tiles} lue${r.read>1?'s':''}. Ce qui a été reconnu est conservé ; vérifie les sélections manquantes.`);
+   r.T=T;r.raw=r.text;
+   const th=$('busyList').querySelector(`[data-bi="${i}"] .bth`);if(th)th.innerHTML=`<img src="${r.thumb}" alt="">`;
+   set(i,T.legs.length?`${T.legs.length} sélection${T.legs.length>1?'s':''} trouvée${T.legs.length>1?'s':''}${r.partial?' (lecture partielle)':''}`:r.rows.length?'Aucune sélection reconnue : texte conservé':'Aucun texte reconnu',1);ADD.res.push(r)}
+  catch(e){if(run!==ADD.run||e.code==='abort')return;
+   set(i,e.message||'Lecture impossible',1);$('busyList').querySelector(`[data-bi="${i}"]`)?.classList.add('err');ADD.res.push({err:e.message||'Lecture impossible',name:files[i].name});
+   if(e.code==='net'||e.code==='init')return busyFail(e.message)}
  }
- OCRW.log=null;if(run!==ADD.run)return;
+ if(run!==ADD.run)return;
  const ok=ADD.res.filter(r=>r.T);
  if(!ok.length)return busyFail(ADD.res[0]?.err||'Aucune image n’a pu être lue.');
  ADD.merge=sameTicket(ok.map(r=>r.T));buildTickets();
@@ -2463,16 +2232,17 @@ async function analyse(files){
 }
 function busyFail(msg){$('busyFail').hidden=false;$('busyFailT').textContent=msg}
 $('busyRetry').onclick=()=>{$('busyFail').hidden=true;if(ADD.files.length)analyse(ADD.files)};
-$('busyManual').onclick=()=>{$('busyFail').hidden=true;ADD.res=[{T:parseTicket(''),thumb:'',sharp:999}];ADD.merge=false;buildTickets();addStep('review');renderReview()};
-$('busyCancel').onclick=()=>{ADD.run++;OCRW.log=null;addStep('choose')};
+$('busyManual').onclick=()=>{$('busyFail').hidden=true;BROCR.abort();ADD.res=[{T:parseTicket(''),thumb:'',sharp:999}];ADD.merge=false;buildTickets();addStep('review');renderReview()};
+$('busyCancel').onclick=()=>{ADD.run++;BROCR.abort();addStep('choose')};
 /* tickets à vérifier */
 const favBook=()=>ui.favBook||'';
-function toEdit(T,thumbs,blur){
+function toEdit(T,thumbs,blur,ex={}){
  const q={...T.cf},legs=(T.legs.length?T.legs:[{event:'',pick:'',odds:0,st:'wait',sport:'',comp:'',dt:'',market:'',mx:'',my:'',mz:'',mo:'',mkText:'',q:{event:'miss',pick:'miss',odds:'miss',sport:'miss'}}]).map(l=>({id:uid(),event:l.event,pick:l.pick,odds:l.odds>1?dec(l.odds):'',st:l.st||'wait',sport:l.sport||'',comp:l.comp||'',dt:l.dt||'',market:l.market||'',mx:l.mx||'',my:l.my||'',mz:l.mz||'',mo:l.mo||'',mkText:l.mkText||'',old:l.old||0,q:{...l.q}}));
- let book=T.book;if(!book&&favBook()){book=favBook();q.book='warn'}
- let date=T.placed?T.placed.slice(0,10):'';if(date)q.date=q.placed||'ok';else{const d=T.legs.map(l=>l.dt).filter(Boolean).sort()[0];date=d?d.slice(0,10):today();q.date='warn'}
+ // rien n'est inventé : bookmaker et date absents restent vides (rouge), avec une proposition à valider d'un geste
+ const book=T.book||'';if(!book)q.book='miss';
+ let date=T.placed?T.placed.slice(0,10):'';if(date)q.date=q.placed||'ok';else{const d=T.legs.map(l=>l.dt).filter(Boolean).sort()[0];date=d?d.slice(0,10):T.voice?today():'';q.date=d||T.voice?'warn':'miss'}
  const type=T.type==='Simple'&&legs.length>1?'Combiné':T.type||(legs.length>1?'Combiné':'Simple');
- const E={id:uid(),thumbs:thumbs.filter(Boolean),type,book,date,stake:T.stake?dec(T.stake):'',total:T.total>1?dec(T.total):'',gain:T.gain?dec(T.gain):'',free:T.free,boost:T.boost,boostOdds:T.boostOdds||0,status:T.status&&T.status!=='pending'?T.status:'pending',cash:'',legs,q,notes:[...T.notes],blur,declN:T.declN||0,src:T};
+ const E={id:uid(),thumbs:thumbs.filter(Boolean),type,book,date,stake:T.stake?dec(T.stake):'',total:T.total>1?dec(T.total):'',gain:T.gain?dec(T.gain):'',free:T.free,boost:T.boost,boostOdds:T.boostOdds||0,status:T.status&&T.status!=='pending'?T.status:'pending',cash:T.cash?dec(T.cash):'',legs,q,notes:[...T.notes],blur,declN:T.declN||0,src:T,origs:(ex.origs||[]).filter(Boolean),raw:ex.raw||'',parser:T.parser||''};
  if(!T.legs.length)E.notes.unshift(T.notTicket?'Cette image ne ressemble pas à un ticket de pari : aucune cote reconnue. Remplis le pari à la main ou essaie une autre capture.':'Je n’ai pas réussi à lire les sélections. Complète-les en t’aidant de la capture : le reste est conservé.');
  if(blur){E.notes.unshift('Image floue : toutes les valeurs sont à vérifier.');for(const k in E.q)if(E.q[k]==='ok')E.q[k]='warn';E.legs.forEach(l=>{for(const k in l.q)if(l.q[k]==='ok')l.q[k]='warn'})}
  if(!E.total&&E.type!=='Bet Builder'){const p=legsProd(E);if(p>1){E.total=dec(p);E.q.total='warn';E.totalCalc=1}}
@@ -2481,7 +2251,8 @@ function toEdit(T,thumbs,blur){
 const legsProd=E=>E.legs.reduce((a,l)=>a*(num(l.odds)>1?num(l.odds):1),1);
 function buildTickets(){
  const ok=ADD.res.filter(r=>r.T);const blur=r=>r.sharp<80;
- ADD.tk=ADD.merge&&ok.length>1?[toEdit(mergeTickets(ok.map(r=>r.T)),ok.map(r=>r.thumb),ok.some(blur))]:ok.map(r=>toEdit(r.T,[r.thumb],blur(r)));
+ const rawOf=L=>L.map((r,i)=>r.raw?(L.length>1?`— capture ${i+1} —\n`:'')+r.raw:'').filter(Boolean).join('\n\n');
+ ADD.tk=ADD.merge&&ok.length>1?[toEdit(mergeTickets(ok.map(r=>r.T)),ok.map(r=>r.thumb),ok.some(blur),{origs:ok.map(r=>r.orig),raw:rawOf(ok)})]:ok.map(r=>toEdit(r.T,[r.thumb],blur(r),{origs:[r.orig],raw:rawOf([r])}));
 }
 const qCls=q=>q==='ok'?'q-ok':q==='warn'?'q-warn':q==='miss'?'q-miss':'';
 const qDot=q=>q?`<i class="qd" title="${Q_LBL[q]||''}"></i>`:'';
@@ -2491,6 +2262,8 @@ function checks(E){
  if(E.type==='Combiné'&&E.legs.length>1&&E.legs.every(l=>num(l.odds)>1)&&t>1&&Math.abs(t-p)/p>.015)n.push({w:1,x:`Cote totale ${dec(t)} ≠ produit des cotes ${dec(p)}.${E.boost?' Normal pour une cote boostée.':''}`,fix:E.boost?'':`Utiliser ${dec(p)}`,set:{total:dec(p)}});
  if(s>0&&t>1&&g>0){const exp=E.free?s*(t-1):s*t;if(Math.abs(g-exp)/exp>.015){const eff=E.free?g/s+1:g/s;n.push({w:1,x:`Gain ${eur(g)} ≠ mise × cote (${eur(exp)}).${g>exp?' Cote boostée ?':' Vérifie la mise et la cote.'}`,fix:g>exp&&eff>1?`Cote effective ${dec(eff)}`:'',set:{total:dec(+eff.toFixed(3)),boost:true}})}}
  if(E.type==='Bet Builder'&&!(t>1))n.push({w:1,x:'Indique la cote globale du Bet Builder (les cotes des sélections ne se multiplient pas).'});
+ if(!String(E.book||'').trim())n.push({w:1,x:'Bookmaker non reconnu sur la capture.',fix:favBook()?`C’est ${esc(favBook())}`:'',set:{book:favBook()}});
+ if(!E.date)n.push({w:1,x:'Date du pari absente de la capture.',fix:'Aujourd’hui',set:{date:today()}});
  const b=eToBet(E,1);if(b){const d=findDup(b);if(d)n.push({w:2,x:`Ticket déjà enregistré ? ${esc(d.event)} · ${money(d.stake)} à ${dec(d.odds)} le ${fmtD(d.date)}.`})}
  return n;
 }
@@ -2523,6 +2296,7 @@ function tkHTML(E,i){
  <div class="tkl">${E.legs.map((l,j)=>legHTML(E,l,j)).join('')}</div>
  <div class="tka"><button type="button" class="btn ghost sm" data-addleg>${ic('plus')}${simple?'Ajouter une sélection (combiné)':'Ajouter une sélection'}</button>${E.legs.length>1?`<button type="button" class="btn ghost sm" data-shift="-1">${ic('up')}Décaler les matchs</button>`:''}</div>
  <div class="tkn">${tkNotes(E)}</div>
+ ${E.raw?`<details class="tkraw"><summary>Texte reconnu${E.parser?` · analyseur ${esc(E.parser)}`:''}</summary><pre>${esc(E.raw)}</pre></details>`:''}
  </article>`;
 }
 const potTxt=E=>{const s=num(E.stake),t=num(E.total);return s>0&&t>1?dec(E.free?s*(t-1):s*t):''};
@@ -2555,13 +2329,13 @@ $('rvList').addEventListener('change',e=>{const el=e.target;if(el.tagName!=='SEL
  refreshTk(i)});
 $('rvTop').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(!m)return;const v=m.dataset.m==='1';if(v===ADD.merge)return;ADD.merge=v;buildTickets();renderReview()});
 $('rvList').addEventListener('click',e=>{const E=tkOf(e.target);if(!E)return;const i=ADD.tk.indexOf(E);let b;
- if(b=e.target.closest('[data-zoom]')){const[t,j]=b.dataset.zoom.split(':');$('lightImg').src=ADD.tk[+t].thumbs[+j];$('lightDlg').showModal();return}
+ if(b=e.target.closest('[data-zoom]')){const[t,j]=b.dataset.zoom.split(':'),T=ADD.tk[+t];$('lightImg').src=T.origs?.[+j]||T.thumbs[+j];$('lightDlg').showModal();return}
  if(b=e.target.closest('[data-ty]')){E.type=b.dataset.ty;if(E.type==='Simple'&&E.legs.length>1)E.type='Combiné',toast('Plusieurs sélections : c’est un combiné');if(E.type==='Bet Builder'){const f=E.legs[0];E.legs.forEach(l=>{if(!l.event)l.event=f.event});E.totalCalc=0}return refreshTk(i)}
  if(b=e.target.closest('[data-tg]')){E[b.dataset.tg]=!E[b.dataset.tg];return refreshTk(i)}
  if(b=e.target.closest('[data-addleg]')){const p=E.legs.at(-1)||{};E.legs.push({id:uid(),event:E.type==='Bet Builder'?p.event||'':'',pick:'',odds:'',st:'wait',sport:p.sport||'',comp:E.type==='Bet Builder'?p.comp||'':'',dt:'',market:'',mx:'',my:'',mz:'',mo:'',mkText:'',q:{event:'',pick:'',odds:''}});if(E.type==='Simple')E.type='Combiné';refreshTk(i);$('rvList').querySelector(`[data-t="${i}"] [data-l="${E.legs.length-1}"] [data-lk=event]`)?.focus();return}
  if(b=e.target.closest('[data-rml]')){const l=E.legs[+b.dataset.rml];E.legs.splice(+b.dataset.rml,1);if(E.legs.length===1&&E.type==='Combiné')E.type='Simple';if(E.totalCalc){const p=legsProd(E);E.total=p>1?dec(p):''}refreshTk(i);toast(`Sélection retirée${l.event?' : '+l.event:''}`);return}
  if(b=e.target.closest('[data-shift]')){const L=E.legs,n=L.length,ev=L.map(l=>({event:l.event,dt:l.dt,comp:l.comp,q:l.q.event}));L.forEach((l,k)=>{const s=ev[(k+1)%n];l.event=s.event;l.dt=s.dt;l.comp=s.comp;l.q.event=s.q});refreshTk(i);toast('Matchs décalés d’un cran vers le haut');return}
- if(b=e.target.closest('[data-fix]')){const n=[...E.notes.map(x=>({})),...checks(E)][+b.dataset.fix];if(n?.set){Object.assign(E,n.set);E.q.total='ok';E.totalCalc=0}refreshTk(i)}
+ if(b=e.target.closest('[data-fix]')){const n=[...E.notes.map(x=>({})),...checks(E)][+b.dataset.fix];if(n?.set){Object.assign(E,n.set);for(const k in n.set)if(k in E.q||['book','date','total'].includes(k))E.q[k]='ok';if('total'in n.set)E.totalCalc=0}refreshTk(i)}
 });
 $('lightDlg').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target===$('lightDlg'))$('lightDlg').close()});
 /* passage au modèle de données */

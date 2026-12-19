@@ -1,0 +1,10 @@
+{
+  "name": "bankroll",
+  "private": true,
+  "description": "Bankroll — tests de la lecture des tickets",
+  "scripts": {
+    "test:parse": "node tests/parse.test.js",
+    "test:ocr": "node tests/ocr.test.js",
+    "test": "node tests/parse.test.js && node tests/ocr.test.js"
+  }
+}

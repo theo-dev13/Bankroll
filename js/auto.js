@@ -10,15 +10,17 @@ const n2=v=>{const n=parseFloat(String(v??'').replace(/\s|€/g,'').replace(',',
 const DK='dict';
 const D={list:M.store(DK,[]),learn:M.store('dictLearn',true)};
 const saveD=()=>M.save(DK,D.list.slice(-800));
-const KIND={team:'Équipe',player:'Joueur',market:'Marché ou pronostic',abbr:'Abréviation',ocr:'Erreur de lecture',book:'Bookmaker'};
+const KIND={team:'Équipe',player:'Joueur',comp:'Compétition',market:'Marché ou pronostic',abbr:'Abréviation',ocr:'Erreur de lecture',book:'Bookmaker'};
+// une correction ne porte jamais sur un nombre : cotes et mises ne sont jamais apprises ni corrigées
+const numeric=s=>/^[\d\s.,€%+x×@-]*$/i.test(s)||/\d[,.]\d{2}/.test(s);
 function learn(kind,from,to){
- from=String(from||'').trim();to=String(to||'').trim();if(!from||!to||fold(from)===fold(to)||from.length>80)return;
+ from=String(from||'').trim();to=String(to||'').trim();if(!from||!to||fold(from)===fold(to)||from.length>80||to.length>80||numeric(from)||numeric(to))return;
  const e=D.list.find(x=>x.kind===kind&&fold(x.from)===fold(from));
  if(e){if(fold(e.to)===fold(to))e.n++;else{e.to=to;e.n=1}e.t=Date.now()}else D.list.push({id:B.uid(),kind,from,to,n:1,t:Date.now()});
 }
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function fixText(txt,kinds){let out=String(txt||''),hit=0,sure=1;
- for(const e of D.list){if(!kinds.includes(e.kind))continue;
+ for(const e of D.list){if(!kinds.includes(e.kind)||numeric(e.from)||numeric(e.to))continue;
   const re=new RegExp('(^|[^\\p{L}\\p{N}])'+reEsc(e.from)+'(?=$|[^\\p{L}\\p{N}])','giu');
   if(re.test(out)){out=out.replace(re,(m,a)=>a+e.to);hit=1;if(e.n<2)sure=0}}
  return{out,hit,sure};}
@@ -29,7 +31,8 @@ function applyDict(T){
   const tt=B.splitTeams(l.event);
   if(tt){const a=fixText(tt[0],['team','abbr','ocr']),b=fixText(tt[1],['team','abbr','ocr']);if(a.hit||b.hit){l.event=a.out+' – '+b.out;n++;l.q=l.q||{};if(!(a.sure&&b.sure))l.q.event='warn'}}
   else{const r=fixText(l.event,['team','abbr','ocr']);if(r.hit){l.event=r.out;n++;l.q=l.q||{};if(!r.sure)l.q.event='warn'}}
-  const p=fixText(l.pick,['player','market','abbr','ocr','team']);if(p.hit){l.pick=p.out;n++;l.q=l.q||{};if(!p.sure)l.q.pick='warn'}
+  const p=fixText(l.pick,['player','market','abbr','ocr','team']);if(p.hit){l.pick=p.out;n++;l.q=l.q||{};if(!p.sure)l.q.pick='warn';if(l.players?.length)l.players=l.players.map(x=>fixText(x,['player','ocr']).out)}
+  if(l.comp){const c=fixText(l.comp,['comp']);if(c.hit){l.comp=c.out;n++;l.q=l.q||{};if(!c.sure)l.q.comp='warn'}}
  }
  if(T.book){const r=fixText(T.book,['book']);if(r.hit){T.book=r.out;n++;if(!r.sure&&T.cf)T.cf.book='warn'}}
  if(n){T.notes=T.notes||[];T.notes.push(`${n} correction${n>1?'s':''} de ton dictionnaire personnel appliquée${n>1?'s':''} (noms et pronostics uniquement, jamais les cotes ni les mises).`)}
@@ -43,7 +46,8 @@ M.on('saved',({tk})=>{
   E.legs.forEach((l,j)=>{const o=S.legs[j];if(!o)return;
    if(o.event&&l.event&&fold(o.event)!==fold(l.event)){const a=B.splitTeams(o.event),b=B.splitTeams(l.event);
     if(a&&b)a.forEach((t,i)=>{if(fold(t)!==fold(b[i]))learn(t.length<=4&&t===t.toUpperCase()?'abbr':'team',t,b[i])});else learn('ocr',o.event,l.event)}
-   if(o.pick&&l.pick&&fold(o.pick)!==fold(l.pick))learn(/buteur|passeur|joueur|tir/i.test(l.pick)?'player':'market',o.pick,l.pick);
+   if(o.pick&&l.pick&&fold(o.pick)!==fold(l.pick))learn(['scorer','assist','head','decisive','shots'].includes(l.market)||/buteur|passeur|joueur|tir/i.test(l.pick)?'player':'market',o.pick,l.pick);
+   if(o.comp&&l.comp&&fold(o.comp)!==fold(l.comp))learn('comp',o.comp,l.comp);
   });
   if(S.book&&E.book&&fold(S.book)!==fold(E.book))learn('book',S.book,E.book);
  }
@@ -126,8 +130,8 @@ function parseVoice(raw){
  return applyDict(T);
 }
 M.parseVoice=parseVoice;
-function toReview(Ts,thumbs){
- B.openAdd();B.ADD.res=Ts.map(T=>({T,thumb:thumbs?.[0]||'',sharp:999,text:1}));B.ADD.merge=Ts.length>1&&B.sameTicket(Ts);B.buildTickets();B.addStep('review');B.renderReview();
+function toReview(Ts,thumbs,raws){
+ B.openAdd();B.ADD.res=Ts.map((T,i)=>({T,thumb:thumbs?.[0]||'',sharp:999,text:1,raw:raws?.[i]||''}));B.ADD.merge=Ts.length>1&&B.sameTicket(Ts);B.buildTickets();B.addStep('review');B.renderReview();
 }
 M.toReview=toReview;
 let rec=null;
@@ -286,39 +290,48 @@ M.importUI=importUI;
 /* ============ 1. partage depuis l'iPhone (Raccourci Apple) et partage Android ============ */
 async function shared(){
  const u=new URL(location.href),q=u.searchParams,h=new URLSearchParams(location.hash.slice(1).includes('=')?location.hash.slice(1):'');
- const txt=q.get('share')||h.get('share'),clip=q.get('add')==='clip'||h.get('add')==='clip',sf=q.get('shared')==='1';
- if(!txt&&!clip&&!sf)return;
- ['share','add','shared'].forEach(k=>q.delete(k));history.replaceState(null,'',u.pathname+(q.toString()?'?'+q:'')+(txt||clip?'':location.hash));
+ // le texte arrive de préférence après « # » : il reste sur l'appareil (jamais envoyé au serveur qui héberge l'appli)
+ const clean=t=>String(t||'').slice(0,20000).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g,'').replace(/\r\n?/g,'\n');
+ const txt=clean(h.get('share')||q.get('share')),clip=q.get('add')==='clip'||h.get('add')==='clip',ct=h.get('add')==='cliptext'||q.get('add')==='cliptext',sf=q.get('shared')==='1';
+ if(!txt&&!clip&&!ct&&!sf)return;
+ ['share','add','shared'].forEach(k=>q.delete(k));history.replaceState(null,'',u.pathname+(q.toString()?'?'+q:'')+(txt||clip||ct?'':location.hash));
  const go=()=>{if(!B.store)return setTimeout(go,200);
-  if(txt){const parts=txt.split(/\n?#{3,}\n?/).map(x=>x.trim()).filter(Boolean),Ts=parts.map(p=>B.parseTicket(p)).filter(T=>T.legs.length);
-   if(!Ts.length){B.openAdd();B.ADD.res=[];$('addTxt').value=txt;B.addStep('text');return B.toast('Ticket non reconnu : vérifie le texte reçu')}
-   toReview(Ts)}
+  if(txt){const parts=txt.split(/\n?#{3,}\n?/).map(x=>x.trim()).filter(Boolean);let Ts=parts.map(p=>B.parseTicket(p)),raws=parts;
+   // on garde tout ce qui a été reconnu, même sans sélection lisible (mise, bookmaker…), et le texte reste consultable
+   const keep=Ts.map((T,i)=>T.legs.length||T.stake||T.total>1||T.book?i:-1).filter(i=>i>=0);
+   if(!keep.length){B.openAdd();B.ADD.res=[];$('addTxt').value=txt;B.addStep('text');return B.toast('Ticket non reconnu : vérifie le texte reçu')}
+   toReview(keep.map(i=>Ts[i]),null,keep.map(i=>raws[i]))}
+  else if(ct){B.openAdd();$('addTxt').value='';B.addStep('text');setTimeout(()=>$('addTxtPaste')?.focus(),300)}
   else if(sf){caches.open('bankroll-share').then(async c=>{const ks=await c.keys(),files=[];for(const k of ks){const r=await c.match(k);const b=await r.blob();files.push(new File([b],decodeURIComponent(k.url.split('/').pop())||'capture.png',{type:b.type||'image/png'}));await c.delete(k)}
    if(files.length){B.openAdd();B.analyse(files)}else B.toast('Aucune image reçue')}).catch(()=>B.toast('Partage illisible'))}
   else{B.openAdd();setTimeout(()=>$('addPaste')?.click(),300)}};
  go();
 }
 function shareHelp(){
- const d=M.sheet('shareDlg','Importer depuis le partage iOS');
+ const d=M.sheet('shareDlg','Lecture par l’iPhone (Raccourci Apple)');
  const url=location.origin+location.pathname;
- d.body.innerHTML=`<p class="hint">Safari ne permet pas à une appli web d’apparaître directement dans le menu Partager de l’iPhone. Un Raccourci Apple gratuit fait le lien : <b>capture Betclic → Partager → Bankroll → vérification → enregistrement</b>. La lecture du texte se fait sur l’iPhone par iOS.</p>
- <div class="grp">Créer le raccourci (une seule fois)</div>
+ d.body.innerHTML=`<p class="hint">Une page web ne peut pas utiliser directement la reconnaissance de texte d’Apple. Un <b>Raccourci</b> gratuit le fait pour elle : iOS lit la capture <b>sur ton iPhone</b> avec « Extraire le texte de l’image », puis transmet <b>uniquement le texte</b> à Bankroll, qui l’analyse et te le fait vérifier. Aucune image n’est envoyée.</p>
+ <div class="grp">Créer le raccourci (une seule fois, iOS 16 ou plus)</div>
  <ol class="steps">
   <li>Ouvre l’app <b>Raccourcis</b>, touche <b>+</b>, nomme-le <b>Bankroll</b>.</li>
-  <li>Touche le <b>i</b> en bas puis active <b>Afficher dans la feuille de partage</b>, types acceptés : <b>Images</b>.</li>
-  <li>Ajoute l’action <b>Extraire le texte de l’image</b> (entrée : « Entrée du raccourci »).</li>
-  <li>Ajoute <b>Combiner le texte</b> avec le séparateur <b>Personnalisé</b> : <code>###</code> (sert quand tu partages plusieurs captures).</li>
-  <li>Ajoute <b>Encoder en URL</b> (entrée : le texte combiné).</li>
-  <li>Ajoute <b>Ouvrir les URL</b> avec : <code id="shUrl">${esc(url)}?share=</code> suivi de la variable <b>Texte encodé en URL</b>.</li>
+  <li>Touche <b>ⓘ</b> puis active <b>Afficher dans la feuille de partage</b> ; types acceptés : <b>Images</b> uniquement.</li>
+  <li>Ajoute <b>Extraire le texte de l’image</b> (entrée : <i>Entrée du raccourci</i>).</li>
+  <li>Ajoute <b>Combiner le texte</b> avec le séparateur <b>Personnalisé</b> : <code>###</code> (utile si tu partages plusieurs captures d’un même ticket).</li>
+  <li>Ajoute <b>Encoder en URL</b> (entrée : <i>Texte combiné</i>).</li>
+  <li>Ajoute <b>Ouvrir les URL</b> avec l’adresse ci-dessous suivie de la variable <b>Texte encodé en URL</b>.</li>
  </ol>
+ <p class="hint"><code id="shUrl">${esc(url)}#share=</code></p>
  <div class="two"><button type="button" class="btn ghost" id="shCopy">Copier l’adresse</button><button type="button" class="btn pri" id="shTest">Tester avec un exemple</button></div>
- <div class="grp">Variante sans lecture iOS</div>
- <p class="hint">Remplace les étapes 3 à 6 par <b>Copier dans le presse-papiers</b> puis <b>Ouvrir les URL</b> avec <code>${esc(url)}?add=clip</code> : l’appli s’ouvre sur « Coller une image » et lit la capture avec son propre moteur.</p>
+ <div class="grp">Utilisation</div>
+ <p class="hint">Dans Photos ou juste après une capture : <b>Partager › Bankroll</b>. Le ticket s’ouvre directement dans l’écran de vérification, avec le texte lu par iOS consultable en bas.</p>
+ <div class="grp">Sécurité</div>
+ <p class="hint">Le texte est placé après le signe <code>#</code> : il n’est jamais transmis au serveur qui héberge l’appli, il est effacé de l’adresse dès l’ouverture, limité en taille, nettoyé des caractères invisibles et traité comme du texte brut (aucun code exécuté). Les mises et les cotes restent à vérifier avant l’enregistrement.</p>
+ <div class="grp">Si Bankroll est sur ton écran d’accueil</div>
+ <p class="hint">iOS ouvre les liens des Raccourcis dans Safari, dont les données sont séparées de celles de l’appli installée. Dans ce cas, remplace les étapes 5 et 6 par <b>Copier dans le presse-papiers</b> (entrée : <i>Texte combiné</i>), puis ouvre Bankroll : <b>Ajouter › Coller le texte d’un ticket › Coller</b>.</p>
  <div class="grp">Android, ordinateur</div>
- <p class="hint">Une fois l’appli installée (Chrome, Edge), « Bankroll » apparaît directement dans le menu Partager pour les images.</p>
- <p class="hint" style="margin-top:8px">L’adresse doit être celle de ton appli en ligne (GitHub Pages). Le raccourci fonctionne aussi avec l’appli ajoutée à l’écran d’accueil.</p>`;
- $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url+'?share=');B.toast('Adresse copiée')}catch{B.toast('Copie impossible : sélectionne l’adresse à la main')}};
- $('shTest').onclick=()=>{B.closeSheet(d);setTimeout(()=>toReview([parseVoice('Marseille gagne contre Lyon, cote 2,15, mise 10 euros sur Betclic')]),220)};
+ <p class="hint">Une fois l’appli installée (Chrome, Edge), « Bankroll » apparaît directement dans le menu Partager pour les images, lues par le moteur intégré.</p>`;
+ $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url+'#share=');B.toast('Adresse copiée')}catch{B.toast('Copie impossible : sélectionne l’adresse à la main')}};
+ $('shTest').onclick=()=>{B.closeSheet(d);const ex='Betclic\nSimple\nMarseille   2,15\nRésultat (T.Rég)\nMarseille - Lyon\ndim. 22 déc. • 20:45\nMise 10,00 €\nGains potentiels 21,50 €';setTimeout(()=>toReview([B.parseTicket(ex)],null,[ex]),220)};
  M.open(d);
 }
 
@@ -407,4 +420,6 @@ if(REG){const g=document.createElement('div');g.innerHTML=`<div class="grp">Auto
  $('ctxSw').onclick=e=>{ui.ctx=ui.ctx===false;B.saveUi();e.currentTarget.setAttribute('aria-checked',ui.ctx!==false)}}
 M.dictUI=dictUI;M.voiceUI=voiceUI;M.shareHelp=shareHelp;
 shared();
+// onglet déjà ouvert : Safari ne recharge pas la page quand seule la partie après # change
+addEventListener('hashchange',()=>{if(/(^|[#&])(share|add)=/.test(location.hash))shared()});
 })();

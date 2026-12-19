@@ -1,8 +1,8 @@
 /* Bankroll : appli hors ligne. Le cache ne contient que les fichiers de l'appli, jamais tes données ni tes identifiants. */
-const V='bankroll-v10',EXT='bankroll-fonts',LIB='bankroll-lib';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./js/app.js','./js/auto.js','./js/premium.js','./js/search.js','./js/replay.js','./js/wrapped.js','./js/demo.js','./js/friends.js','./css/app.css'];
+const V='bankroll-v11',EXT='bankroll-fonts',LIB='bankroll-lib',OCRC='bankroll-ocr-5.1.1';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./js/app.js','./js/ticket.js','./js/ocr.js','./js/auto.js','./js/premium.js','./js/search.js','./js/replay.js','./js/wrapped.js','./js/demo.js','./js/friends.js','./css/app.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('bankroll-')&&k!==V&&k!==EXT&&k!==LIB&&k!=='bankroll-share').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('bankroll-')&&k!==V&&k!==EXT&&k!==LIB&&k!==OCRC&&k!=='bankroll-share').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 const timeout=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);p.then(r=>{clearTimeout(t);res(r)},e=>{clearTimeout(t);rej(e)})});
 self.addEventListener('fetch',e=>{
@@ -12,6 +12,10 @@ self.addEventListener('fetch',e=>{
   for(const v of f.getAll('images')){if(v&&v.size){await c.put('./__share/'+Date.now()+'-'+(i++)+'-'+encodeURIComponent(v.name||'capture.png'),new Response(v,{headers:{'Content-Type':v.type||'image/png'}}))}}
   const t=String(f.get('text')||'');return Response.redirect('./?shared=1'+(t&&!i?'&share='+encodeURIComponent(t):''),303)}catch{return Response.redirect('./',303)}})());return}
  if(r.method!=='GET')return;
+ // moteur de lecture hébergé avec l'appli : versionné dans son chemin, gardé d'une mise à jour à l'autre
+ if(u.origin===location.origin&&u.pathname.includes('/vendor/tesseract/')){
+  e.respondWith(caches.open(OCRC).then(c=>c.match(r,{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}))));return;
+ }
  if(u.origin===location.origin){
   if(r.mode==='navigate'){
    const net=fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put('./index.html',cp))}return res});
