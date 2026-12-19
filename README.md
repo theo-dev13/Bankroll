@@ -12,7 +12,11 @@ Interface sombre et claire (thème auto), barre d'onglets en bas sur iPhone, bar
 - Ajout, duplication, suppression et réorganisation des sélections.
 - Cote totale calculée (produit des cotes), cote finale du bookmaker saisissable (boost, sélections corrélées), mise comptée une seule fois.
 - Règles automatiques : une sélection perdue = combiné perdu ; toutes gagnées = gagné ; remboursée/annulée = cote 1,00 ; tout annulé = mise remboursée ; sinon le combiné reste ouvert. Correction manuelle possible.
-- Import d’un ticket depuis une capture d’écran (lecture sur l’appareil, sans service payant) ou depuis le texte copié.
+- **Ajout d’un pari en quelques secondes** : bouton + → importer une ou plusieurs captures, scanner un ticket avec l’appareil photo, coller une image, coller le texte du ticket, ou saisie manuelle.
+- **Lecture des tickets sur l’appareil** (Tesseract, gratuit, rien n’est envoyé) : PNG, JPEG, WEBP et HEIC ; recadrage, contraste, netteté, mode sombre, redressement et rotation automatiques ; reconstruction des lignes à partir de la position des mots.
+- Reconnaissance : bookmaker, type (simple, combiné, Bet Builder), sélections, matchs, joueurs, marchés, compétitions, cotes, cote totale, mise, gain potentiel, date, statut, freebet, cote boostée. Plusieurs captures d’un même combiné sont fusionnées (sélections en double retirées) ; plusieurs tickets différents sont traités ensemble.
+- **Vérification** : capture originale à côté, champs en vert (sûr), orange (à vérifier) ou rouge (manquant), tous modifiables ; contrôle mise × cote = gain, cote totale = produit des cotes, doublons ; rien n’est inventé.
+- **Fiche détaillée** de chaque ticket avec le statut de chaque sélection (gagnée, perdue, en attente, annulée, remboursée) et mise à jour automatique du ticket.
 - Freebets, cotes boostées, cash out, détection des doublons, brouillon automatique, historique des résultats.
 - Statistiques : réussite des sélections et des combinés, rentabilité par nombre de sélections, simples vs combinés, championnats, marchés, calendrier mensuel.
 
