@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
-try{const u=JSON.parse(localStorage.getItem('bankroll.ui')||'{}'),t=u.theme==='light'||u.theme==='dark'?u.theme:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}
+try{const u=JSON.parse(localStorage.getItem('bankroll.ui')||'{}'),h=document.documentElement,a=u.ap||{},th=u.theme,t=th==='light'||th==='dark'?th:th==='oled'?'dark':(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');h.dataset.theme=t;if(th==='oled')h.dataset.oled='';for(const k of['density','card','motion','chart'])if(a[k])h.dataset[k]=a[k];if(a.ac){h.dataset.accent='';h.style.setProperty('--ac',a.ac)}if(a.glass!=null)h.style.setProperty('--gO',a.glass+'%');if(a.blur!=null)h.style.setProperty('--gB',a.blur+'px')}catch(e){document.documentElement.dataset.theme='dark'}
 </script>
 <style>
 :root{
@@ -1180,7 +1180,7 @@ try{Object.assign(ui,JSON.parse(localStorage.getItem(UIK)||'{}'))}catch{}
 const saveUi=()=>{try{localStorage.setItem(UIK,JSON.stringify(ui))}catch{}};
 const money=n=>ui.hide?'•••• €':eur(n);
 const smoney=n=>ui.hide?'••••':sgn(n);
-function applyTheme(){const t=ui.theme==='light'||ui.theme==='dark'?ui.theme:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=t==='light'?'#fafbff':'#090B0F')}
+function applyTheme(){const o=ui.theme==='oled',t=ui.theme==='light'||ui.theme==='dark'?ui.theme:o?'dark':(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;document.documentElement.toggleAttribute('data-oled',o);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=t==='light'?'#fafbff':o?'#000000':'#090B0F')}
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(ui.theme==='system'){applyTheme();drawChart(true)}});
 
 let toastH;
@@ -1259,6 +1259,7 @@ const lsLoad=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'{}');bets=d.
 let lsWarn=0;const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({bets,moves,cfg}))}catch{if(!lsWarn++)toast('Stockage du navigateur plein : exporte une sauvegarde')}mirror()};
 const local={saveBet:b=>{const i=bets.findIndex(x=>x.id===b.id);i<0?bets.push(b):bets[i]=b;lsSave();mark('bet:'+b.id);render();if(b.status==='pending')kickTrack()},delBet:id=>{bets=bets.filter(b=>b.id!==id);lsSave();mark('bet:'+id,1);render()},saveMove:m=>{moves.push(m);lsSave();mark('move:'+m.id);render()},delMove:id=>{moves=moves.filter(m=>m.id!==id);lsSave();mark('move:'+id,1);render()},saveCfg:c=>{cfg=c;lsSave();mark('cfg:cfg');render()}};
 /* ajout et suppression en lot (import massif, annulation) : un seul enregistrement et un seul rendu */
+const delUndo=b=>{if(HOOK.deleted?.length)hook('deleted',b);else toast('Pari supprimé')};
 const bulk={add(list){if(store!==local){list.forEach(b=>store.saveBet(b));return}const ids=new Set(list.map(b=>b.id));bets=bets.filter(b=>!ids.has(b.id)).concat(list);lsSave();list.forEach(b=>mark('bet:'+b.id));render();kickTrack()},
  del(ids){if(store!==local){ids.forEach(i=>store.delBet(i));return}const S=new Set(ids);bets=bets.filter(b=>!S.has(b.id));lsSave();ids.forEach(i=>mark('bet:'+i,1));render()}};
 const setStore=t=>document.querySelectorAll('[data-store]').forEach(e=>e.textContent=t);
@@ -1650,7 +1651,7 @@ document.addEventListener('click',async e=>{
  else if(a==='det')openDet(b.id);
  else if(a==='edit')openForm(b);
  else if(a==='dup')openForm(b,1);
- else if(a==='del'&&await ask('Supprimer ce pari ?',`<p class="hint">${esc(b.event)} · ${money(b.stake)} à ${dec(b.odds)}. Cette action est définitive.</p>`,'Supprimer',true)){store.delBet(b.id);toast('Pari supprimé')}
+ else if(a==='del'&&await ask('Supprimer ce pari ?',`<p class="hint">${esc(b.event)} · ${money(b.stake)} à ${dec(b.odds)}. Tu pourras annuler juste après.</p>`,'Supprimer',true)){store.delBet(b.id);delUndo(b)}
 },true);
 
 /* ---------- sheets ---------- */
@@ -2632,7 +2633,7 @@ $('detB').addEventListener('click',async e=>{
  if(t=e.target.closest('[data-dst]')){if(b.status===t.dataset.dst)return;const nb=logChanges(b,{...b,status:t.dataset.dst});store.saveBet(nb);toast(`${STL[nb.status]}${settled(nb)?' : '+smoney(profit(nb)):''}`);return}
  if(t=e.target.closest('[data-da]')){const a=t.dataset.da;
   if(a==='edit'||a==='dup'){closeSheet($('detDlg'));setTimeout(()=>openForm(b,a==='dup'),220)}
-  else if(a==='del'&&await ask('Supprimer ce ticket ?',`<p class="hint">${esc(b.event)} · ${money(b.stake)} à ${dec(b.odds)}. Cette action est définitive.</p>`,'Supprimer',true)){store.delBet(b.id);closeSheet($('detDlg'));toast('Pari supprimé')}}
+  else if(a==='del'&&await ask('Supprimer ce ticket ?',`<p class="hint">${esc(b.event)} · ${money(b.stake)} à ${dec(b.odds)}. Tu pourras annuler juste après.</p>`,'Supprimer',true)){store.delBet(b.id);closeSheet($('detDlg'));delUndo(b)}}
 });
 $('detClose').onclick=()=>closeSheet($('detDlg'));
 document.addEventListener('click',e=>{const a=e.target.closest('article.bet[data-bet]');if(!a||e.target.closest('button,a,summary,details,input,select'))return;openDet(a.dataset.bet)});
@@ -3353,7 +3354,7 @@ document.addEventListener('pointerdown',e=>{
 });
 
 /* ---------- passerelle vers les modules (js/) ---------- */
-window.BR={HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
+window.BR={toggleHide,syncTheme,get locked(){return locked},renderDash,HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
  get bets(){return bets},get moves(){return moves},get cfg(){return cfg},get store(){return store},get auth(){return auth},get cur(){return cur},get LIVE(){return LIVE},
  profit,realStake,potRet,settled,isCombo,comboCalc,totals,byDate,uniq,render,route,drawChart,hideUI,openSheet,closeSheet,ask,openAdd,addStep,analyse,buildTickets,renderReview,ADD,
  parseTicket:(t,o={})=>hook('ticket',parseTicket(t,{comps:allComps(),...o})),openForm,openDet,openMenu,ROUTES,sameTicket,toEdit,eToBet,importFlow,bulk,MK,BOOKS,closeMenu,findDup,logChanges,normalize,sync:()=>auth?sync(true):Promise.resolve(),track:()=>track(),

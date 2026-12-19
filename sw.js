@@ -1,5 +1,5 @@
 /* Bankroll : appli hors ligne. Le cache ne contient que les fichiers de l'appli, jamais tes données ni tes identifiants. */
-const V='bankroll-v7',EXT='bankroll-fonts',LIB='bankroll-lib';
+const V='bankroll-v8',EXT='bankroll-fonts',LIB='bankroll-lib';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./js/app.js','./js/auto.js','./js/premium.js','./js/search.js','./css/app.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('bankroll-')&&k!==V&&k!==EXT&&k!==LIB&&k!=='bankroll-share').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
