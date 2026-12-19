@@ -70,10 +70,10 @@ const pushRecent=q=>{q=q.trim();if(q.length<2)return;M.save('recentQ',[q,...rece
 function ui(){
  let d=$('srch');if(d)return d;
  d=M.sheet('srch','Rechercher',{cls:'srch'});
- d.body.innerHTML=`<div class="sbx">${M.ic('search')}<input id="srQ" type="search" role="combobox" aria-expanded="true" aria-controls="srR" aria-autocomplete="list" placeholder="Paris, équipes, réglages…" autocomplete="off" enterkeyhint="search"><kbd class="desk">esc</kbd></div>
+ d.body.innerHTML=`<div class="sbx">${M.ic('search')}<input id="srQ" type="search" aria-controls="srR" aria-label="Rechercher" placeholder="Paris, équipes, réglages…" autocomplete="off" enterkeyhint="search"><kbd class="desk">esc</kbd></div>
  <div class="srf" role="group" aria-label="Filtres">${Object.entries(GL).map(([k,l])=>`<button type="button" class="chip" data-g="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
  <div class="srf" role="group" aria-label="Filtres des paris"><button type="button" class="chip" data-st="" aria-pressed="true">Tous statuts</button>${Object.entries(ST).map(([k,l])=>`<button type="button" class="chip" data-st="${k}" aria-pressed="false">${l}</button>`).join('')}<select id="srP" aria-label="Période"><option value="0">Toute période</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="90">3 mois</option><option value="365">12 mois</option></select></div>
- <div id="srR" role="listbox" aria-label="Résultats"></div>`;
+ <div id="srR" role="region" aria-live="polite" aria-label="Résultats"></div>`;
  const q=$('srQ');
  q.addEventListener('input',()=>{sel=0;draw()});
  q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(shown.length-1,sel+(e.key==='ArrowDown'?1:-1)));mark()}else if(e.key==='Enter'){e.preventDefault();pick(shown[sel])}});
@@ -107,8 +107,8 @@ function draw(){
  const by={};shown.forEach(it=>(by[it.g]||(by[it.g]=[])).push(it));shown=Object.values(by).flat();
  let i=0;box.innerHTML=Object.entries(by).map(([g,L])=>`<div class="srg"><span>${GL[g]}</span><small>${L.length}</small></div>${row(L,()=>i++)}`).join('');mark();
 }
-function row(L,ix){return L.map(it=>{const n=ix?ix():shown.push(it)-1;return`<button type="button" class="sri" role="option" id="sri${n}" data-ri="${n}"><span class="ico ${it.r==='won'?'g':it.r==='lost'?'n':'b'}">${M.ic(it.i||GI[it.g])}</span><span class="grow"><span class="t1">${esc(it.t)}</span>${it.s?`<span class="t2">${esc(it.s)}</span>`:''}</span>${it.r?`<span class="badge ${it.r}">${B.STL[it.r]||''}</span>`:''}</button>`}).join('')}
-function mark(){document.querySelectorAll('#srR .sri').forEach(b=>b.setAttribute('aria-selected',+b.dataset.ri===sel));const a=$('sri'+sel);if(a){$('srQ').setAttribute('aria-activedescendant',a.id);a.scrollIntoView({block:'nearest'})}}
+function row(L,ix){return L.map(it=>{const n=ix?ix():shown.push(it)-1;return`<button type="button" class="sri" id="sri${n}" data-ri="${n}"><span class="ico ${it.r==='won'?'g':it.r==='lost'?'n':'b'}">${M.ic(it.i||GI[it.g])}</span><span class="grow"><span class="t1">${esc(it.t)}</span>${it.s?`<span class="t2">${esc(it.s)}</span>`:''}</span>${it.r?`<span class="badge ${it.r}">${B.STL[it.r]||''}</span>`:''}</button>`}).join('')}
+function mark(){document.querySelectorAll('#srR .sri').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.ri===sel));const a=$('sri'+sel);if(a)a.scrollIntoView({block:'nearest'})}
 function pick(it){if(!it)return;const q=$('srQ').value;if(q.trim())pushRecent(q);B.closeSheet($('srch'));setTimeout(()=>it.run(),B.reduce()?0:200)}
 function open(q=''){IDX=index();const d=ui();$('srQ').value=q;sel=0;draw();M.open(d);setTimeout(()=>$('srQ').focus(),50)}
 M.search=open;

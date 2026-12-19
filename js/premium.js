@@ -58,7 +58,7 @@ function apUI(){
 function paintAp(){
  const d=$('apDlg');if(!d)return;const a=ap();
  d.querySelectorAll('[data-ap]').forEach(g=>g.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===a[g.dataset.ap])));
- d.querySelectorAll('[data-acc]').forEach(b=>{const on=b.dataset.acc===a.acK;b.setAttribute('aria-checked',on);b.classList.toggle('on',on)});
+ d.querySelectorAll('[data-acc]').forEach(b=>{const on=b.dataset.acc===a.acK;if(b.tagName==='BUTTON')b.setAttribute('aria-checked',on);b.classList.toggle('on',on)});
  const cu=d.querySelector('.cus');cu.style.setProperty('--c',a.acK==='custom'&&a.ac?a.ac:'conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)');if(a.ac)$('apCustom').value=a.ac;
  $('apGlass').value=a.glass;$('apGlassV').textContent=a.glass+' %';$('apBlur').value=a.blur;$('apBlurV').textContent=a.blur+' px';
  $('apHap').setAttribute('aria-checked',a.haptic!=='off');
@@ -122,7 +122,7 @@ function enhance(art){
  if(h&&b.book)h.insertAdjacentHTML('afterbegin',`<span class="bk" style="--bk:${bkCol(b.book)}" title="${esc(b.book)}" aria-hidden="true">${esc(bkMono(b.book))}</span>`);
  const kb=h?.querySelector('[data-menu]');kb?.insertAdjacentHTML('beforebegin',`<button class="ib flipb" type="button" data-flip aria-label="Voir le verso du ticket">${M.ic('flip')}</button>`);
  if(!isC){const tt=B.splitTeams(b.event||'');const ev=art.querySelector('.bet-ev');if(tt&&tt.length===2&&ev)ev.insertAdjacentHTML('afterbegin',`<span class="tms">${team(tt[0])}${team(tt[1])}</span>`)}
- else{const pk=art.querySelector('.bet-pick');if(pk){const L=b.legs,n=L.length;pk.outerHTML=`<ol class="legs">${L.slice(0,3).map(l=>`<li class="ls-${l.st||'pending'}"><i aria-label="${LST[l.st||'pending']||''}"></i><span>${esc(l.event||'')}</span><small>${esc(l.pick||'')}</small><b class="tnum">${l.odds?B.dec(l.odds):''}</b></li>`).join('')}${n>3?`<li class="more">+ ${n-3} sélection${n-3>1?'s':''}</li>`:''}</ol>`}}
+ else{const pk=art.querySelector('.bet-pick');if(pk){const L=b.legs,n=L.length;pk.outerHTML=`<ol class="legs">${L.slice(0,3).map(l=>`<li class="ls-${l.st||'pending'}"><i role="img" aria-label="${LST[l.st||'pending']||''}"></i><span>${esc(l.event||'')}</span><small>${esc(l.pick||'')}</small><b class="tnum">${l.odds?B.dec(l.odds):''}</b></li>`).join('')}${n>3?`<li class="more">+ ${n-3} sélection${n-3>1?'s':''}</li>`:''}</ol>`}}
  if(flipped.has(id))showBack(art,b,false);
 }
 const flipped=new Set();

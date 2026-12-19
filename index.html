@@ -42,9 +42,9 @@ try{const u=JSON.parse(localStorage.getItem('bankroll.ui')||'{}'),h=document.doc
  --bg:#F3F4F6;--card:#FFFFFF;--card2:#F1F3F5;--card3:#E7EAEE;
  --line:rgba(12,20,32,.07);--line2:rgba(12,20,32,.13);
  --ink:#0C1117;--mut:#5F6875;--mut2:#99A1AD;
- --acc:#00B377;--accT:#00895B;--accInk:#FFFFFF;--accS:rgba(0,170,112,.10);
- --loss:#E23B4E;--lossS:rgba(226,59,78,.09);
- --warn:#B7790F;--warnS:rgba(214,150,30,.13);
+ --acc:#00B377;--accT:#00714B;--accInk:#FFFFFF;--accS:rgba(0,170,112,.10);
+ --loss:#C42538;--lossS:rgba(226,59,78,.09);
+ --warn:#8A5A00;--warnS:rgba(214,150,30,.13);
  --info:#2F6BE0;--infoS:rgba(47,107,224,.10);
  --neuS:rgba(12,20,32,.05);
  --shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05);
@@ -590,6 +590,7 @@ details.sec[open]>summary::after{transform:rotate(225deg)}
 .legend.row2{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}.legend.row2>div{display:flex;align-items:center;gap:6px;font-size:13px}.legend.row2 i{width:9px;height:9px;border-radius:50%}
 .cal button.up[style*="--h"]{background:color-mix(in srgb,var(--acc) calc(var(--h) * 55%),transparent)}
 .cal button.dn[style*="--h"]{background:color-mix(in srgb,var(--loss) calc(var(--h) * 55%),transparent)}
+.cal button[style*="--h"]{color:var(--ink)}
 
 /* ---------- ajout d'un pari ---------- */
 .sheet.add[open]{height:min(92dvh,900px)}
@@ -775,6 +776,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
 <!-- ACCUEIL -->
 <section class="page" data-p="accueil">
  <header class="ph">
+  <h1 class="sr mob">Tableau de bord</h1>
   <div class="t mob"><span class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#1B2A6B"/><rect x="20" y="62" width="40" height="12" rx="6" fill="#7F8CD9"/><rect x="30" y="45" width="40" height="12" rx="6" fill="#B9C1F2"/><rect x="40" y="28" width="40" height="12" rx="6" fill="#FFFFFF"/></svg></span><h2>Bankroll</h2></div>
   <div class="desk"><h1>Tableau de bord</h1><div class="sub" id="today"></div></div>
   <div class="t"><button class="btn pri desk" type="button" data-new><i data-i="plus"></i>Nouveau pari</button></div>
@@ -1207,7 +1209,7 @@ const vault={k:null,async key(){if(this.k)return this.k;let k=await idb.get('kv'
  del:n=>idb.del('kv',n)};
 
 /* ---------- data (inchangé : clé bankroll.v1) ---------- */
-let bets=[],moves=[],cfg={start:0,goal:0},editing=null,store=null,fStat='pending',fSport='';
+let bets=[],moves=[],cfg={start:0,goal:0},editing=null,store=null,fStat='pending',fSport='',listN=60,listK='';const PAGE_N=60;
 const profit=b=>b.freebet?(b.status==='won'?b.stake*(b.odds-1):b.status==='cashout'?(+b.cash||0):0):b.status==='won'?b.stake*(b.odds-1):b.status==='lost'?-b.stake:b.status==='cashout'?(+b.cash||0)-b.stake:0;
 /* mise réellement engagée : un freebet ne coûte rien */
 const realStake=b=>b.freebet?0:b.stake;
@@ -1591,12 +1593,14 @@ function renderList(){
  const sp=uniq('sport');if(fSport&&!sp.includes(fSport))fSport='';
  $('chips').innerHTML=sp.length>1?[['',bets.length],...sp.map(s=>[s,bets.filter(b=>b.sport===s).length])].map(([s,n])=>`<button type="button" class="chip" data-sp="${esc(s)}" aria-pressed="${s===fSport}">${s?esc(s):'Tous les sports'}<small>${n}</small></button>`).join(''):'';
  $('chips').hidden=sp.length<2;
- const rows=filtered();
+ const rows=filtered(),fk=[fStat,fSport,$('q').value,$('qPeriod').value].join('|');if(fk!==listK){listK=fk;listN=PAGE_N}
  const pr=rows.reduce((a,b)=>a+profit(b),0),st=rows.filter(b=>settled(b)&&b.status!=='void').reduce((a,b)=>a+realStake(b),0);
  $('parisSub').textContent=bets.length?`${bets.length} pari${bets.length>1?'s':''} enregistré${bets.length>1?'s':''}`:'';
  $('sum').innerHTML=bets.length?`<span><b>${rows.length}</b> pari${rows.length>1?'s':''}</span><span>Bénéfice <b class="${cls(pr)}">${smoney(pr)}</b></span><span>ROI <b class="${cls(pr)}">${st?dec(pr/st*100,1):'0'} %</b></span>`:'';
- $('list').innerHTML=!bets.length?`<div class="card" style="grid-column:1/-1">${emptyState('ticket','Aucun pari pour l’instant','Chaque pari ajouté ici alimente ton tableau de bord et tes statistiques.',true)}</div>`:rows.length?rows.map(betCard).join(''):`<div class="card" style="grid-column:1/-1">${(fStat==='pending'&&!$('q').value.trim()&&!fSport&&!$('qPeriod').value?emptyState('ticket','Aucun pari en cours','Tes paris réglés sont dans Gagnés, Perdus ou Tous.',true):emptyState('search','Aucun résultat','Aucun pari ne correspond à ces filtres.'))}</div>`;
+ $('list').innerHTML=!bets.length?`<div class="card" style="grid-column:1/-1">${emptyState('ticket','Aucun pari pour l’instant','Chaque pari ajouté ici alimente ton tableau de bord et tes statistiques.',true)}</div>`:rows.length?rows.slice(0,listN).map(betCard).join('')+(rows.length>listN?`<button type="button" class="btn more" id="listMore" style="grid-column:1/-1">Afficher ${Math.min(PAGE_N,rows.length-listN)} paris de plus<small>&nbsp;· ${rows.length-listN} restants</small></button>`:''):`<div class="card" style="grid-column:1/-1">${(fStat==='pending'&&!$('q').value.trim()&&!fSport&&!$('qPeriod').value?emptyState('ticket','Aucun pari en cours','Tes paris réglés sont dans Gagnés, Perdus ou Tous.',true):emptyState('search','Aucun résultat','Aucun pari ne correspond à ces filtres.'))}</div>`;
 }
+$('list').addEventListener('click',e=>{if(e.target.closest('#listMore')){listN+=PAGE_N;renderList()}});
+if('IntersectionObserver'in window){const lio=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting)x.target.click()},{rootMargin:'600px'});new MutationObserver(()=>{const m=$('listMore');if(m&&!m.dataset.io){m.dataset.io=1;lio.observe(m)}}).observe($('list'),{childList:true})}
 $('segStatus').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;fStat=b.dataset.s;renderList()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;fSport=b.dataset.sp;renderList()});
 ['q','qPeriod'].forEach(i=>$(i).addEventListener('input',renderList));
@@ -2882,7 +2886,7 @@ function renderStakeSport(){
 }
 function renderLive(){
  const row=(l,list)=>{const A=agg(list);return`<tr><td>${l}</td><td class="r">${A.n}</td><td class="r">${pctTxt(A.win,0,false)}</td><td class="r"><span class="roi ${A.roi==null?'':cls(A.roi)}">${pctTxt(A.roi)}</span></td><td class="r ${cls(A.p)}">${A.n?smoney(A.p):'–'}</td></tr>`};
- $('liveT').innerHTML=`<table class="tbl"><thead><tr><th></th><th class="r">Réglés</th><th class="r">Réussite</th><th class="r">ROI</th><th class="r">Bénéfice</th></tr></thead><tbody>${row('Avant-match',SX.filter(b=>b.type!=='Live'))}${row('Live',SX.filter(b=>b.type==='Live'))}</tbody></table><p class="hint fn">Un pari est compté en live quand son type est « Live ».</p>`;
+ $('liveT').innerHTML=`<table class="tbl"><thead><tr><th><span class="sr">Type</span></th><th class="r">Réglés</th><th class="r">Réussite</th><th class="r">ROI</th><th class="r">Bénéfice</th></tr></thead><tbody>${row('Avant-match',SX.filter(b=>b.type!=='Live'))}${row('Live',SX.filter(b=>b.type==='Live'))}</tbody></table><p class="hint fn">Un pari est compté en live quand son type est « Live ».</p>`;
 }
 function renderLegDist(){
  const legs=SX.filter(isCombo).flatMap(b=>b.legs);if(!legs.length){$('legDist').innerHTML='';return}
@@ -3232,7 +3236,7 @@ REG.addEventListener('change',e=>{if(e.target.id==='lockDelay'){lockCfg.delay=+e
 
 /* ---------- appli installable et hors ligne ---------- */
 let swReg=null,swReload=false;
-if('serviceWorker'in navigator&&location.protocol==='https:'){
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  navigator.serviceWorker.register('sw.js').then(reg=>{swReg=reg;
   const watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)$('upd').hidden=false});
   if(reg.waiting&&navigator.serviceWorker.controller)$('upd').hidden=false;
