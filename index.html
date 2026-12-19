@@ -943,7 +943,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
     <a href="#" id="xImp"><span class="ico w"><i data-i="upload"></i></span><div class="grow"><div class="t1">Importer une sauvegarde</div><div class="t2">Depuis un fichier .json, avec aperçu</div></div></a>
     <a href="#" id="xCsv"><span class="ico g"><i data-i="file"></i></span><div class="grow"><div class="t1">Exporter en CSV</div><div class="t2">S’ouvre dans Excel, Numbers ou Google Sheets</div></div></a>
    </div>
-   <input type="file" id="impFile" accept=".json,application/json" hidden>
+   <input type="file" id="bkFile" accept=".json,application/json" hidden>
    <p class="hint" style="margin:12px 4px" id="store" data-store></p><p style="margin:0 4px"><a href="#reglages" class="sst" data-sst hidden></a></p>
   </div>
  </div>
@@ -2657,8 +2657,8 @@ async function importFlow(text){
 }
 $('xCsv').onclick=e=>{e.preventDefault();if(!bets.length)return toast('Aucun pari à exporter');download(`bankroll-${today()}.csv`,'\ufeff'+csvText(),'text/csv;charset=utf-8');toast('Fichier CSV créé')};
 $('xJson').onclick=e=>{e.preventDefault();download(`bankroll-sauvegarde-${today()}.json`,backupText(),'application/json');toast('Sauvegarde exportée')};
-$('xImp').onclick=e=>{e.preventDefault();$('impFile').value='';$('impFile').click()};
-$('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;if(f.size>20e6)return toast('Fichier trop volumineux');importFlow(await f.text())};
+$('xImp').onclick=e=>{e.preventDefault();$('bkFile').value='';$('bkFile').click()};
+$('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(!f)return;if(f.size>20e6)return toast('Fichier trop volumineux');importFlow(await f.text())};
 $('xSnap').onclick=e=>{e.preventDefault();openSnaps()};
 
 /* ---------- conflits de synchronisation ---------- */
