@@ -85,7 +85,7 @@ async function paintTile(cv,src,T,sv,lut){
  if(!T.rot)x.drawImage(src,T.l/T.k,T.y/T.k,T.w/T.k,T.h/T.k,0,0,T.w,T.h);
  else{const{W,H}=dims(src),OW=T.rot%180?H*T.k:W*T.k,OH=T.rot%180?W*T.k:H*T.k;x.translate(-T.l,-T.y);x.translate(OW/2,OH/2);x.rotate(T.rot*Math.PI/180);x.drawImage(src,-W*T.k/2,-H*T.k/2,W*T.k,H*T.k);x.setTransform(1,0,0,1,0,0)}
  const W=T.w,H=T.h,d=x.getImageData(0,0,W,H),p=d.data,g=new Uint8Array(W*H);
- if(!T.rot&&sv.multi){// fond variable : écart au fond local de la rangée, texte foncé sur blanc quel que soit le thème
+ if(!T.rot&&sv.multi&&!T.classic){// fond variable : écart au fond local de la rangée, texte foncé sur blanc quel que soit le thème
   const n=sv.rowBg.length;for(let y=0;y<H;y++){const pr=Math.min(n-1,Math.max(0,Math.floor((T.y+y)/T.k*sv.k))),bg=sv.rowBg[pr],sp=sv.rowSpan[pr]*.85,lt=sv.rowLt[pr];
    for(let X=0,i=y*W*4,j=y*W;X<W;X++,i+=4,j++){const r=p[i],gg=p[i+1],b=p[i+2],v=lt?(r>gg?(r>b?r:b):(gg>b?gg:b)):(r<gg?(r<b?r:b):(gg<b?gg:b)),t=Math.abs(v-bg)/sp*255;g[j]=t>=255?0:255-t}}}
  else for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=lut[(p[i]*77+p[i+1]*150+p[i+2]*29)>>8];
@@ -167,6 +167,9 @@ async function read(file,o={}){
    let{s,res}=await tryRot(T);
    // photo tournée : premier essai médiocre → l'autre sens, une seule fois
    if(i===0&&rot===90&&(res.data.confidence||0)<55){const T2={...T,rot:270};const b=await tryRot(T2);if((b.res.data.confidence||0)>(res.data.confidence||0)){({s,res}=b);rot=270;out.rot=270}}
+   // contraste par fond local peu concluant (rendu différent selon le navigateur) : relecture avec le réglage global, la meilleure est gardée
+   if(!T.rot&&sv.multi){const sc=r=>(r.data.confidence||0)*Math.min(30,(r.data.text||'').split(/\s+/).filter(w=>w.length>1).length);
+    if((res.data.confidence||0)<70||sc(res)<600){const b=await tryRot({...T,classic:1});if(sc(b.res)>sc(res))({s,res}=b)}}
    sharpMin=Math.min(sharpMin,s);confSum+=res.data.confidence||0;
    const R=rowsSafe(res.data,T.h).map(x=>({...x,y:x.y+T.y}));
    const cutA=i?tiles[i].y+ov/2:-Infinity,cutB=i<tiles.length-1?tiles[i+1].y+ov/2:Infinity;
