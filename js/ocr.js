@@ -191,5 +191,8 @@ async function read(file,o={}){
  }
 }
 function abort(){if(cur)cur.abort(E('Lecture annulée.','abort'));ENG.kill()}
-window.BROCR={read,abort,isHeic,cfg,ready:()=>!!ENG.w,busy:()=>!!cur,rowsOf,zonesJaunes,coteLue};
+/* image prête pour la lecture IA : JPEG (côté long ≤ 2000 px), aperçu et original, sans OCR */
+async function prepare(file,max=2000){const src=await decodeImage(file);const{W,H}=dims(src),k=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+ const jpeg=c.toDataURL('image/jpeg',.85);freeCanvas(c);const thumb=thumbOf(src);try{src.close?.()}catch{}return{jpeg:jpeg.slice(jpeg.indexOf(',')+1),thumb,orig:URL.createObjectURL(file)}}
+window.BROCR={read,abort,isHeic,cfg,ready:()=>!!ENG.w,busy:()=>!!cur,rowsOf,zonesJaunes,coteLue,prepare};
 })();

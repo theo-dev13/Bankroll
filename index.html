@@ -1010,6 +1010,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
     <div class="li"><span class="ico g"><i data-i="chart"></i></span><div class="grow"><div class="t1">Suivi des scores en direct</div><div class="t2" id="trackInfo">Football uniquement · résultats ESPN.</div></div><button class="sw" type="button" role="switch" id="trackSw" aria-label="Suivi des scores en direct" aria-checked="true"></button></div>
     <div class="li"><span class="ico g"><i data-i="check"></i></span><div class="grow"><div class="t1">Valider automatiquement</div><div class="t2">Gagné ou perdu dès que le score le permet</div></div><button class="sw" type="button" role="switch" id="autoSw" aria-label="Valider automatiquement" aria-checked="true"></button></div>
     <div class="li"><span class="ico n"><i data-i="eyeoff"></i></span><div class="grow"><div class="t1">Masquer les montants</div><div class="t2">Les pourcentages restent visibles</div></div><button class="sw" type="button" role="switch" id="hideSw" aria-label="Masquer les montants" aria-checked="false"></button></div>
+    <div class="li"><span class="ico n"><i data-i="scan"></i></span><div class="grow"><div class="t1">Lecture des captures par IA</div><div class="t2">Plus fiable : la capture est envoyée à Gemini (Google) pour être lue. Désactivé ou indisponible : lecture sur l’appareil</div></div><button class="sw" type="button" role="switch" id="aiScan" aria-checked="true" aria-label="Lecture des captures par IA"></button></div>
     <div class="li"><span class="ico n"><i data-i="scan"></i></span><div class="grow"><div class="t1">Lecture des captures : délai maximal</div><div class="t2">Au-delà, la lecture s’arrête et garde ce qui a déjà été lu</div></div><select id="ocrT" aria-label="Délai maximal de lecture d’une capture" class="selx"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="240">4 min</option></select></div>
    </div>
   </div>
@@ -2183,6 +2184,7 @@ $('addClose').onclick=()=>{ADD.run++;BROCR.abort();closeSheet($('addDlg'))};
 $('addBack').onclick=()=>{ADD.run++;BROCR.abort();addStep('choose')};
 $('addManual').onclick=()=>{closeSheet($('addDlg'));setTimeout(()=>openForm(null,0,{fresh:1}),220)};
 $('addDraft').onclick=()=>{closeSheet($('addDlg'));setTimeout(()=>openForm(),220)};
+$('aiScan').setAttribute('aria-checked',String(ui.ai!==false));$('aiScan').onclick=()=>{ui.ai=ui.ai===false;saveUi();$('aiScan').setAttribute('aria-checked',String(ui.ai));toast(ui.ai?'Lecture IA activée':'Lecture IA désactivée : tout reste sur l’appareil')};
 $('ocrT').value=String(ui.ocrT||60);$('ocrT').onchange=e=>{ui.ocrT=+e.target.value;saveUi();toast('Délai enregistré')};
 $('addTxtPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim())return toast('Le presse-papiers est vide');$('addTxt').value=t.slice(0,20000);$('addTxtGo').click()}catch{toast('Touche le champ, puis « Coller »');$('addTxt').focus()}};
 $('addText').onclick=()=>{$('addTxt').value='';addStep('text');setTimeout(()=>$('addTxt').focus(),100)};
@@ -2203,14 +2205,38 @@ $('addDlg').addEventListener('drop',e=>{if(ADD.step!=='choose')return;e.preventD
 /* lecture */
 const PHASE={decode:'Ouverture de l’image',engine:'Préparation du moteur de lecture',read:'Lecture du texte',parse:'Analyse du ticket'};
 const ocrMs=()=>(+ui.ocrT||60)*1000;
-function freeOrig(){for(const r of ADD.res||[])if(r.orig)URL.revokeObjectURL(r.orig)}
+function freeOrig(){for(const r of ADD.res||[])for(const u of r.origs||[r.orig])if(u)URL.revokeObjectURL(u)}
+/* lecture IA (fonction Supabase bankroll-scan → Gemini) ; en cas d'échec, la lecture sur l'appareil prend le relais */
+const SCAN_URL=SB+'/functions/v1/bankroll-scan';
+const aiOn=()=>ui.ai!==false&&!DEMO&&!!auth&&navigator.onLine!==false;
+async function aiRead(file,i,run,set){
+ set(i,'Ouverture de l’image',.05);
+ const P=await BROCR.prepare(file);if(run!==ADD.run){URL.revokeObjectURL(P.orig);return null}
+ const th=$('busyList').querySelector(`[data-bi="${i}"] .bth`);if(th)th.innerHTML=`<img src="${P.thumb}" alt="">`;
+ set(i,'Lecture par IA…',.25);
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60e3);let r,j={};
+ try{r=await fetch(SCAN_URL,{method:'POST',signal:ac.signal,headers:{apikey:SBK,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify({image:P.jpeg,mime:'image/jpeg',today:today()})});j=await r.json().catch(()=>({}))}
+ catch(e){URL.revokeObjectURL(P.orig);throw Object.assign(new Error(e.name==='AbortError'?'délai dépassé':'pas de connexion'),{code:'net'})}
+ finally{clearTimeout(to)}
+ if(!r.ok){URL.revokeObjectURL(P.orig);const code=j.error==='nokey'||j.error==='key'||j.error==='auth'?j.error:r.status===429?'quota':'srv';
+  throw Object.assign(new Error(code==='nokey'?'clé Gemini pas encore configurée':code==='key'?'clé Gemini refusée':code==='auth'?'connecte-toi':code==='quota'?'limite gratuite du jour atteinte':'erreur '+r.status),{code})}
+ const L=Array.isArray(j.tickets)?j.tickets:[];
+ if(!L.length){const T=parseTicket('');T.notTicket=true;set(i,'Aucun ticket reconnu',1);return[{T,cap:i,pos:0,n:1,thumbs:[P.thumb],origs:[P.orig]}]}
+ set(i,`${L.length} ticket${L.length>1?'s':''} lu${L.length>1?'s':''} par IA`,1);
+ return L.map((a,k)=>{let T;try{T=hook('ticket',BRT.fromAI(a,{comps:allComps(),book:favBook()}))}catch(e){console.warn(e);T=parseTicket('');T.notes.push('Ticket lu par IA mais illisible pour l’appli : complète-le à la main.')}
+  return{T,cap:i,pos:k,n:L.length,thumbs:[P.thumb],origs:[P.orig],raw:JSON.stringify(a,null,1)}});
+}
 async function analyse(files){
  files=files.slice(0,30);BROCR.abort();freeOrig();const run=++ADD.run;ADD.files=files;ADD.res=[];addStep('busy');$('busyFail').hidden=true;
  $('busyList').innerHTML=files.map((f,i)=>`<div class="bi" data-bi="${i}"><div class="bth"><span class="spin"></span></div><div class="grow"><div class="t1">${files.length>1?`Capture ${i+1}`:'Ta capture'}</div><div class="t2" data-bt>En attente</div><div class="bpr"><i data-bp style="width:0"></i></div></div></div>`).join('');
  const firstLoad=!BROCR.ready();
  const set=(i,txt,p)=>{if(run!==ADD.run)return;const r=$('busyList').querySelector(`[data-bi="${i}"]`);if(!r)return;if(txt)r.querySelector('[data-bt]').textContent=txt;if(p!=null)r.querySelector('[data-bp]').style.width=Math.round(p*100)+'%'};
  $('busyNote').textContent=firstLoad?'La première lecture prépare l’outil (environ 4 Mo, une seule fois). Tout se passe sur ton appareil.':'Tout se passe sur ton appareil : aucune image n’est envoyée.';
+ let useAI=aiOn(),aiNote='';const AIR=[];
+ if(useAI)$('busyNote').textContent='Lecture par IA (Gemini) : chaque capture est envoyée pour être lue, puis tu vérifies avant d’enregistrer.';
  for(let i=0;i<files.length;i++){
+  if(useAI){try{const got=await aiRead(files[i],i,run,set);if(run!==ADD.run)return;if(got){AIR.push(...got);continue}}
+   catch(e){if(run!==ADD.run)return;if(['nokey','key','auth'].includes(e.code)){useAI=false}aiNote=e.message||'Lecture IA indisponible';set(i,'IA indisponible : lecture sur l’appareil',.05)}}
   try{const r=await BROCR.read(files[i],{timeout:ocrMs(),
     onStep:ph=>set(i,PHASE[ph]||'',ph==='decode'?.03:ph==='engine'?.06:null),
     onLoad:p=>set(i,firstLoad?'Préparation de l’outil de lecture (première fois seulement)':PHASE.engine,.05+p*.12),
@@ -2227,9 +2253,11 @@ async function analyse(files){
    if(e.code==='net'||e.code==='init')return busyFail(e.message)}
  }
  if(run!==ADD.run)return;
+ if(AIR.length){const J=BRT.joinAI(AIR);for(const x of J){if(x.T.cut)x.T.notes.unshift('Ticket coupé sur la capture : ajoute la capture qui montre le reste, ou complète à la main.');ADD.res.push({T:x.T,thumb:x.thumbs[0]||'',thumbs:x.thumbs,orig:x.origs[0]||'',origs:x.origs,sharp:999,raw:x.raw||'',ai:1})}}
+ if(aiNote)for(const r of ADD.res)if(r.T&&!r.ai)r.T.notes.unshift(`Lecture IA indisponible (${aiNote}) : lecture faite sur l’appareil, vérifie bien.`);
  const ok=ADD.res.filter(r=>r.T);
  if(!ok.length)return busyFail(ADD.res[0]?.err||'Aucune image n’a pu être lue.');
- ADD.merge=sameTicket(ok.map(r=>r.T));buildTickets();
+ ADD.merge=ok.some(r=>r.ai)?false:sameTicket(ok.map(r=>r.T));buildTickets();
  setTimeout(()=>{if(run===ADD.run){addStep('review');renderReview()}},250);
 }
 function busyFail(msg){$('busyFail').hidden=false;$('busyFailT').textContent=msg}
@@ -2254,7 +2282,7 @@ const legsProd=E=>E.legs.reduce((a,l)=>a*(num(l.odds)>1?num(l.odds):1),1);
 function buildTickets(){
  const ok=ADD.res.filter(r=>r.T);const blur=r=>r.sharp<80;
  const rawOf=L=>L.map((r,i)=>r.raw?(L.length>1?`— capture ${i+1} —\n`:'')+r.raw:'').filter(Boolean).join('\n\n');
- ADD.tk=ADD.merge&&ok.length>1?[toEdit(mergeTickets(ok.map(r=>r.T)),ok.map(r=>r.thumb),ok.some(blur),{origs:ok.map(r=>r.orig),raw:rawOf(ok)})]:ok.map(r=>toEdit(r.T,[r.thumb],blur(r),{origs:[r.orig],raw:rawOf([r])}));
+ ADD.tk=ADD.merge&&ok.length>1?[toEdit(mergeTickets(ok.map(r=>r.T)),ok.map(r=>r.thumb),ok.some(blur),{origs:ok.map(r=>r.orig),raw:rawOf(ok)})]:ok.map(r=>toEdit(r.T,r.thumbs||[r.thumb],blur(r),{origs:r.origs||[r.orig],raw:rawOf([r])}));
 }
 const qCls=q=>q==='ok'?'q-ok':q==='warn'?'q-warn':q==='miss'?'q-miss':'';
 const qDot=q=>q?`<i class="qd" title="${Q_LBL[q]||''}"></i>`:'';

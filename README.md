@@ -20,6 +20,15 @@ Interface sombre et claire (thème auto), barre d'onglets en bas sur iPhone, bar
 - Freebets, cotes boostées, cash out, détection des doublons, brouillon automatique, historique des résultats.
 - Statistiques : réussite des sélections et des combinés, rentabilité par nombre de sélections, simples vs combinés, championnats, marchés, calendrier mensuel.
 
+## Lecture des captures par IA (Gemini)
+
+Quand tu es connecté, chaque capture importée est envoyée à la fonction Supabase `bankroll-scan`, qui la fait lire par Gemini (Google AI Studio, offre gratuite) et renvoie les tickets : bookmaker, type, mise, cote, gain, statut, sélections. L'appli contrôle la cohérence (mise × cote = gain, produit des cotes d'un combiné, boost, freebet), recolle un ticket coupé entre deux captures, retire les doublons, puis tu vérifies avant d'enregistrer.
+
+- Mise en place : crée une clé sur https://aistudio.google.com/apikey, puis ajoute-la dans Supabase > Edge Functions > Secrets sous le nom `GEMINI_API_KEY` (optionnel : `GEMINI_MODEL` pour forcer un modèle).
+- Sans clé, hors connexion, non connecté ou limite gratuite atteinte : la lecture se fait sur l'appareil comme avant.
+- Réglage « Lecture des captures par IA » dans Plus > Réglages pour la désactiver (rien n'est alors envoyé).
+- Offre gratuite : Google peut utiliser les images envoyées pour améliorer ses modèles.
+
 ## Suivi des scores en direct
 
 Les paris de football en cours sont suivis automatiquement (scores ESPN, via la fonction Supabase `bankroll-scores`). Chaque sélection est validée dès que le résultat est acquis : « Plus de 2,5 buts » au 3e but, buteur dès son but, score exact perdu dès qu’il est dépassé, passeur et joueur décisif dès leur passe ou leur but, tirs cadrés et corners dès que le seuil est atteint, 1N2 et double chance au coup de sifflet final (temps réglementaire). Désactivable dans Réglages.

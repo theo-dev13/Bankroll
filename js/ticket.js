@@ -246,6 +246,62 @@ function mergeTickets(list){
  if(T.declN&&T.declN>T.legs.length)T.notes.push(`${T.declN} sélections annoncées, ${T.legs.length} lues : il manque peut-être une capture.`);
  return T;
 }
-root.BRT={pNum,fold,mapMarket,parseWhen,compOf,COMPS,parseTicket,sameTicket,mergeTickets,applyZones,SPLIT_EV};
+/* ticket lu par l'IA (fonction bankroll-scan) → même format que parseTicket ; les contrôles de cohérence restent faits ici */
+const SPORTS=['Football','Tennis','Basket','Rugby','Hockey','Handball','Volley','Baseball','Football américain','MMA','Boxe','Golf','Formule 1','Cyclisme','Fléchettes','Snooker','eSport'];
+function fromAI(a,opt={}){
+ const n=v=>{const x=typeof v==='number'?v:pNum(v);return isFinite(x)&&x>0?+x:0},s=v=>String(v??'').replace(/\s+/g,' ').trim();
+ const dt=v=>{const m=s(v).match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/);return m?m[1]+(m[2]?'T'+m[2]:''):''};
+ const T={book:'',type:'',declN:0,status:'',stake:0,total:0,gains:[],gain:0,free:!!a?.freebet,boost:!!a?.boost,placed:'',legs:[],notes:[],cf:{},parser:'ia',ai:1,ref:s(a?.ref),cut:a?.complete===false};
+ const bk=detectBook(s(a?.book),opt.book);if(bk){T.book=bk.id;T.cf.book=bk.sure?'ok':'warn'}else if(s(a?.book)){T.book=s(a.book);T.cf.book='warn'}
+ T.kind=a?.kind==='share'||a?.kind==='draft'?a.kind:'';
+ T.type=['Simple','Combiné','Bet Builder','Système'].includes(a?.type)?a.type:'';
+ T.stake=n(a?.stake);T.total=n(a?.total_odds);T.gain=n(a?.gain);if(T.gain)T.gains=[{v:T.gain,cf:90}];
+ const st=a?.status;T.status=['won','lost','void','cashout'].includes(st)?st:'';if(st==='cashout'&&n(a?.cashout))T.cash=n(a.cashout);
+ T.placed=dt(a?.placed_at);if(T.placed)T.cf.placed='ok';
+ for(const L of Array.isArray(a?.legs)?a.legs:[]){
+  const event=s(L.event).replace(/\s+[-—]\s+/,' – '),pick=s(L.pick),mkText=s(L.market).replace(/\s*\(t\.?\s*r[ée]g\.?\)\s*$/i,'');
+  let comp=s(L.competition),sport=SPORTS.find(x=>fold(x)===fold(L.sport))||s(L.sport);
+  const cp=comp?compOf(comp,opt.comps||[]):null;if(cp){comp=cp.comp;if(!sport&&cp.sport)sport=cp.sport}
+  const m=mapMarket(mkText,pick,event),odds=n(L.odds);
+  const lst=L.status==='won'||L.status==='lost'||L.status==='void'?L.status:'wait';
+  T.legs.push({event,pick:pick||mkText,odds:odds>1&&odds<1000?odds:0,st:lst,sport,comp,dt:dt(L.kickoff),market:m.market,mx:m.mx,my:m.my,mz:m.mz,mo:m.mo,pls:m.pls,mkText,
+   q:{event:event?'ok':'miss',pick:pick?'ok':'warn',odds:odds>1?'ok':T.type==='Bet Builder'?'':'miss',sport:sport?'ok':'warn',comp:comp?'ok':'',dt:L.kickoff?'ok':''}});
+ }
+ if(!T.type)T.type=T.legs.length>1?'Combiné':'Simple';
+ if(T.type==='Simple'&&T.legs.length>1)T.type='Combiné';
+ if(T.type==='Simple'&&T.legs.length===1){const l=T.legs[0];if(!(l.odds>1)&&T.total>1){l.odds=T.total;l.q.odds='ok'}if(!(T.total>1)&&l.odds>1)T.total=l.odds}
+ if(T.type==='Bet Builder')T.legs.forEach(l=>{if(l.odds===T.total)l.odds=0});
+ fillMissing(T);const prod=T.legs.reduce((x,l)=>x*(l.odds>1?l.odds:1),1);T.prod=prod;
+ if(!(T.total>1)&&T.type==='Combiné'&&T.legs.length>1&&T.legs.every(l=>l.odds>1)){T.total=+prod.toFixed(2);T.cf.total='warn'}
+ if(T.total>1&&T.type==='Combiné'&&T.legs.length>1&&T.legs.every(l=>l.odds>1)&&Math.abs(T.total-prod)/prod>.015){T.cf.total='warn';T.notes.push(`La cote totale (${String(T.total).replace('.',',')}) ne correspond pas au produit des cotes (${prod.toFixed(2).replace('.',',')}) : vérifie les cotes ou une cote boostée.`)}
+ // gain affiché : confirme la mise et la cote, ou signale un boost / un freebet ; un gain à 0 (pari perdu) ne dit rien
+ if(T.stake>0&&T.total>1&&T.gain>0){const exp=T.free?T.stake*(T.total-1):T.stake*T.total,r=T.gain/exp;
+  if(r>1.015){T.boost=true;T.boostOdds=+(T.free?T.gain/T.stake+1:T.gain/T.stake).toFixed(3);T.notes.push(`Gain affiché supérieur à mise × cote : cote boostée (cote effective ${String(T.boostOdds).replace('.',',')}).`)}
+  else if(r<.985&&!T.free&&Math.abs(T.gain-T.stake*(T.total-1))/T.gain<.015){T.free=true;T.notes.push('Le gain ne comprend pas la mise : pari en freebet.')}
+  else if(r<.985){T.cf.gain='warn';T.notes.push('Le gain affiché ne correspond pas à mise × cote : vérifie la mise, la cote et le gain.')}
+  else{T.cf.stake='ok';T.cf.total='ok';T.cf.gain='ok'}}
+ if(!T.status){const ls=T.legs.map(l=>l.st);if(T.legs.length===1&&['won','lost','void'].includes(ls[0]))T.status=ls[0]}
+ T.cf.book=T.book?T.cf.book||'ok':'miss';T.cf.stake=T.stake?T.cf.stake||'ok':'miss';T.cf.total=T.total>1?T.cf.total||'ok':T.type==='Bet Builder'?'miss':'miss';T.cf.gain=T.gain?T.cf.gain||'ok':'miss';T.cf.placed=T.placed?'ok':'';T.cf.status=T.status?'ok':'';
+ T.state=T.kind||T.status||'pending';
+ if(T.kind==='draft')T.notes.unshift('Coupon non validé (écran avant « Parier ») : ce pari n’est peut-être pas placé. Enregistre-le seulement s’il l’a été.');
+ if(T.kind==='share')T.notes.unshift('Carte partagée : enregistre-la seulement si ce pari est le tien.');
+ return T;
+}
+/* même ticket vu sur deux captures (référence identique, ou mêmes sélections et même mise) */
+function sameAI(x,y){if(x.ref&&y.ref)return x.ref===y.ref;if(Math.abs((x.stake||0)-(y.stake||0))>.004||x.legs.length!==y.legs.length)return false;return x.legs.every((l,i)=>fold(l.event)===fold(y.legs[i].event)&&fold(l.pick)===fold(y.legs[i].pick)&&Math.abs((l.odds||0)-(y.legs[i].odds||0))<.006)}
+/* tickets lus par l'IA sur plusieurs captures : un ticket coupé en bas d'une capture et repris en haut de la suivante est recollé ;
+   doublons (même ticket sur deux captures) et morceaux déjà contenus dans un ticket complet sont retirés.
+   items : [{T, cap: n° de capture, pos: rang dans la capture, n: nombre de tickets de la capture, ...}] */
+function joinAI(items){
+ const out=[];
+ for(const it of items){const p=out.at(-1);
+  if(p&&p.T.cut&&it.T.cut&&it.cap===p.lastCap+1&&p.lastPos===p.lastN-1&&it.pos===0&&!(p.T.ref&&it.T.ref&&p.T.ref!==it.T.ref)){
+   const M=mergeTickets([p.T,it.T]);M.ai=1;M.ref=p.T.ref||it.T.ref;M.cut=!(M.stake>0&&M.legs.length);M.kind=p.T.kind||it.T.kind;
+   p.T=M;p.thumbs=[...p.thumbs,...it.thumbs];p.origs=[...p.origs,...it.origs];p.lastCap=it.cap;p.lastPos=it.pos;p.lastN=it.n;continue}
+  out.push({...it,thumbs:[...(it.thumbs||[])],origs:[...(it.origs||[])],lastCap:it.cap,lastPos:it.pos,lastN:it.n})}
+ const inside=(a,b)=>a.legs.length>0&&a.legs.every(l=>b.legs.some(x=>sameLeg(x,l)));
+ return out.filter((it,i)=>!out.some((o,j)=>j!==i&&(j<i&&sameAI(o.T,it.T)||it.T.cut&&!o.T.cut&&inside(it.T,o.T)||it.T.cut&&o.T.cut&&j<i&&inside(it.T,o.T))));
+}
+root.BRT={pNum,fold,mapMarket,parseWhen,compOf,COMPS,parseTicket,sameTicket,mergeTickets,applyZones,SPLIT_EV,fromAI,sameAI,joinAI,detectBook};
 if(typeof module!=='undefined')module.exports=root.BRT;
 })(typeof window!=='undefined'?window:globalThis);

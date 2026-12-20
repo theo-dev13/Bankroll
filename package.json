@@ -5,7 +5,8 @@
   "scripts": {
     "test:parse": "node tests/parse.test.js",
     "test:ocr": "node tests/ocr.test.js",
-    "test": "node tests/parse.test.js && node tests/ocr.test.js && node tests/betclic.test.js",
-    "test:betclic": "node tests/betclic.test.js"
+    "test": "node tests/parse.test.js && node tests/ai.test.js && node tests/ocr.test.js && node tests/betclic.test.js",
+    "test:betclic": "node tests/betclic.test.js",
+    "test:ai": "node tests/ai.test.js"
   }
 }
