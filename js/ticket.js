@@ -85,7 +85,7 @@ function setMoney(T,k,v,cf,seg){const q=cf>=80?'ok':'warn';
  else if(k==='total'){if(v>1&&!T.total){T.total=v;T.cf.total=q}}
  else if(k==='total2'){T.totalOld=v[0];T.total=v[1];T.boost=true;T.cf.total=q}}
 function parseTicket(src,opt={}){
- const rows=(typeof src==='string'?src.split(/\r?\n/).map(t=>({t,cf:100})):src).map(r=>({cf:r.cf??100,t:String(r.t||'').replace(/[|«»“”"]/g,' ').replace(/(\d)\s*,\s+(\d{2})\b/g,'$1,$2').replace(/\s[_;~]+(?=\s)/g,'').replace(/^[^\p{L}\d(+]{1,3}\s+/u,'').replace(/(\d)\/(\d{2})(?=\s*€)/g,'$1,$2').replace(/^[@®©Œ°*•·]\s*/,'').replace(/\s+[x×✕X]$/,'').replace(/\s+/g,' ').trim()})).filter(r=>r.t);
+ const rows=(typeof src==='string'?src.split(/\r?\n/).map(t=>({t,cf:100})):src).map(r=>({cf:r.cf??100,t:String(r.t||'').replace(/[|«»“”"]/g,' ').replace(/(\d)\s*,\s+(\d{2})\b/g,'$1,$2').replace(/\s[_;~]+(?=\s)/g,'').replace(/^[^\p{L}\d(+]{1,3}\s+/u,'').replace(/(\d)\/(\d{2})(?=\s*€)/g,'$1,$2').replace(/^([+-])\s*de\s*(\d)/i,'$1 de $2').replace(/^[@®©Œ°*•·]\s*/,'').replace(/\s+[x×✕X]$/,'').replace(/\s+/g,' ').trim()})).filter(r=>r.t);
  const all=rows.map(r=>r.t).join('\n');
  const T={book:'',type:'',declN:0,status:'',stake:0,total:0,gains:[],free:false,boost:false,placed:'',legs:[],notes:[],cf:{}};
  const draftSig=[/^coupon\b/im,/\bsolde\b/i,/^parier\b/im,/^(?:\+?\s?\d+\s?€\s*){2,}$/m].filter(re=>re.test(all)).length+((all.match(/^\d(?:\s+\d){2}$/gm)||[]).length>=2?1:0)+(/^parier\b/im.test(all)?1:0);
@@ -98,8 +98,8 @@ function parseTicket(src,opt={}){
  if(P.boost.test(all)&&T.kind!=='draft')T.boost=true;
  const ODD=/(?:^|\s|@|x|×)(\d{1,4}[,.]\d{2})(?!\s*€)(?:\s*[^\p{L}\d\s€]{1,3})?\s*$/u, ODD2=/(?:^|\s)(\d{1,3}[,.]\d{2})(?:\s*(?:→|->|➜|⟶|>)\s*|\s+)(\d{1,3}[,.]\d{2})(?:\s*[^\p{L}\d\s€]{1,3})?\s*$/u;
  const EV=/^[^\p{L}\d]{0,3}\s*(\p{L}[^]*?\S)\s+(?:[-–—]|vs\.?|contre)\s+(\p{L}[^]*?)$/u;
- const NOISE=/gouvernement|joueurs-info|parieur|quitter le jeu|appel non|^simple\s+combin[ée]|syst[èe]me$|assurance|^parier$|^valider|^cash ?out$|^ticket\b|n°\s*\d|^mes paris|^historique|^en cours\s+termin|^termin[ée]s?$|^partager|^voir (le|les|plus)|^rejouer|^r[ée]utiliser|^\d+ s[ée]lections?$|^d[ée]tails?$|^\d{1,2}:\d{2}\b.{0,14}$|^\d{1,3}\s*%$|^r[ée]f[ée]rence|^id\b|^(betclic|winamax|unibet|parions ?sport|zebet|pmu|bwin|pokerstars|vbet|netbet)(\s*(sport|paris|\.fr|fr))?$|^(paris sportifs|mon compte|accueil|live|promos?)$|pr[êe]t\s*[àa]\s*vibrer|^coupon\b|\bsolde\b|^parier\b|^annuler ce pari|^((en ?cours|gagn[ée]s|perdus|termin[ée]s|tous|rembours[ée]s|[àa] venir)\s*){2,}$|boostez|profitez|^offre\b|supersub|plafond|limit[ée]e? [àa] \d|mise max|^gains? encaiss/i;
- const junk=l=>{const letters=(l.match(/\p{L}/gu)||[]).length;return(letters<2||letters/l.length<.4||/^[A-Z\s]{1,4}$/.test(l))&&!ODD.test(l)&&!/^\(?t\.?\s*r/i.test(l)};
+ const NOISE=/gouvernement|joueurs-info|parieur|quitter le jeu|appel non|^simple\s+combin[ée]|syst[èe]me$|assurance|^parier$|^valider|^cash ?out$|^ticket\b|n°\s*\d|^mes paris|^historique|^en cours\s+termin|^termin[ée]s?$|^partager|^voir (le|les|plus)|^rejouer|^r[ée]utiliser|^\d+ s[ée]lections?$|^d[ée]tails?$|^\d{1,2}:\d{2}\b.{0,14}$|^\d{1,3}\s*%$|^r[ée]f[ée]rence|^id\b|^(betclic|winamax|unibet|parions ?sport|zebet|pmu|bwin|pokerstars|vbet|netbet)(\s*(sport|paris|\.fr|fr))?$|^(paris sportifs|mon compte|accueil|live|promos?)$|pr[êe]t\s*[àa]\s*vibrer|^coupon\b|\bsolde\b|^parier\b|^annuler ce pari|^((en ?cours|gagn[ée]s|perdus|termin[ée]s|tous|rembours[ée]s|[àa] venir)\s*){2,}$|boostez|profitez|^offre\b|supersub|plafond|limit[ée]e? [àa] \d|mise max|^gains? encaiss/i,LIVE_SC=/^\p{Lu}\.\s?\p{Lu}[\p{L}'’ -]*\s\d{1,3}\s*(?:['’"°+]|$)/u;
+ const junk=l=>{const letters=(l.match(/\p{L}/gu)||[]).length;return(letters<2||letters/l.length<.4||/^[A-Z\s]{1,4}$/.test(l))&&!ODD.test(l)&&!/^\(?t\.?\s*r/i.test(l)&&!/^[+-] de \d/i.test(l)};
  const tok=[];let pend=null;const amt=l=>{const m=[...l.matchAll(/(\d[\d\s]*[,.]\d{2})\s*€|€\s*(\d[\d\s]*[,.]\d{2})|(\d+)\s*€/g)];return m.map(x=>pNum(x[1]||x[2]||x[3]))};
  for(const r of rows){const l=r.t,cf=r.cf;let m;
   if(m=l.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})\s*(?:[àa]\s*)?(\d{1,2})\s*[:h]\s*(\d{2})$/)){if(!T.placed&&+m[2]<=12&&+m[1]<=31&&+m[4]<24){T.placed=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}T${m[4].padStart(2,'0')}:${m[5]}`;T.cf.placed=cf>=80?'ok':'warn'}continue}
@@ -114,18 +114,18 @@ function parseTicket(src,opt={}){
   if(/^(cote boost[ée]e|super ?boost|super ?cote(?: boost[ée]e)?|profit ?boost|free ?bet|pari gratuit|paris? offerts?|bonus|boost)$/i.test(l)){if(FREE.test(l))T.free=true;else T.boost=true;continue}
   if((m=l.match(/^(gagn[ée]e?|perdue?|rembours[ée]e?|cash\s*-?\s*out\s+(?:effectu[ée]|r[ée]alis[ée])|encaiss[ée])(?![\p{L}])[^\d]*(\d[\d\s]*[,.]\d{2})?\s*(?:€|eur)?\s*$/iu))&&tok.length===0||(m=l.match(/^(cash\s*-?\s*out\s+(?:effectu[ée]|r[ée]alis[ée])|encaiss[ée])(?![\p{L}])[^\d]*(\d[\d\s]*[,.]\d{2})?/iu))){const w=fold(m[1]);T.status=/gagn/.test(w)?'won':/perdu/.test(w)?'lost':/rembours/.test(w)?'void':'cashout';T.cf.status=cf>=80?'ok':'warn';if(m[2]){const v=pNum(m[2]);if(T.status==='cashout'){T.cash=v;T.cf.cash=T.cf.status}else if(T.status==='won')T.gains.push({v,cf,won:1})}continue}
   if(m=l.match(/^cash\s*-?\s*out\b[^\d]*(\d[\d\s]*[,.]\d{2})\s*(?:€|eur)?\s*$/i)){T.cashOffer=pNum(m[1]);continue}
-  if(/^[\W_]*t\.?\s*r[ée]?\w{0,2}[\W_]*$/i.test(l))continue;
+  if(/^[\W_]*t\.?\s*r[ée]?\w{0,2}[\W_]*$/i.test(l)){const p=tok.at(-1);if(p&&(p.t==='X'||p.t==='O'&&p.rest))p.mk=1;continue}
   const st=LEG_WORD.find(([re])=>re.test(l));if(st){tok.push({t:'S',v:st[1],cf});continue}
   const cp=compOf(l,opt.comps||[]);if(cp){tok.push({t:'C',v:cp.comp,sport:cp.sport,cf});continue}
   let rest=l,stTail='';const se=rest.match(/\s+(gagn[ée]e?|perdue?|rembours[ée]e?|annul[ée]e?)$/i);if(se&&!ODD.test(rest)){stTail=LEG_WORD.find(([re])=>re.test(se[1]))?.[1]||'';rest=rest.slice(0,se.index)}
   const w=parseWhen(rest);
   if(w){const o2=rest.match(ODD2),o=rest.match(ODD),dpart=o2?rest.slice(0,o2.index):o?rest.slice(0,o.index):rest;
    if(dpart.replace(/[\d\s:h\/.,-]/gi,'').length<16||/^(lun|mar|mer|jeu|ven|sam|dim|auj|dem|hier|ce soir|\d)/i.test(dpart)){const cx=compOf(dpart.replace(/\b\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?|\b\d{1,2}\s*[h:]\s*\d{2}\b|\b(?:lun|mar|mer|jeu|ven|sam|dim)\w*\.?|\b\d{1,2}\s+\p{L}{3,9}\.?(?:\s+\d{4})?|aujourd'?hui|demain|hier|ce soir|\bà\b/giu,' ').replace(/[·•|,–-]/g,' ').replace(/\s+/g,' ').trim(),opt.comps||[]);if(cx)tok.push({t:'C',v:cx.comp,sport:cx.sport,cf});tok.push({t:'D',v:w,cf});if(o2){tok.push({t:'O',v:pNum(o2[2]),old:pNum(o2[1]),rest:'',cf});T.boost=true}else if(o)tok.push({t:'O',v:pNum(o[1]),rest:'',cf});if(stTail)tok.push({t:'S',v:stTail,cf});continue}}
-  if(NOISE.test(rest)||junk(rest))continue;
+  if(NOISE.test(rest)||LIVE_SC.test(rest)||junk(rest))continue;
   if((m=rest.match(/^[^\p{L}\d]{0,3}\s*(\p{L}.*?)\s+(\d{1,2}|[O0]{1,2})\s*[-–—:]\s*(\d{1,2}|[O0]{1,2})\s+(\p{L}.*?)$/u))&&!ODD.test(rest)){const n=v=>parseInt(v.replace(/O/g,'0'),10);tok.push({t:'E',v:`${m[1].trim()} – ${m[4].trim()}`,sc:n(m[2])+'-'+n(m[3]),cf});continue}
   if((m=rest.match(EV))&&!ODD.test(rest)&&!FOOT.test(rest)){tok.push({t:'E',v:`${m[1].trim()} – ${m[2].trim()}`,cf});continue}
   const o2=rest.match(ODD2);if(o2){tok.push({t:'O',v:pNum(o2[2]),old:pNum(o2[1]),rest:rest.slice(0,o2.index).trim(),cf});T.boost=true;if(stTail)tok.push({t:'S',v:stTail,cf});continue}
-  const o=rest.match(ODD);if(o){tok.push({t:'O',v:pNum(o[1]),rest:rest.slice(0,o.index).replace(/\b(cote|@)\s*:?\s*$/i,'').trim(),cf});if(stTail)tok.push({t:'S',v:stTail,cf});continue}
+  const o=rest.match(ODD);if(o){let rs=rest.slice(0,o.index).replace(/\b(cote|@)\s*:?\s*$/i,'').trim();if((rs.match(/\p{L}/gu)||[]).length<2)rs='';tok.push({t:'O',v:pNum(o[1]),rest:rs,cf});if(stTail)tok.push({t:'S',v:stTail,cf});continue}
   tok.push({t:'X',v:rest,cf});if(stTail)tok.push({t:'S',v:stTail,cf});
  }
  const build=after=>{
@@ -141,8 +141,8 @@ function parseTicket(src,opt={}){
     else{push();cur=blank();cur.event=k.v;cur.ecf=k.cf;cur.score=k.sc||'';if(pc){cur.comp=pc.v;cur.sport=pc.sport;pc=null}}
     continue}
    if(!cur){cur=blank();if(pc&&!after){cur.comp=pc.v;cur.sport=pc.sport;pc=null}}
-   if(k.t==='O'){if(cur.odds){push();cur=blank()}cur.odds=k.v;cur.old=k.old||0;cur.ocf=k.cf;if(k.rest)cur.tx.push({v:k.rest,cf:k.cf,pk:1});continue}
-   cur.tx.push({v:k.v,cf:k.cf});
+   if(k.t==='O'){if(cur.odds){push();cur=blank()}cur.odds=k.v;cur.old=k.old||0;cur.ocf=k.cf;if(k.rest)cur.tx.push({v:k.rest,cf:k.cf,pk:1,mk:k.mk});continue}
+   cur.tx.push({v:k.v,cf:k.cf,mk:k.mk});
   }
   push();return legs;
  };
@@ -162,10 +162,9 @@ function parseTicket(src,opt={}){
   for(const t of tx){if(t.mk||isMk(t.v)){if(p&&!p.mk){p.mk=t}else{pairs.push({pk:null,mk:t});p=null;continue}pairs.push(p);p=null}else{if(p)pairs.push(p);p={pk:t,mk:null}}}
   if(p)pairs.push(p);
   const plain=tx.filter(t=>!t.mk&&!isMk(t.v));
-  const pkT=tx.find(t=>t.pk&&!/^(cotes?|@)\b|\d[,.]\d{2}/i.test(t.v)),oth=tx.filter(t=>t!==pkT);
+  const pkT=tx.find(t=>t.pk&&!t.mk&&!isMk(t.v)&&!/^(cotes?|@)\b|\d[,.]\d{2}/i.test(t.v)),oth=tx.filter(t=>t!==pkT);
   const grp=(T.type==='Bet Builder'||!x.odds)&&pairs.filter(q=>q.mk).length>1?pairs
    :pkT?[{pk:pkT,mk:oth.find(t=>t.mk||isMk(t.v))||oth[0]||null}]
-   :T.kind==='share'&&plain.length>=2&&!pairs.some(q=>q.mk)?[{pk:plain[1],mk:plain[0]}]
    :[{pk:plain[0]||null,mk:pairs.find(q=>q.mk)?.mk||(plain.length>1?plain[1]:null)}];
   grp.forEach((g,i)=>{
    const pick=(g.pk?.v||'').replace(/\s*\(\s*t\.?\s*r[ée]?\w{0,2}\.?\s*\)\s*$/i,'').trim(),mkText=(g.mk?.v||'').replace(/\s*\(\s*t\.?\s*r[ée]?\w{0,2}\.?\s*\)/gi,'').replace(/\s+/g,' ').trim();
@@ -173,7 +172,7 @@ function parseTicket(src,opt={}){
    let sport=x.sport,scf='ok';if(!sport){const sw=SPORT_WORDS.find(([re])=>re.test(all));if(sw)sport=sw[1];else if(FOOT.test(mkText+' '+pick+' '+all)){sport='Football';scf='warn'}else if(/jeux|sets?\b|tie-?break/i.test(mkText)){sport='Tennis';scf='warn'}else if(/points|quart[- ]temps/i.test(mkText)){sport='Basket';scf='warn'}else scf='miss'}
    const q=c=>c>=80?'ok':'warn';
    const tm=SPLIT_EV(x.event).filter(Boolean),pl=mk.pls?mk.pls:['scorer','assist','head','decisive','shots'].includes(mk.market)&&mk.my?[mk.my]:/tennis/i.test(sport)?tm:[];delete mk.pls;
-   out.push({event:x.event,teams:/tennis/i.test(sport)?[]:tm,players:pl,comp:x.comp,sport,pick,mkText,...mk,odds:i===0||grp.length===1?x.odds:0,old:x.old,dt:x.dt,st:x.st,score:x.score,
+   out.push({event:x.event,teams:/tennis/i.test(sport)?[]:tm,players:pl,comp:x.comp,sport,pick,mkText,...mk,odds:i===0||grp.length===1?x.odds:0,old:x.old,dt:x.dt,st:x.st,score:T.kind==='share'?'':x.score,
     q:{event:x.event?q(x.ecf):'miss',pick:pick?q(g.pk.cf):mkText&&/oui|non|plus|moins/i.test(mkText)?'warn':'miss',odds:x.odds>1?(x.odds>1000?'warn':q(x.ocf)):T.type==='Bet Builder'?'':'miss',sport:scf,comp:x.comp?'ok':'',dt:x.dt?'ok':'',market:mk.market&&mk.market!=='other'?'ok':mkText?'warn':''}});
   });
  }
@@ -204,6 +203,8 @@ function parseTicket(src,opt={}){
  if(T.declN&&T.declN>T.legs.length&&T.type!=='Simple')T.notes.push(`${T.declN} sélections annoncées, ${T.legs.length} lue${T.legs.length>1?'s':''} : ajoute une autre capture ou complète à la main.`);
  if(!T.status){const ls=T.legs.map(l=>l.st);T.status=T.legs.length===1&&['won','lost','void'].includes(ls[0])?ls[0]:''}
  T.cf.book=T.book?T.cf.book:'miss';T.cf.stake=T.stake?T.cf.stake:'miss';T.cf.total=T.total>1?T.cf.total||'ok':'miss';T.cf.gain=T.gain?T.cf.gain||'ok':'miss';T.cf.placed=T.placed?T.cf.placed:'';T.cf.status=T.status?T.cf.status||'ok':'';
+ // cote lue seulement dans la pastille : confirmée si mise × cote = gain affiché, ou si elle égale le produit des cotes d'un combiné
+ if(T.zoneOnly&&(T.stake>0&&T.gain>0&&!T.free&&Math.abs(T.stake*T.total-T.gain)<=.011||T.type==='Combiné'&&T.legs.length>1&&T.legs.every(l=>l.odds>1)&&Math.abs(prod-T.total)<=.006)){T.cf.total='ok';T.notes=T.notes.filter(n=>n!==T.zoneOnly)}
  T.state=T.kind||T.status||'pending';
  if(T.kind==='draft')T.notes.unshift('Coupon non validé (écran avant « Parier ») : ce pari n’est peut-être pas placé. Enregistre-le seulement s’il l’a été.');
  if(T.kind==='share')T.notes.unshift('Carte partagée : enregistre-la seulement si ce pari est le tien. Les gains indiqués sont potentiels.');
@@ -217,7 +218,7 @@ function applyZones(T,zones){const Z=(zones||[]).filter(z=>z&&z.cote>1);if(!Z.le
  if(vals.length>1){T.cf.total='warn';T.notes.push(`Plusieurs cotes en pastille (${vals.map(d2).join(', ')}) : plusieurs tickets ou valeurs contradictoires, vérifie chaque carte.`);return T}
  const v=vals[0];
  if(T.total>1&&Math.abs(T.total-v)<.006)T.cf.total='ok';
- else if(!(T.total>1)){T.total=v;T.cf.total='warn';T.notes.push(`Cote ${d2(v)} lue dans la pastille jaune : vérifie-la.`)}
+ else if(!(T.total>1)){T.total=v;T.cf.total='warn';T.zoneOnly=`Cote ${d2(v)} lue dans la pastille jaune : vérifie-la.`;T.notes.push(T.zoneOnly)}
  else{T.zoneAlt=v;T.cf.total='warn';T.notes.push(`Cote ${d2(v)} dans la pastille, ${d2(T.total)} dans le texte : vérifie laquelle est la bonne.`)}
  return T}
 /* même sélection lue sur deux captures : même match et même choix (ou même cote, la lecture du choix pouvant varier) */

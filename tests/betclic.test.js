@@ -10,6 +10,7 @@ const arg=k=>{const i=process.argv.indexOf(k);return i>0?process.argv[i+1]:null}
 const ROOT=path.resolve(arg('--root')||path.join(__dirname,'..')),QUICK=process.argv.includes('--quick');
 const CAS=JSON.parse(fs.readFileSync(path.join(__dirname,'betclic/attendus.json'),'utf8'));
 const CAP=path.join(__dirname,'betclic/captures');
+const REELS=fs.existsSync(path.join(__dirname,'betclic/attendus-reels.json'))?JSON.parse(fs.readFileSync(path.join(__dirname,'betclic/attendus-reels.json'),'utf8')):[];
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.gz':'application/gzip','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json','.wasm':'application/wasm'};
 const server=http.createServer((q,s)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(ROOT,p);if(!f.startsWith(ROOT)||!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 
@@ -31,7 +32,7 @@ function screen(c){
   row(`<b>Parier ${eur(c.miseCentimes)}</b>`,'','btn');
  }else if(c.etatCapture==='partage_a_confirmer'){
   row('<b>Prêt à vibrer ?</b>','','top');row(combo?`Pari combiné (${S.length})`:'Pari simple');
-  for(const s of S){row(esc(s.marche),'','mut');row(`<b>${esc(s.choix)}</b>`,combo?`<b>${cote(s.cote)}</b>`:'');row(esc(s.match),'','mut');if(s.heure)row(`${day} · ${s.heure}`,'','mut')}
+  for(const s of S){row(`<b>${esc(s.choix)}</b>`,combo?`<b>${cote(s.cote)}</b>`:'');row(esc(s.marche),'','mut');row(esc(s.match),'','mut');if(s.heure)row(`${day} · ${s.heure}`,'','mut')}
   if(c.boost)row('Cote boostée','','promo');
   row('<b>Cote</b>',BADGE(c.cote),'big');row('Mise',eur(c.miseCentimes));row('Gains potentiels',eur(c.retourCentimes));
   if(c.boost)row('Boost limité à 10 € de mise','','mut');
@@ -98,7 +99,7 @@ function report(title,rows){
   return{score:report(label,rows),rows}};
  let total=0,max=0;
  // 1) vraies captures, si présentes localement
- const real=fs.existsSync(CAP)?CAS.filter(c=>fs.existsSync(path.join(CAP,c.image))):[];
+ const real=fs.existsSync(CAP)?[...CAS,...REELS].filter(c=>fs.existsSync(path.join(CAP,c.image))):[];
  if(real.length){console.log(`Captures originales trouvées : ${real.length}`);const R=await run(`Vraies captures (${real.length})`,real.map(c=>({c,png:fs.readFileSync(path.join(CAP,c.image))})));total+=R.score;max+=real.length*KEYS.length}
  else console.log('Aucune capture originale dans tests/betclic/captures/ : mesure sur écrans reconstitués uniquement.');
  // 2) écrans reconstitués, plusieurs largeurs (iPhone 1290/1179/828 px, iPad 2048 px)

@@ -63,14 +63,20 @@ function thumbOf(src,max=900){const{W,H}=dims(src),k=Math.min(1,max/Math.max(W,H
 function survey(src){
  const{W,H}=dims(src),sw=Math.min(360,W),k=sw/W,sh=Math.max(1,Math.round(H*k)),c=document.createElement('canvas');c.width=sw;c.height=sh;
  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,sw,sh);const p=x.getImageData(0,0,sw,sh).data;freeCanvas(c);
- const n=sw*sh,g=new Uint8Array(n),hist=new Uint32Array(256);for(let i=0,j=0;j<n;i+=4,j++){const v=(p[i]*77+p[i+1]*150+p[i+2]*29)>>8;g[j]=v;hist[v]++}
+ const n=sw*sh,g=new Uint8Array(n),gm=new Uint8Array(n),gx=new Uint8Array(n),hist=new Uint32Array(256);for(let i=0,j=0;j<n;i+=4,j++){const v=(p[i]*77+p[i+1]*150+p[i+2]*29)>>8;g[j]=v;gm[j]=Math.min(p[i],p[i+1],p[i+2]);gx[j]=Math.max(p[i],p[i+1],p[i+2]);hist[v]++}
  let acc=0,med=0;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=n/2){med=v;break}}
  let lo=0,hi=255,a=0;for(let v=0;v<256;v++){a+=hist[v];if(a<=n*.01)lo=v;if(a<n*.99)hi=v}if(hi-lo<40){lo=0;hi=255}
  const rowInk=new Uint16Array(sh),colInk=new Uint16Array(sw);for(let y=0;y<sh;y++)for(let X=0;X<sw;X++)if(Math.abs(g[y*sw+X]-med)>55){rowInk[y]++;colInk[X]++}
  const runs=(prof,len,min)=>{const r=[];let s=-1;for(let i=0;i<=len;i++){const on=i<len&&prof[i]>min;if(on&&s<0)s=i;if(!on&&s>=0){r.push(i-s);s=-1}}return r};
  const rr=runs(rowInk,sh,sw*.004),cr=runs(colInk,sw,sh*.004),srt=rr.filter(v=>v>=2).sort((a,b)=>a-b),mh=srt.length?srt[srt.length>>1]:0;
  let t=0,b=sh-1,l=0,r=sw-1;while(t<b&&rowInk[t]<=sw*.002)t++;while(b>t&&rowInk[b]<=sw*.002)b--;while(l<r&&colInk[l]<=sh*.002)l++;while(r>l&&colInk[r]<=sh*.002)r--;
- return{dark:med<100,lo,hi,textH:mh/k,bounds:{t:t/k,b:(b+1)/k,l:l/k,r:(r+1)/k},rowRuns:rr.length,colRuns:cr.length,rowInk,k}
+ // fond de chaque rangée (médiane) et contraste local : pour les captures à plusieurs fonds (bandeau rouge, carte sombre)
+ // fond sombre : canal le plus faible (les couleurs vives rejoignent le fond) ; fond clair : canal le plus fort
+ const rowBg=new Uint8Array(sh),rowDv=new Uint8Array(sh),rowLt=new Uint8Array(sh),tmp=new Uint8Array(sw);
+ for(let y=0;y<sh;y++){tmp.set(g.subarray(y*sw,y*sw+sw));tmp.sort();const lt=tmp[sw>>1]>=128,G=lt?gx:gm;rowLt[y]=lt?1:0;tmp.set(G.subarray(y*sw,y*sw+sw));tmp.sort();const bg=tmp[sw>>1];rowBg[y]=bg;const d=new Uint8Array(sw);for(let X=0;X<sw;X++)d[X]=Math.abs(G[y*sw+X]-bg);d.sort();rowDv[y]=d[Math.floor(sw*.98)]}
+ const win=Math.max(3,Math.round(mh||6)),rowSpan=new Uint8Array(sh);for(let y=0;y<sh;y++){let m=0;for(let j=Math.max(0,y-win);j<=Math.min(sh-1,y+win);j++)if(rowDv[j]>m)m=rowDv[j];rowSpan[y]=Math.max(90,m)}
+ const bgs=new Set();for(let y=0;y<sh;y+=4){tmp.set(g.subarray(y*sw,y*sw+sw));tmp.sort();bgs.add(tmp[sw>>1]>>5)}
+ return{dark:med<100,lo,hi,textH:mh/k,rowBg,rowSpan,rowLt,multi:bgs.size>2,bounds:{t:t/k,b:(b+1)/k,l:l/k,r:(r+1)/k},rowRuns:rr.length,colRuns:cr.length,rowInk,k}
 }
 
 /* tuile : niveaux de gris, contraste étiré, inversion du mode sombre, netteté légère ; renvoie la netteté mesurée */
@@ -79,7 +85,10 @@ async function paintTile(cv,src,T,sv,lut){
  if(!T.rot)x.drawImage(src,T.l/T.k,T.y/T.k,T.w/T.k,T.h/T.k,0,0,T.w,T.h);
  else{const{W,H}=dims(src),OW=T.rot%180?H*T.k:W*T.k,OH=T.rot%180?W*T.k:H*T.k;x.translate(-T.l,-T.y);x.translate(OW/2,OH/2);x.rotate(T.rot*Math.PI/180);x.drawImage(src,-W*T.k/2,-H*T.k/2,W*T.k,H*T.k);x.setTransform(1,0,0,1,0,0)}
  const W=T.w,H=T.h,d=x.getImageData(0,0,W,H),p=d.data,g=new Uint8Array(W*H);
- for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=lut[(p[i]*77+p[i+1]*150+p[i+2]*29)>>8];
+ if(!T.rot&&sv.multi){// fond variable : écart au fond local de la rangée, texte foncé sur blanc quel que soit le thème
+  const n=sv.rowBg.length;for(let y=0;y<H;y++){const pr=Math.min(n-1,Math.max(0,Math.floor((T.y+y)/T.k*sv.k))),bg=sv.rowBg[pr],sp=sv.rowSpan[pr]*.85,lt=sv.rowLt[pr];
+   for(let X=0,i=y*W*4,j=y*W;X<W;X++,i+=4,j++){const r=p[i],gg=p[i+1],b=p[i+2],v=lt?(r>gg?(r>b?r:b):(gg>b?gg:b)):(r<gg?(r<b?r:b):(gg<b?gg:b)),t=Math.abs(v-bg)/sp*255;g[j]=t>=255?0:255-t}}}
+ else for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=lut[(p[i]*77+p[i+1]*150+p[i+2]*29)>>8];
  await tick();
  let s=0,s2=0,n=0;
  for(let y=0;y<H;y++){if(y%220===219)await tick();const row=y*W;
