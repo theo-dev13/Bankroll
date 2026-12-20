@@ -2015,6 +2015,8 @@ function readGame(g,swap){
 }
 /* interprétation d'une sélection en règle de règlement */
 function legRule(o,event){
+ // « ou son remplaçant » : le règlement automatique ne connaît pas les remplacements, on laisse l'utilisateur trancher
+ if(o.mz==='rempl'&&['scorer','assist','decisive','head'].includes(o.market))return null;
  const tt=splitTeams(event)||['',''];const pk=String(o.pick||'').trim(),mo=String(o.mo||''),all=(mo+' '+pk).trim();
  const side=name=>{const a=nameSim(name,tt[0]),b=nameSim(name,tt[1]);return a>=.5&&a>=b?1:b>=.5?2:0};
  const res1n2=t=>{if(/^(match )?nul$|^n$|^x$/i.test(t))return'N';const v=t.replace(/^victoire( de| du| d')?\s*/i,'').replace(/\s*\(.*\)$/,'');const s=side(v);return s?String(s):''};
@@ -2215,7 +2217,7 @@ async function analyse(files){
     onProgress:p=>set(i,`${PHASE.read} · ${Math.round(p*100)} %`,.18+p*.78)});
    if(run!==ADD.run){if(r.orig)URL.revokeObjectURL(r.orig);return}
    set(i,PHASE.parse,.97);
-   let T;try{T=hook('ticket',parseTicket(r.rows.length?r.rows:r.text,{comps:allComps(),book:favBook()}))}catch(e){console.warn(e);T=parseTicket('');T.notes.push('L’analyse du texte a échoué : complète le ticket à la main, le texte reconnu reste consultable.')}
+   let T;try{T=hook('ticket',parseTicket(r.rows.length?r.rows:r.text,{comps:allComps(),book:favBook(),zones:r.zones}))}catch(e){console.warn(e);T=parseTicket('');T.notes.push('L’analyse du texte a échoué : complète le ticket à la main, le texte reconnu reste consultable.')}
    if(r.partial)T.notes.unshift(`Lecture arrêtée après ${Math.round(ocrMs()/1000)} s : ${r.read} section${r.read>1?'s':''} sur ${r.tiles} lue${r.read>1?'s':''}. Ce qui a été reconnu est conservé ; vérifie les sélections manquantes.`);
    r.T=T;r.raw=r.text;
    const th=$('busyList').querySelector(`[data-bi="${i}"] .bth`);if(th)th.innerHTML=`<img src="${r.thumb}" alt="">`;
@@ -2242,7 +2244,7 @@ function toEdit(T,thumbs,blur,ex={}){
  const book=T.book||'';if(!book)q.book='miss';
  let date=T.placed?T.placed.slice(0,10):'';if(date)q.date=q.placed||'ok';else{const d=T.legs.map(l=>l.dt).filter(Boolean).sort()[0];date=d?d.slice(0,10):T.voice?today():'';q.date=d||T.voice?'warn':'miss'}
  const type=T.type==='Simple'&&legs.length>1?'Combiné':T.type||(legs.length>1?'Combiné':'Simple');
- const E={id:uid(),thumbs:thumbs.filter(Boolean),type,book,date,stake:T.stake?dec(T.stake):'',total:T.total>1?dec(T.total):'',gain:T.gain?dec(T.gain):'',free:T.free,boost:T.boost,boostOdds:T.boostOdds||0,status:T.status&&T.status!=='pending'?T.status:'pending',cash:T.cash?dec(T.cash):'',legs,q,notes:[...T.notes],blur,declN:T.declN||0,src:T,origs:(ex.origs||[]).filter(Boolean),raw:ex.raw||'',parser:T.parser||''};
+ const E={id:uid(),thumbs:thumbs.filter(Boolean),type,book,date,stake:T.stake?dec(T.stake):'',total:T.total>1?dec(T.total):'',gain:T.gain?dec(T.gain):'',free:T.free,boost:T.boost,boostOdds:T.boostOdds||0,status:T.status&&T.status!=='pending'?T.status:'pending',cash:T.cash?dec(T.cash):'',legs,q,notes:[...T.notes],blur,declN:T.declN||0,src:T,origs:(ex.origs||[]).filter(Boolean),raw:ex.raw||'',parser:T.parser||'',kind:T.kind||'',own:!T.kind,zoneAlt:T.zoneAlt||0};
  if(!T.legs.length)E.notes.unshift(T.notTicket?'Cette image ne ressemble pas à un ticket de pari : aucune cote reconnue. Remplis le pari à la main ou essaie une autre capture.':'Je n’ai pas réussi à lire les sélections. Complète-les en t’aidant de la capture : le reste est conservé.');
  if(blur){E.notes.unshift('Image floue : toutes les valeurs sont à vérifier.');for(const k in E.q)if(E.q[k]==='ok')E.q[k]='warn';E.legs.forEach(l=>{for(const k in l.q)if(l.q[k]==='ok')l.q[k]='warn'})}
  if(!E.total&&E.type!=='Bet Builder'){const p=legsProd(E);if(p>1){E.total=dec(p);E.q.total='warn';E.totalCalc=1}}
@@ -2259,7 +2261,8 @@ const qDot=q=>q?`<i class="qd" title="${Q_LBL[q]||''}"></i>`:'';
 function qf(t,k,lab,val,o={}){return `<label class="qf ${qCls(o.q??t.q[k])}${o.cls?' '+o.cls:''}"><span>${lab}${qDot(o.q??t.q[k])}</span><input data-k="${k}" value="${esc(val??'')}"${o.dec?' inputmode="decimal"':''}${o.type?` type="${o.type}"`:''}${o.list?` list="${o.list}"`:''} placeholder="${esc(o.ph||'')}" autocomplete="off" autocapitalize="${o.dec?'off':'words'}"></label>`}
 function checks(E){
  const n=[],s=num(E.stake),t=num(E.total),g=num(E.gain),p=legsProd(E);
- if(E.type==='Combiné'&&E.legs.length>1&&E.legs.every(l=>num(l.odds)>1)&&t>1&&Math.abs(t-p)/p>.015)n.push({w:1,x:`Cote totale ${dec(t)} ≠ produit des cotes ${dec(p)}.${E.boost?' Normal pour une cote boostée.':''}`,fix:E.boost?'':`Utiliser ${dec(p)}`,set:{total:dec(p)}});
+ if(E.type==='Combiné'&&E.legs.length>1&&E.legs.every(l=>num(l.odds)>1)&&t>1&&Math.abs(t-p)/p>.015)n.push({w:1,x:`Cote totale ${dec(t)} ≠ produit des cotes ${dec(p)}.${E.boost?' Normal pour une cote boostée.':' Vérifie la cote affichée sur la capture : elle n’est jamais remplacée par le produit.'}`});
+ if(E.zoneAlt>1&&Math.abs(t-E.zoneAlt)>.005)n.push({w:1,x:`Pastille jaune : ${dec(E.zoneAlt)}.`,fix:`Utiliser ${dec(E.zoneAlt)}`,set:{total:dec(E.zoneAlt)}});
  if(s>0&&t>1&&g>0){const exp=E.free?s*(t-1):s*t;if(Math.abs(g-exp)/exp>.015){const eff=E.free?g/s+1:g/s;n.push({w:1,x:`Gain ${eur(g)} ≠ mise × cote (${eur(exp)}).${g>exp?' Cote boostée ?':' Vérifie la mise et la cote.'}`,fix:g>exp&&eff>1?`Cote effective ${dec(eff)}`:'',set:{total:dec(+eff.toFixed(3)),boost:true}})}}
  if(E.type==='Bet Builder'&&!(t>1))n.push({w:1,x:'Indique la cote globale du Bet Builder (les cotes des sélections ne se multiplient pas).'});
  if(!String(E.book||'').trim())n.push({w:1,x:'Bookmaker non reconnu sur la capture.',fix:favBook()?`C’est ${esc(favBook())}`:'',set:{book:favBook()}});
@@ -2283,6 +2286,7 @@ function tkHTML(E,i){
  ${E.thumbs.length?`<div class="tkimg">${E.thumbs.map((u,j)=>`<button type="button" class="th" data-zoom="${i}:${j}" aria-label="Agrandir la capture ${j+1}"><img src="${u}" alt=""></button>`).join('')}<span class="hint">Touche pour comparer</span></div>`:''}
  ${ADD.tk.length>1?`<div class="tkn0">Ticket ${i+1}</div>`:''}
  <div class="seg tkty" role="group" aria-label="Type de ticket">${['Simple','Combiné','Bet Builder'].map(v=>`<button type="button" data-ty="${v}" aria-pressed="${E.type===v}">${v}</button>`).join('')}</div>
+ ${E.kind?`<label class="pzf"><b>${E.kind==='draft'?'Coupon non validé':'Carte partagée'}</b><span><input type="checkbox" data-own${E.own?' checked':''}> ${E.kind==='draft'?'Ce pari a bien été placé':'Ce pari est le mien'}</span></label>`:''}
  <div class="tkg">
   ${qf(E,'book','Bookmaker',E.book,{list:'bookList',ph:'Betclic'})}
   ${qf(E,'date','Date',E.date,{type:'date'})}
@@ -2323,7 +2327,7 @@ $('rvList').addEventListener('input',e=>{const el=e.target,E=tkOf(el);if(!E)retu
  else if(el.dataset.lk){const l=E.legs[+el.closest('[data-l]').dataset.l];l[el.dataset.lk]=el.value;l.q[el.dataset.lk]='ok';
   if(el.dataset.lk==='odds'&&E.totalCalc){const p=legsProd(E);E.total=p>1?dec(p):'';const t=$('rvList').querySelector(`[data-t="${i}"] [data-k=total]`);if(t)t.value=E.total}}
  refreshNotes(i)});
-$('rvList').addEventListener('change',e=>{const el=e.target;if(el.tagName!=='SELECT')return;const E=tkOf(el);if(!E)return;const i=ADD.tk.indexOf(E);
+$('rvList').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-own]')){const E=tkOf(el);if(E)E.own=el.checked;return}if(el.tagName!=='SELECT')return;const E=tkOf(el);if(!E)return;const i=ADD.tk.indexOf(E);
  if(el.dataset.k==='status')E.status=el.value;
  else if(el.dataset.lk){const l=E.legs[+el.closest('[data-l]').dataset.l];if(el.dataset.lk==='market'){l.market=el.value;l.mx=l.my=l.mz=l.mo='';l.mkText=''}else l[el.dataset.lk]=el.value}
  refreshTk(i)});
@@ -2369,6 +2373,7 @@ function validate(E,i){
 $('rvSave').onclick=async()=>{
  if(!store)return toast('Chargement en cours…');
  for(const[i,E]of ADD.tk.entries()){const bad=validate(E,i);if(bad.length){toast((ADD.tk.length>1?`Ticket ${i+1} : `:'')+bad[0].msg);(bad[0].f||$('rvList').querySelector(`[data-t="${i}"]`))?.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});setTimeout(()=>bad[0].f?.focus({preventScroll:true}),300);return}}
+ const nc=ADD.tk.findIndex(E=>E.kind&&!E.own);if(nc>=0){$('rvList').querySelector(`[data-t="${nc}"] [data-own]`)?.scrollIntoView({block:'center'});const m=ADD.tk[nc].kind==='draft'?'Confirme que ce pari a bien été placé':'Confirme que ce pari partagé est le tien';return toast(ADD.tk.length>1?`Ticket ${nc+1} : ${m[0].toLowerCase()+m.slice(1)}`:m)}
  if(paused()&&!$('rvPlaced')?.checked){$('rvTop').scrollIntoView({block:'nearest'});return toast('Pause en cours : confirme que ces paris sont déjà placés')}
  const B=ADD.tk.map(E=>eToBet(E));
  const li=B.flatMap((b,k)=>limitIssues(b).map(x=>(B.length>1?`Ticket ${k+1} : `:'')+x));

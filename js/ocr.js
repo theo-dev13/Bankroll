@@ -101,6 +101,30 @@ function rowsSafe(data,th){let R=[];try{R=rowsOf(data)}catch{}
  if(!R.length&&data?.text){const L=String(data.text).split(/\r?\n/).map(t=>t.trim()).filter(Boolean);R=L.map((t,i)=>({t,cf:Math.round(data.confidence||50),y:Math.round((i+.5)/L.length*th),h:1,raw:1}))}
  return R}
 
+/* pastilles jaunes de cote (méthode zones.mjs) : pixels d'origine, avant toute préparation. Une zone est une candidate, jamais une preuve. */
+function zonesJaunes(data,sw,x0,w,h){const rows=[],out=[];
+ for(let y=0;y<h;y++){let a=w,b=-1,n=0;
+  for(let x=Math.max(x0,Math.floor(w*.74));x<w;x++){const k=(y*sw+x-x0)*4;
+   if(data[k]>205&&data[k+1]>164&&data[k+2]<135&&data[k]-data[k+2]>90){if(x<a)a=x;b=x;n++}}
+  if(n<w*.024||b-a>w*.21||a<=w*.745)continue;
+  const r=rows[rows.length-1];if(!r||y-r.end>3)rows.push({start:y,end:y,a,b});else{r.end=y;r.a=Math.min(a,r.a);r.b=Math.max(b,r.b)}}
+ for(const{start,end,a,b}of rows){const height=end-start+1,width=b-a+1;if(height<w*.05||height>w*.15||width<w*.08)continue;
+  const pad=Math.round(height*.16);out.push({left:a+3,top:start+pad,width:width-6,height:height-2*pad})}
+ return out}
+const coteLue=raw=>{const s=String(raw||'').trim().replace(/\s/g,'');return/^\d{1,3}[.,]\d{2}$/.test(s)&&Number(s.replace(',','.'))>=1?Number(s.replace(',','.')):null};
+const NORMAL={tessedit_pageseg_mode:'6',tessedit_char_whitelist:''},DIGITS={tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789,.'};
+async function readZones(job,w,src){
+ const{W,H}=dims(src);if(W<300||W*H>4e7)return[];
+ const x0=Math.floor(W*.74),sw=W-x0,cv=document.createElement('canvas');cv.width=sw;cv.height=H;
+ try{const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(src,x0,0,sw,H,0,0,sw,H);
+  const R=zonesJaunes(x.getImageData(0,0,sw,H).data,sw,x0,W,H);if(!R.length||R.length>8)return R.map(r=>({...r,raw:'',cote:null}));
+  const out=[];await job.guard(w.setParameters(DIGITS));
+  try{for(const r of R){const res=await job.guard(w.recognize(cv,{rectangle:{left:r.left-x0,top:r.top,width:r.width,height:r.height}},{text:true}));const raw=(res.data.text||'').trim();
+    out.push({...r,raw,cote:coteLue(raw),conf:Math.round(res.data.confidence||0)})}}
+  finally{// paramètres de lecture normale restaurés, même après une erreur ; sinon le moteur est jeté
+   try{if(!job.aborted)await job.guard(w.setParameters(NORMAL),'timeout',5000);else ENG.kill()}catch{ENG.kill()}}
+  return out}
+ finally{freeCanvas(cv)}}
 const isShot=f=>/png/i.test(f.type||'')||/\.png$/i.test(f.name||'');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let cur=null;
@@ -108,15 +132,17 @@ async function read(file,o={}){
  if(cur){cur.abort(E('Lecture interrompue.','abort'));ENG.kill();await cur.settled}
  const job=new Job(o.timeout||cfg.timeout);cur=job;
  const step=s=>{if(!job.aborted)o.onStep?.(s)},prog=v=>{if(!job.aborted)o.onProgress?.(clamp(v,0,1))};
- let src=null,cv=null;const out={rows:[],text:'',thumb:'',orig:'',dark:false,sharp:999,conf:0,tiles:0,read:0,partial:false,rot:0,ms:0};const t0=now();
+ let src=null,cv=null;const out={rows:[],text:'',thumb:'',orig:'',dark:false,sharp:999,conf:0,tiles:0,read:0,partial:false,rot:0,ms:0,zones:[]};const t0=now();
  try{
   step('decode');src=await job.guard(decodeImage(file));
   out.orig=URL.createObjectURL(file);out.thumb=thumbOf(src);
   const sv=survey(src);out.dark=sv.dark;await tick();
   ENG.log=m=>{if(job.aborted)return;if(m.status==='recognizing text'){if(job.tile!=null)prog((job.tile+m.progress)/job.n)}else if(/load|initiali/i.test(m.status||''))o.onLoad?.(m.progress||0)};
-  step('engine');const w=await ENG.get(job);job.reset();
+  step('engine');let w=await ENG.get(job);job.reset();
   // sens du texte : une photo tournée a des « lignes » verticales ; on ne teste qu'un sens
   let rot=0;if(!isShot(file)&&sv.colRuns>sv.rowRuns*1.6&&sv.colRuns>=6)rot=90;
+  // cotes en pastille jaune lues d'abord, sur l'image d'origine (capture droite uniquement)
+  if(!rot){step('zones');try{out.zones=await readZones(job,w,src)}catch(e){if(job.aborted)throw e;out.zones=[]}if(!ENG.w){w=await ENG.get(job)}}
   const{W,H}=dims(src),sw=rot%180?H:W,sh=rot%180?W:H,th=rot?0:sv.textH;
   let k=th>4?cfg.textPx/th:sw<1000?1600/sw:sw>2200?2200/sw:1;k=clamp(k,.45,2.6);if(sw*k>cfg.maxW)k=cfg.maxW/sw;
   const bd=rot?{t:0,b:sh,l:0,r:sw}:sv.bounds,m=14,l=Math.max(0,Math.floor(bd.l*k)-m),r=Math.min(Math.round(sw*k),Math.ceil(bd.r*k)+m),top=Math.max(0,Math.floor(bd.t*k)-m),bot=Math.min(Math.round(sh*k),Math.ceil(bd.b*k)+m);
@@ -153,5 +179,5 @@ async function read(file,o={}){
  }
 }
 function abort(){if(cur)cur.abort(E('Lecture annulée.','abort'));ENG.kill()}
-window.BROCR={read,abort,isHeic,cfg,ready:()=>!!ENG.w,busy:()=>!!cur,rowsOf};
+window.BROCR={read,abort,isHeic,cfg,ready:()=>!!ENG.w,busy:()=>!!cur,rowsOf,zonesJaunes,coteLue};
 })();
