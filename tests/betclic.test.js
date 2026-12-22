@@ -108,8 +108,10 @@ function report(title,rows){
   console.log(`\nÉcrans reconstitués, largeur ${w*d} px`);const R=await run(`Reconstitués ${w*d} px`,list);total+=R.score;max+=CAS.length*KEYS.length;if(w===430)last=R.rows}
  // 3) imports multiples : ne pas fusionner des tickets distincts aux montants ou joueurs communs
  const byImg=Object.fromEntries(last.map(r=>[r.c.image,r.T]));
- const M=await app.evaluate(L=>{const g=ids=>BRT.sameTicket(ids.map(i=>L[i]).filter(Boolean));return{a:g(['IMG_9666.png','IMG_9670.png']),b:g(['IMG_9675.png','IMG_9677.png']),all:g(Object.keys(L))}},byImg);
+ const M=await app.evaluate(L=>{const g=ids=>BRT.sameTicket(ids.map(i=>L[i]).filter(Boolean)),n=ids=>BRT.groupTickets?BRT.groupTickets(ids.map(i=>L[i]).filter(Boolean)).length:-1,k=Object.keys(L);
+  return{a:g(['IMG_9666.png','IMG_9670.png']),b:g(['IMG_9675.png','IMG_9677.png']),all:g(k),n:k.length,ga:n(['IMG_9666.png','IMG_9670.png']),gb:n(['IMG_9675.png','IMG_9677.png']),gall:n(k),gdup:n(k.flatMap(x=>[x,x]))}},byImg);
  const multi=[['9666 et 9670 restent distincts',!M.a],['9675 et 9677 restent distincts',!M.b],['11 imports ensemble : pas de fusion',!M.all]];
+ if(M.ga>=0)multi.push(['regroupement : 9666/9670 → 2 tickets',M.ga===2],['regroupement : 9675/9677 → 2 tickets',M.gb===2],[`regroupement : ${M.n} captures → ${M.n} tickets`,M.gall===M.n],[`chaque capture importée deux fois de suite → ${M.n} tickets (doublons écartés)`,M.gdup===M.n]);
  console.log('\nImports multiples');for(const[l,v]of multi)console.log(`  ${v?'✓':'✗'} ${l}`);
  // 4) paramètres du moteur restaurés après la lecture des pastilles (même en cas d'annulation)
  const plain=await (async()=>{const p=await b.newPage({viewport:{width:430,height:400},deviceScaleFactor:3});await p.setContent('<body style="font:18px Arial;padding:20px">Lens - Nantes<br>Résultat (T.Rég)<br>Lens 1,85<br>Mise 10,00 €</body>');const x=await p.screenshot();await p.close();return x})();

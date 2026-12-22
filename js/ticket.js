@@ -207,12 +207,22 @@ function parseTicket(src,opt={}){
  T.cf.book=T.book?T.cf.book:'miss';T.cf.stake=T.stake?T.cf.stake:'miss';T.cf.total=T.total>1?T.cf.total||'ok':'miss';T.cf.gain=T.gain?T.cf.gain||'ok':'miss';T.cf.placed=T.placed?T.cf.placed:'';T.cf.status=T.status?T.cf.status||'ok':'';
  // cote lue seulement dans la pastille : confirmée si mise × cote = gain affiché, ou si elle égale le produit des cotes d'un combiné
  if(T.zoneOnly&&(T.stake>0&&T.gain>0&&!T.free&&Math.abs(T.stake*T.total-T.gain)<=.011||T.type==='Combiné'&&T.legs.length>1&&T.legs.every(l=>l.odds>1)&&Math.abs(prod-T.total)<=.006)){T.cf.total='ok';T.notes=T.notes.filter(n=>n!==T.zoneOnly)}
+ cohere(T);
  T.state=T.kind||T.status||'pending';
  if(T.kind==='draft')T.notes.unshift('Coupon non validé (écran avant « Parier ») : ce pari n’est peut-être pas placé. Enregistre-le seulement s’il l’a été.');
  if(T.kind==='share')T.notes.unshift('Carte partagée : enregistre-la seulement si ce pari est le tien. Les gains indiqués sont potentiels.');
  if(T.cashOffer&&T.status!=='cashout')T.notes.push(`Cash out proposé : ${String(T.cashOffer.toFixed(2)).replace('.',',')} € (le pari reste en cours).`);
  return T;
 }
+/* cohérence mathématique : deux lectures indépendantes qui se recoupent (produit des cotes = cote totale, mise × cote = gain)
+   confirment les valeurs lues. Rien n'est modifié, seul le degré de certitude change ; une cote déduite ou boostée n'est jamais confirmée ainsi. */
+function cohere(T){const L=T.legs,s=T.stake,t=T.total,g=T.gain;if(!(t>1)||T.zoneAlt||T.boost)return T;
+ const money=s>0&&g>0&&Math.abs((T.free?s*(t-1):s*t)-g)<=.011+g*.001;
+ const prod=L.reduce((a,l)=>a*(l.odds>1?l.odds:1),1);
+ const legsOk=L.length&&L.every(l=>l.odds>1&&!l.inf)&&(T.type==='Combiné'&&L.length>1&&Math.abs(prod-t)<=.006+t*.002||L.length===1&&Math.abs(L[0].odds-t)<.006);
+ if(legsOk){L.forEach(l=>{if(l.q.odds==='warn')l.q.odds='ok'});if(T.cf.total==='warn')T.cf.total='ok'}
+ if(money){for(const k of['stake','total','gain'])if(T.cf[k]==='warn')T.cf[k]='ok'}
+ T.coherent=legsOk&&money?2:legsOk||money?1:0;return T}
 /* cote lue dans la pastille jaune (zone) : confirme, complète ou signale ; ne remplace jamais une cote lue sans le dire */
 const d2=v=>String(v.toFixed(2)).replace('.',',');
 function applyZones(T,zones){const Z=(zones||[]).filter(z=>z&&z.cote>1);if(!Z.length)return T;
@@ -231,6 +241,25 @@ function sameTicket(list){if(list.length<2)return false;
  const overlap=list.some((t,i)=>i&&t.legs.some(l=>list[i-1].legs.some(x=>sameLeg(x,l))));
  const partial=list.some(t=>t.declN&&t.declN>t.legs.length),money=list.filter(t=>t.stake||t.total>1&&t.legs.length>1).length;
  return overlap||partial&&money<=1||money<=1&&list.some(t=>!t.stake&&!(t.total>1))}
+/* captures d'un import regroupées en tickets, dans l'ordre : une capture rejoint le ticket précédent seulement si rien ne les oppose
+   (mise, cote totale, bookmaker ou date différents) et qu'un indice les relie (sélection commune, ticket incomplet, capture sans montant).
+   Même match ou même cote ne suffisent pas : deux paris sur le même choix avec des mises différentes restent séparés. */
+const near=(a,b,e=.006)=>Math.abs(a-b)<e;
+function conflict(a,b){return a.stake>0&&b.stake>0&&!near(a.stake,b.stake,.005)||a.total>1&&b.total>1&&!near(a.total,b.total)||a.book&&b.book&&fold(a.book)!==fold(b.book)||a.placed&&b.placed&&a.placed.slice(0,16)!==b.placed.slice(0,16)||a.free!==b.free&&a.stake>0&&b.stake>0}
+const hasMoney=t=>t.stake>0||t.total>1&&t.legs.length>1;
+function linked(G,t){if(conflict(G,t))return 0;
+ const common=t.legs.filter(l=>G.legs.some(x=>sameLeg(x,l))).length;
+ if(common){// sélection commune : même ticket seulement si les montants concordent ou si l'un des deux n'en a pas
+  const both=G.stake>0&&t.stake>0;if(both||!hasMoney(G)||!hasMoney(t))return common===t.legs.length&&both?2:1;
+  return G.total>1&&t.total>1?1:0}
+ if(G.declN>G.legs.length&&(!hasMoney(G)||!hasMoney(t)))return 1;
+ if(!hasMoney(t)&&t.legs.length&&!t.stake&&!(t.total>1))return 1;
+ if(!hasMoney(G)&&G.legs.length&&!G.stake&&!(G.total>1)&&hasMoney(t))return 1;
+ return 0}
+function groupTickets(list){const out=[];let G=null,cur=null;
+ list.forEach((t,i)=>{const k=G?linked(G,t):0;
+  if(k){cur.idx.push(i);if(k===2)cur.dup.push(i);G=mergeTickets([G,t])}else{cur={idx:[i],dup:[]};out.push(cur);G=t}});
+ return out}
 /* fusion de plusieurs captures d'un même ticket : sélections communes retirées */
 function mergeTickets(list){
  const T=JSON.parse(JSON.stringify(list[0]));T.notes=[];const key=l=>fold(l.event)+'|'+fold(l.pick)+'|'+l.odds;
@@ -244,6 +273,7 @@ function mergeTickets(list){
  const prod=T.legs.reduce((a,l)=>a*(l.odds>1?l.odds:1),1);T.prod=prod;
  if(T.total>1&&T.type==='Combiné'&&T.legs.every(l=>l.odds>1)){if(Math.abs(T.total-prod)/prod>.015){T.cf.total='warn';T.notes.push(`La cote totale lue ne correspond pas au produit des cotes (${prod.toFixed(2).replace('.',',')}).`)}else T.cf.total='ok'}
  if(T.declN&&T.declN>T.legs.length)T.notes.push(`${T.declN} sélections annoncées, ${T.legs.length} lues : il manque peut-être une capture.`);
+ if(!/ne correspond pas/.test(T.notes.join(' ')))cohere(T);
  return T;
 }
 /* ticket lu par l'IA (fonction bankroll-scan) → même format que parseTicket ; les contrôles de cohérence restent faits ici */
@@ -302,6 +332,6 @@ function joinAI(items){
  const inside=(a,b)=>a.legs.length>0&&a.legs.every(l=>b.legs.some(x=>sameLeg(x,l)));
  return out.filter((it,i)=>!out.some((o,j)=>j!==i&&(j<i&&sameAI(o.T,it.T)||it.T.cut&&!o.T.cut&&inside(it.T,o.T)||it.T.cut&&o.T.cut&&j<i&&inside(it.T,o.T))));
 }
-root.BRT={pNum,fold,mapMarket,parseWhen,compOf,COMPS,parseTicket,sameTicket,mergeTickets,applyZones,SPLIT_EV,fromAI,sameAI,joinAI,detectBook};
+root.BRT={pNum,fold,mapMarket,parseWhen,compOf,COMPS,parseTicket,sameTicket,groupTickets,mergeTickets,applyZones,SPLIT_EV,fromAI,sameAI,joinAI,detectBook};
 if(typeof module!=='undefined')module.exports=root.BRT;
 })(typeof window!=='undefined'?window:globalThis);

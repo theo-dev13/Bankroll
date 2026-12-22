@@ -112,6 +112,7 @@ const BK={winamax:'#d4141e',betclic:'#e3001b',unibet:'#147b45',pmu:'#00703c','pa
 const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const bkCol=n=>{const f=fold(n);for(const k in BK)if(f.includes(k))return BK[k];let h=0;for(const c of f)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 45% 38%)`};
 const bkMono=n=>{const w=String(n).trim().split(/\s+/);return(w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
+M.bkTag=n=>n?`<span class="bk" style="--bk:${bkCol(n)}" aria-hidden="true">${esc(bkMono(n))}</span>`:"";
 const team=n=>M.logoImg?M.logoImg({n,lo:M.logo?.(n)||'',ab:n.replace(/^(FC|AS|RC|OGC|SC|AJ|US|Stade|Olympique)\s+/i,'').slice(0,3).toUpperCase()},'sm'):'';
 const LST={won:'Gagnée',lost:'Perdue',void:'Annulée',pending:'En attente'};
 function enhance(art){

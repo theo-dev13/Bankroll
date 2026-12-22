@@ -110,14 +110,15 @@ function rowsSafe(data,th){let R=[];try{R=rowsOf(data)}catch{}
  if(!R.length&&data?.text){const L=String(data.text).split(/\r?\n/).map(t=>t.trim()).filter(Boolean);R=L.map((t,i)=>({t,cf:Math.round(data.confidence||50),y:Math.round((i+.5)/L.length*th),h:1,raw:1}))}
  return R}
 
-/* pastilles jaunes de cote (méthode zones.mjs) : pixels d'origine, avant toute préparation. Une zone est une candidate, jamais une preuve. */
+/* pastilles jaunes de cote (méthode zones.mjs, bornes élargies aux écrans 1179 px et iPad où la pastille est plus large ou plus basse en proportion) :
+   pixels d'origine, avant toute préparation. Une zone est une candidate, jamais une preuve. */
 function zonesJaunes(data,sw,x0,w,h){const rows=[],out=[];
  for(let y=0;y<h;y++){let a=w,b=-1,n=0;
   for(let x=Math.max(x0,Math.floor(w*.74));x<w;x++){const k=(y*sw+x-x0)*4;
    if(data[k]>205&&data[k+1]>164&&data[k+2]<135&&data[k]-data[k+2]>90){if(x<a)a=x;b=x;n++}}
-  if(n<w*.024||b-a>w*.21||a<=w*.745)continue;
+  if(n<w*.024||b-a>w*.24||a<=w*.745)continue;
   const r=rows[rows.length-1];if(!r||y-r.end>3)rows.push({start:y,end:y,a,b});else{r.end=y;r.a=Math.min(a,r.a);r.b=Math.max(b,r.b)}}
- for(const{start,end,a,b}of rows){const height=end-start+1,width=b-a+1;if(height<w*.05||height>w*.15||width<w*.08)continue;
+ for(const{start,end,a,b}of rows){const height=end-start+1,width=b-a+1;if(height<Math.max(14,w*.03)||height>w*.15||width<w*.06)continue;
   const pad=Math.round(height*.16);out.push({left:a+3,top:start+pad,width:width-6,height:height-2*pad})}
  return out}
 const coteLue=raw=>{const s=String(raw||'').trim().replace(/\s/g,'');return/^\d{1,3}[.,]\d{2}$/.test(s)&&Number(s.replace(',','.'))>=1?Number(s.replace(',','.')):null};

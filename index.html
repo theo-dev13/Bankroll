@@ -619,7 +619,18 @@ details.sec[open]>summary::after{transform:rotate(225deg)}
 .qd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;vertical-align:middle;background:var(--mut2)}
 .qd.ok,.q-ok .qd{background:var(--acc)}.qd.warn,.q-warn .qd{background:var(--warn)}.qd.miss,.q-miss .qd{background:var(--loss)}.qlg .qd{margin:0}
 .tk{border-radius:20px;background:var(--card2);padding:14px;display:grid;gap:12px;min-width:0}
-.tkn0{font-weight:700;font-size:15px}
+.tkn0{font-weight:700;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.tks{display:grid;gap:10px}.tkh{display:flex;align-items:center;gap:10px;min-width:0}.tkh .grow{min-width:0;flex:1}.tkh b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tkh small{display:block;font-size:12.5px;color:var(--mut)}
+.tkh .bk{width:36px;height:36px;border-radius:11px;font-size:12px}.tkh .th{flex:none;width:38px;height:54px;border-radius:9px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--card);cursor:zoom-in}.tkh .th img{width:100%;height:100%;object-fit:cover;object-position:top}
+.tsl{list-style:none;margin:0;padding:0;display:grid;gap:1px;border-radius:14px;overflow:hidden;background:var(--line)}.tsl li{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--card);min-width:0}.tsl .grow{min-width:0;flex:1}.tsl b,.tsl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsl b{font-size:14px}.tsl small{font-size:12px;color:var(--mut)}.tsl .od{font-size:15px;flex:none}
+.tsl li.q-warn .od,.tsl li.q-warn small{color:var(--warn)}.tsl li.q-miss .od,.tsl li.q-miss small{color:var(--loss)}
+.tsf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tsf>div{background:var(--card);border-radius:12px;padding:8px 10px;min-width:0}.tsf span{display:block;font-size:11.5px;color:var(--mut)}.tsf b{font-size:15.5px}.tsf .q-warn b,.tkh small.q-warn{color:var(--warn)}.tsf .q-miss b,.tkh small.q-miss{color:var(--loss)}
+.tkb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tkb .ib{margin-left:auto}.tke{display:grid;gap:12px;padding-top:4px;border-top:1px solid var(--line);animation:tkin .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes tkin{from{opacity:0;transform:translateY(-8px)}}.flash{animation:flash 1.1s ease-out}@keyframes flash{0%,55%{box-shadow:0 0 0 3px var(--warn)}100%{box-shadow:0 0 0 0 transparent}}
+.rvb{display:flex;align-items:center;justify-content:space-between;gap:8px}.rvb .lnk{margin-left:auto;color:var(--mut)}.rvg{margin:0;font-size:12.5px}
+.rvsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:4px 12px;margin-bottom:10px}.rvsum span{display:block;font-size:11px;color:var(--mut)}.rvsum b{font-size:14.5px}.rvsum .neg{color:var(--loss)}.rvsum .pos{color:var(--accT)}.rvw{grid-column:1/-1;margin:2px 0 0;font-size:12.5px;color:var(--warn)}.rvw.ok{color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.tke,.flash{animation:none}}
+#addFoot .two:has(#rvForm[hidden]){grid-template-columns:1fr}
 .tkimg{display:flex;gap:8px;align-items:flex-end;overflow-x:auto;padding-bottom:2px}.tkimg .th{flex:none;width:72px;height:110px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--card);cursor:zoom-in}.tkimg img{width:100%;height:100%;object-fit:cover;object-position:top}.tkimg .hint{font-size:12px;align-self:center}
 .tkty button{font-size:13.5px}
 .tkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -656,7 +667,7 @@ dialog.lightbox[open]{display:block}dialog.lightbox::backdrop{background:rgba(0,
 .lightbox .lbw{width:100%;height:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;display:flex;justify-content:center}.lightbox img{width:min(100%,720px);height:auto;align-self:flex-start}
 .lightbox [data-close]{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;background:rgba(255,255,255,.18);color:#fff}
 .qlbl{font-size:12px;color:var(--mut);align-self:center;margin-right:2px}
-.lnk.fav{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px}.lnk.fav svg{width:15px;height:15px}
+.lnk.fav{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;width:auto;height:auto;border-radius:0;background:none;color:var(--accT);font-weight:600}.lnk.fav svg{width:15px;height:15px}
 .badge.refund{background:var(--infoS);color:var(--info)}.badge.cancel{background:var(--card2);color:var(--mut);box-shadow:0 0 0 1px var(--line) inset}
 /* fiche détaillée */
 .dh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13.5px;color:var(--mut)}
@@ -1059,6 +1070,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
     <label class="fld"><span>Pronostic</span><input id="fPick" placeholder="Victoire PSG" autocomplete="off"></label>
     <label class="fld"><span>Compétition</span><input id="fComp" placeholder="Ligue 1" autocomplete="off" list="compList"></label>
    </div>
+   <button type="button" class="btn ghost sm" id="toCombo"><i data-i="plus"></i>Ajouter une sélection (combiné)</button>
    <button type="button" class="btn ghost sm" id="toLegs" hidden><i data-i="list"></i>Détailler les sélections de ce combiné</button>
   </div>
 
@@ -1105,11 +1117,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
   <section data-step="choose" class="ach">
    <div class="drop" id="addDrop">
     <label class="ac big" id="addGalL"><input type="file" id="addGal" accept="image/*,.heic,.heif" multiple hidden><span class="ai"><i data-i="image"></i></span><span class="at"><b>Importer des captures</b><small>Depuis tes photos · une ou plusieurs</small></span><i data-i="chev" class="chev"></i></label>
-    <label class="ac big" id="addCamL"><input type="file" id="addCam" accept="image/*" capture="environment" hidden><span class="ai"><i data-i="camera"></i></span><span class="at"><b>Scanner un ticket</b><small>Prends le ticket en photo</small></span><i data-i="chev" class="chev"></i></label>
+    <label class="ac big" id="addCamL"><input type="file" id="addCam" accept="image/*" capture="environment" hidden><span class="ai"><i data-i="camera"></i></span><span class="at"><b>Prendre une photo</b><small>D’un ticket papier ou d’un écran</small></span><i data-i="chev" class="chev"></i></label>
    </div>
-   <div class="two acs"><button type="button" class="ac" id="addPaste"><i data-i="clip"></i>Coller une image</button><button type="button" class="ac" id="addManual"><i data-i="edit"></i>Saisie manuelle</button></div>
+   <div class="two acs"><button type="button" class="ac" id="addPaste"><i data-i="clip"></i>Coller depuis le presse-papiers</button><button type="button" class="ac" id="addManual"><i data-i="edit"></i>Saisie manuelle</button></div>
    <div class="pastez" id="addPasteHint" hidden><p class="hint">Appuie longuement dans le cadre puis choisis « Coller ».</p><div id="addPasteZone" contenteditable="true" role="textbox" aria-label="Zone pour coller une image" inputmode="none"></div></div>
-   <button type="button" class="ac" id="addDraft" hidden><i data-i="file"></i>Reprendre le brouillon de saisie</button>
+   <button type="button" class="ac" id="addDraft" hidden><i data-i="file"></i>Reprendre un brouillon</button>
    <button type="button" class="lnk2" id="addText">Coller le texte d’un ticket</button>
    <p class="hint ahint">Les images sont lues sur ton appareil et ne sont envoyées nulle part. PNG, JPEG, WEBP et HEIC acceptés.</p>
   </section>
@@ -1127,7 +1139,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
   <section data-step="review" class="stack" hidden><div id="rvTop" class="stack"></div><div id="rvList" class="stack"></div></section>
   <section data-step="done" class="done" hidden><div class="ok"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b id="doneT"></b><span class="hint" id="doneS"></span></section>
  </div>
- <div class="sf" id="addFoot" hidden><div class="two"><button type="button" class="btn ghost" id="rvForm">Formulaire complet</button><button type="button" class="btn pri" id="rvSave">Enregistrer le pari</button></div></div>
+ <div class="sf" id="addFoot" hidden><div class="rvsum" id="rvSum" aria-live="polite"></div><div class="two"><button type="button" class="btn ghost" id="rvForm">Formulaire complet</button><button type="button" class="btn pri" id="rvSave">Enregistrer le pari</button></div></div>
 </dialog>
 <dialog id="detDlg" class="sheet" aria-labelledby="detT">
  <div class="grab"></div>
@@ -1822,13 +1834,17 @@ $('fEvent').addEventListener('input',()=>autoPick(SG,$('fEvent').value,$('fPick'
 function setMode(){
  const t=$('fType').value,bb=t==='Bet Builder';legMode=(t==='Combiné'||bb)&&!legacy;
  $('manLbl').textContent=bb?'Cote du Bet Builder (obligatoire)':'Cote finale du bookmaker (facultatif)';$('fManual').placeholder=bb?'Cote globale affichée par le bookmaker':'Cote boostée ou sélections corrélées';$('bbNote').hidden=!bb;
- if(legMode&&!FL.length){FL=[newLeg(),newLeg()];openLeg=FL[0].id}
+ // passage simple → combiné : la sélection déjà saisie devient la première, rien n'est perdu
+ if(legMode&&!FL.length){const ev=$('fEvent').value.trim(),pk=$('fPick').value.trim(),o=$('fOdds').value.trim();
+  const f=ev||pk||num(o)>1?newLeg({event:ev,pick:pk,odds:o,comp:$('fComp').value.trim(),sport:$('fSport').value||lastSport(),market:SG.market,mx:SG.mx,my:SG.my,mz:SG.mz,mo:SG.mo,autoPick:!pk}):null;
+  FL=f?[f,newLeg({sport:f.sport})]:[newLeg(),newLeg()];openLeg=FL[f?1:0].id}
  $('singleBox').hidden=legMode;$('comboBox').hidden=!legMode;$('oddsWrap').hidden=legMode;
  $('amtRow').classList.toggle('one',legMode);$('stakeLbl').textContent=legMode?'Mise globale (€)':'Mise (€)';
- $('toLegs').hidden=!(legacy&&t==='Combiné');
+ $('toLegs').hidden=!(legacy&&t==='Combiné');$('toCombo').hidden=legacy;
  if(legMode)renderLegs();
  updateSum();
 }
+$('toCombo').onclick=()=>{setSeg('typeSeg','fType','Combiné');setMode();saveDraft();window.BRM?.haptic?.();setTimeout(()=>$('cLegs').querySelector('.lg.open input')?.focus(),60)};
 $('typeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;setSeg('typeSeg','fType',b.dataset.v);setMode();saveDraft()});
 $('toLegs').onclick=()=>{legacy=false;if($('fOdds').value)$('fManual').value=$('fOdds').value;if($('fStatus').value!=='pending')manualMode=true;FL=[newLeg(),newLeg()];openLeg=FL[0].id;setMode();toast('Ajoute le détail de chaque sélection')};
 $('statSeg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;setSeg('statSeg','fStatus',b.dataset.v);updateSum();saveDraft()});
@@ -2174,9 +2190,10 @@ function addStep(s){ADD.step=s;const d=$('addDlg');d.querySelectorAll('[data-ste
  d.querySelector('.sb').scrollTop=0}
 function openAdd(){
  if(!store)return toast('Chargement en cours…');
- ADD.run++;BROCR.abort();freeOrig();ADD.res=[];ADD.tk=[];
+ ADD.run++;BROCR.abort();freeOrig();ADD.res=[];ADD.tk=[];ADD.groups=null;ADD.cache=new Map();ADD.saving=0;
  let dr=null;try{dr=JSON.parse(localStorage.getItem(DK)||'null')}catch{}
  $('addDraft').hidden=!dr;
+ $('addDlg').querySelector('.ahint').textContent=aiOn()?'Lecture par IA active : chaque capture est envoyée à Gemini (Google) pour être lue, puis tu vérifies tout avant d’enregistrer. Désactivable dans Réglages ; sans connexion, lecture sur l’appareil.':'Les images sont lues sur ton appareil et ne sont envoyées nulle part. PNG, JPEG, WEBP et HEIC acceptés.';
  $('addPasteHint').hidden=true;
  addStep('choose');if(!$('addDlg').open)openSheet($('addDlg'));
 }
@@ -2188,7 +2205,7 @@ $('aiScan').setAttribute('aria-checked',String(ui.ai!==false));$('aiScan').oncli
 $('ocrT').value=String(ui.ocrT||60);$('ocrT').onchange=e=>{ui.ocrT=+e.target.value;saveUi();toast('Délai enregistré')};
 $('addTxtPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim())return toast('Le presse-papiers est vide');$('addTxt').value=t.slice(0,20000);$('addTxtGo').click()}catch{toast('Touche le champ, puis « Coller »');$('addTxt').focus()}};
 $('addText').onclick=()=>{$('addTxt').value='';addStep('text');setTimeout(()=>$('addTxt').focus(),100)};
-$('addTxtGo').onclick=()=>{const t=$('addTxt').value.trim();if(!t)return toast('Colle d’abord le texte du ticket');ADD.res=[{T:hook('ticket',parseTicket(t,{comps:allComps()})),thumb:'',sharp:999,text:1,raw:t}];ADD.merge=false;buildTickets();addStep('review');renderReview()};
+$('addTxtGo').onclick=()=>{const t=$('addTxt').value.trim();if(!t)return toast('Colle d’abord le texte du ticket');ADD.groups=null;ADD.cache=new Map();ADD.res=[{T:hook('ticket',parseTicket(t,{comps:allComps()})),thumb:'',sharp:999,text:1,raw:t}];ADD.merge=false;buildTickets();addStep('review');renderReview()};
 ['addGal','addCam'].forEach(i=>$(i).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)analyse(f)}));
 /* coller une image */
 $('addPaste').onclick=async()=>{
@@ -2227,7 +2244,7 @@ async function aiRead(file,i,run,set){
   return{T,cap:i,pos:k,n:L.length,thumbs:[P.thumb],origs:[P.orig],raw:JSON.stringify(a,null,1)}});
 }
 async function analyse(files){
- files=files.slice(0,30);BROCR.abort();freeOrig();const run=++ADD.run;ADD.files=files;ADD.res=[];addStep('busy');$('busyFail').hidden=true;
+ files=files.slice(0,30);BROCR.abort();freeOrig();const run=++ADD.run;ADD.files=files;ADD.res=[];ADD.groups=null;ADD.cache=new Map();addStep('busy');$('busyFail').hidden=true;
  $('busyList').innerHTML=files.map((f,i)=>`<div class="bi" data-bi="${i}"><div class="bth"><span class="spin"></span></div><div class="grow"><div class="t1">${files.length>1?`Capture ${i+1}`:'Ta capture'}</div><div class="t2" data-bt>En attente</div><div class="bpr"><i data-bp style="width:0"></i></div></div></div>`).join('');
  const firstLoad=!BROCR.ready();
  const set=(i,txt,p)=>{if(run!==ADD.run)return;const r=$('busyList').querySelector(`[data-bi="${i}"]`);if(!r)return;if(txt)r.querySelector('[data-bt]').textContent=txt;if(p!=null)r.querySelector('[data-bp]').style.width=Math.round(p*100)+'%'};
@@ -2257,12 +2274,13 @@ async function analyse(files){
  if(aiNote)for(const r of ADD.res)if(r.T&&!r.ai)r.T.notes.unshift(`Lecture IA indisponible (${aiNote}) : lecture faite sur l’appareil, vérifie bien.`);
  const ok=ADD.res.filter(r=>r.T);
  if(!ok.length)return busyFail(ADD.res[0]?.err||'Aucune image n’a pu être lue.');
- ADD.merge=ok.some(r=>r.ai)?false:sameTicket(ok.map(r=>r.T));buildTickets();
+ // tickets lus par l'IA déjà recollés et dédoublonnés (joinAI) : un ticket par résultat ; sinon regroupement des captures
+ ADD.groups=ok.some(r=>r.ai)?ok.map((_,k)=>({idx:[k],dup:[]})):BRT.groupTickets(ok.map(r=>r.T));buildTickets();
  setTimeout(()=>{if(run===ADD.run){addStep('review');renderReview()}},250);
 }
 function busyFail(msg){$('busyFail').hidden=false;$('busyFailT').textContent=msg}
 $('busyRetry').onclick=()=>{$('busyFail').hidden=true;if(ADD.files.length)analyse(ADD.files)};
-$('busyManual').onclick=()=>{$('busyFail').hidden=true;BROCR.abort();ADD.res=[{T:parseTicket(''),thumb:'',sharp:999}];ADD.merge=false;buildTickets();addStep('review');renderReview()};
+$('busyManual').onclick=()=>{$('busyFail').hidden=true;BROCR.abort();ADD.res=[{T:parseTicket(''),thumb:'',sharp:999}];ADD.merge=false;ADD.groups=null;ADD.cache=new Map();buildTickets();addStep('review');renderReview()};
 $('busyCancel').onclick=()=>{ADD.run++;BROCR.abort();addStep('choose')};
 /* tickets à vérifier */
 const favBook=()=>ui.favBook||'';
@@ -2282,8 +2300,27 @@ const legsProd=E=>E.legs.reduce((a,l)=>a*(num(l.odds)>1?num(l.odds):1),1);
 function buildTickets(){
  const ok=ADD.res.filter(r=>r.T);const blur=r=>r.sharp<80;
  const rawOf=L=>L.map((r,i)=>r.raw?(L.length>1?`— capture ${i+1} —\n`:'')+r.raw:'').filter(Boolean).join('\n\n');
- ADD.tk=ADD.merge&&ok.length>1?[toEdit(mergeTickets(ok.map(r=>r.T)),ok.map(r=>r.thumb),ok.some(blur),{origs:ok.map(r=>r.orig),raw:rawOf(ok)})]:ok.map(r=>toEdit(r.T,r.thumbs||[r.thumb],blur(r),{origs:r.origs||[r.orig],raw:rawOf([r])}));
+ if(!ADD.groups||ADD.groups.some(g=>g.idx.some(k=>k>=ok.length)))ADD.groups=ADD.merge&&ok.length>1?[{idx:ok.map((_,k)=>k),dup:[]}]:ok.map((_,k)=>({idx:[k],dup:[]}));
+ ADD.cache??=new Map();
+ // un ticket déjà corrigé garde ses corrections tant que ses captures ne changent pas
+ ADD.tk=ADD.groups.map(g=>{const key=g.idx.join(',');let E=ADD.cache.get(key);if(E)return E;const L=g.idx.map(k=>ok[k]);
+  const th=r=>r.thumbs||[r.thumb],og=r=>r.origs||[r.orig];
+  E=L.length>1?toEdit(mergeTickets(L.map(r=>r.T)),L.flatMap(th),L.some(blur),{origs:L.flatMap(og),raw:rawOf(L)}):toEdit(L[0].T,th(L[0]),blur(L[0]),{origs:og(L[0]),raw:rawOf(L)});
+  if(g.dup.length)E.notes.unshift(g.dup.length>1?`${g.dup.length} captures en double dans l’import : ce ticket n’est compté qu’une fois.`:'Capture en double dans l’import : ce ticket n’est compté qu’une fois.');
+  if(!E.legs.some(l=>l.event||l.pick))E.edit=1;
+  E.key=key;ADD.cache.set(key,E);return E});
 }
+/* fusion manuelle de deux tickets déjà vérifiés : les corrections faites restent */
+function mergeE(A,B){const k=l=>[l.event,l.pick,num(l.odds)].map(x=>BRT.fold(String(x))).join('|');
+ const E={...A,id:uid(),q:{...A.q},legs:A.legs.map(l=>({...l,q:{...l.q}})),notes:[...A.notes],thumbs:[...A.thumbs,...B.thumbs],origs:[...(A.origs||[]),...(B.origs||[])],raw:[A.raw,B.raw].filter(Boolean).join('\n\n')};
+ for(const l of B.legs)if((l.event||l.pick)&&!E.legs.some(x=>k(x)===k(l)))E.legs.push({...l,id:uid(),q:{...l.q}});
+ E.legs=E.legs.filter(l=>l.event||l.pick||num(l.odds)>1);if(!E.legs.length)E.legs=A.legs.slice(0,1);
+ for(const f of['book','date','stake','total','gain','cash'])if(!String(E[f]||'').trim()&&String(B[f]||'').trim()){E[f]=B[f];E.q[f]=B.q[f]}
+ if(num(A.stake)>0&&num(B.stake)>0&&Math.abs(num(A.stake)-num(B.stake))>.004){E.q.stake='warn';E.notes.push(`Deux mises différentes (${A.stake} € et ${B.stake} €) : la mise n’est comptée qu’une fois, vérifie-la.`)}
+ for(const n of B.notes)if(!E.notes.includes(n))E.notes.push(n);
+ E.free=A.free||B.free;E.boost=A.boost||B.boost;E.kind=A.kind||B.kind;E.own=A.own&&B.own;E.zoneAlt=A.zoneAlt||B.zoneAlt;E.blur=A.blur||B.blur;
+ if(E.legs.length>1&&E.type==='Simple')E.type='Combiné';if(E.totalCalc){const p=legsProd(E);E.total=p>1?dec(p):''}
+ return E}
 const qCls=q=>q==='ok'?'q-ok':q==='warn'?'q-warn':q==='miss'?'q-miss':'';
 const qDot=q=>q?`<i class="qd" title="${Q_LBL[q]||''}"></i>`:'';
 function qf(t,k,lab,val,o={}){return `<label class="qf ${qCls(o.q??t.q[k])}${o.cls?' '+o.cls:''}"><span>${lab}${qDot(o.q??t.q[k])}</span><input data-k="${k}" value="${esc(val??'')}"${o.dec?' inputmode="decimal"':''}${o.type?` type="${o.type}"`:''}${o.list?` list="${o.list}"`:''} placeholder="${esc(o.ph||'')}" autocomplete="off" autocapitalize="${o.dec?'off':'words'}"></label>`}
@@ -2299,22 +2336,49 @@ function checks(E){
  return n;
 }
 function renderReview(){
- const many=ADD.res.filter(r=>r.T).length>1,errs=ADD.res.filter(r=>r.err);
- $('rvTop').innerHTML=`${many?`<div class="seg" id="rvMerge" role="group" aria-label="Captures"><button type="button" data-m="1" aria-pressed="${ADD.merge}">Un seul ticket</button><button type="button" data-m="0" aria-pressed="${!ADD.merge}">${ADD.res.filter(r=>r.T).length} tickets différents</button></div>`:''}
+ const nOk=ADD.res.filter(r=>r.T).length,errs=ADD.res.filter(r=>r.err),G=ADD.groups||[];
+ $('rvTop').innerHTML=`${nOk>1?`<div class="seg" id="rvMerge" role="group" aria-label="Captures"><button type="button" data-m="1" aria-pressed="${G.length===1}">Un seul ticket</button><button type="button" data-m="0" aria-pressed="${G.length===nOk}">${nOk} tickets séparés</button></div>
+ <p class="hint rvg">${nOk} captures · ${ADD.tk.length} ticket${ADD.tk.length>1?'s':''} reconnu${ADD.tk.length>1?'s':''}. Fusionne ou sépare un ticket depuis sa carte.</p>`:''}
  ${errs.map(r=>`<p class="value neg">${esc(r.name||'Capture')} : ${esc(r.err)}</p>`).join('')}
- <div class="qlg"><span><i class="qd ok"></i>sûr</span><span><i class="qd warn"></i>à vérifier</span><span><i class="qd miss"></i>manquant</span></div>
+ <div class="rvb"><button type="button" class="btn ghost sm" id="rvChk" hidden>${ic('target')}<span></span></button><button type="button" class="lnk" id="rvCancel">Annuler l’import</button></div>
  ${paused()?`<label class="pzf"><b>Pause en cours</b><span><input type="checkbox" id="rvPlaced"> Ces paris sont déjà placés chez mon bookmaker</span></label>`:''}`;
  $('rvList').innerHTML=ADD.tk.map((E,i)=>tkHTML(E,i)).join('');
  $('rvSave').textContent=ADD.tk.length>1?`Enregistrer les ${ADD.tk.length} tickets`:'Enregistrer le pari';
- $('rvForm').hidden=ADD.tk.length!==1;paintIcons($('rvList'));
+ $('rvForm').hidden=ADD.tk.length!==1;paintIcons($('rvList'));paintIcons($('rvTop'));updSum();
 }
+/* points à vérifier, dans l'ordre de lecture : champs incertains ou manquants, confirmation demandée */
+function errTargets(){const out=[];ADD.tk.forEach((E,i)=>{const bb=E.type==='Bet Builder';
+ if(E.kind&&!E.own)out.push({i,sel:'[data-own]',sum:1});
+ for(const k of['book','date','stake','total']){if(bb&&k==='total'&&num(E.total)>1&&E.q.total!=='warn')continue;const v=String(E[k]||'').trim();if(!v||E.q[k]==='warn'||E.q[k]==='miss')out.push({i,sel:`[data-k=${k}]`})}
+ E.legs.forEach((l,j)=>{for(const k of['event','pick','odds']){if(bb&&k==='odds')continue;const v=String(l[k]||'').trim();if((!v&&k!=='pick')||l.q[k]==='warn'||l.q[k]==='miss')out.push({i,sel:`[data-l="${j}"] [data-lk=${k}]`})}})});return out}
+/* bilan de l'import avant validation : rien n'est appliqué au solde avant « Enregistrer » */
+function updSum(){const el=$('rvSum');if(!el||!store)return;
+ let real=0,fb=0,pot=0,imp=0;const B=ADD.tk.map(E=>{try{return eToBet(E,1)}catch{return null}}).filter(Boolean);
+ for(const b of B){if(!(b.stake>0))continue;if(b.freebet)fb+=b.stake;else real+=b.stake;if(settled(b))imp+=profit(b);else{imp-=realStake(b);if(b.odds>1)pot+=potRet(b)}}
+ const T=errTargets(),an=ADD.tk.reduce((a,E)=>a+checks(E).length+E.notes.length,0),av=totals().avail;
+ el.innerHTML=`<div><span>${ADD.tk.length>1?`Mises · ${ADD.tk.length} tickets`:'Mise'}</span><b class="tnum">${money(real)}</b></div>${fb?`<div><span>Freebets</span><b class="tnum">${money(fb)}</b></div>`:''}<div><span>Gains potentiels</span><b class="tnum">${pot?money(pot):'–'}</b></div><div><span>Solde après validation</span><b class="tnum ${imp<0?'neg':imp>0?'pos':''}">${money(av+imp)}</b></div>`+
+  (T.length||an?`<p class="rvw">${[T.length?`${T.length} point${T.length>1?'s':''} à vérifier`:'',an?`${an} remarque${an>1?'s':''}`:''].filter(Boolean).join(' · ')}</p>`:`<p class="rvw ok">Tout est cohérent. Ton solde ne change qu’à l’enregistrement.</p>`);
+ const c=$('rvChk');if(c){c.hidden=!T.length;c.querySelector('span').textContent=`Vérifier les erreurs · ${T.length}`}}
+function tkSum(E,i){
+ const st=E.type==='Simple'?E.status||'pending':comboCalc({legs:E.legs.map(l=>({...l,odds:num(l.odds)}))}).status,n=E.legs.length;
+ const qv=k=>!String(E[k]||'').trim()||E.q[k]==='miss'?' q-miss':E.q[k]==='warn'?' q-warn':'';
+ const lq=l=>!l.event||l.q.event==='miss'||l.q.odds==='miss'||E.type!=='Bet Builder'&&!(num(l.odds)>1)?'q-miss':[l.q.event,l.q.pick,l.q.odds].includes('warn')?'q-warn':'';
+ const g=num(E.gain)||num(potTxt(E)),title=E.type==='Simple'?E.legs[0]?.event||'Pari simple':`${E.type} · ${n} sélection${n>1?'s':''}`;
+ return `<div class="tkh">${window.BRM?.bkTag?.(E.book)||`<span class="bk" style="--bk:var(--mut2)" aria-hidden="true">?</span>`}<div class="grow"><b>${esc(title)}</b><small class="${qv('book')||qv('date')}">${esc([E.book||'Bookmaker ?',E.date?fmtD(E.date):'date ?'].join(' · '))}</small></div><span class="badge ${st}">${STL[st]||st}</span>${E.thumbs[0]?`<button type="button" class="th" data-zoom="${i}:0" aria-label="Voir la capture d’origine"><img src="${E.thumbs[0]}" alt=""></button>`:''}</div>
+ <ul class="tsl">${E.legs.map(l=>`<li class="${lq(l)}"><i class="ld ${l.st==='live'?'wait':l.st}"></i><div class="grow"><b>${esc(l.pick||mkLabel(l)||'Sélection à compléter')}</b><small>${esc([E.type==='Simple'&&ADD.tk.length<2?'':l.event,l.mkText||mkLabel(l)].filter(Boolean).join(' · ')||l.event||'match ?')}</small></div><b class="od tnum">${num(l.odds)>1?dec(num(l.odds)):'–'}</b></li>`).join('')}</ul>
+ <div class="tsf"><div class="${qv('stake')}"><span>Mise${E.free?' freebet':''}</span><b class="tnum">${num(E.stake)>0?money(num(E.stake)):'–'}</b></div><div class="${qv('total')}"><span>Cote${E.boost?' boostée':''}</span><b class="tnum">${num(E.total)>1?dec(num(E.total)):'–'}</b></div><div><span>${st==='pending'?'Gain potentiel':'Retour'}</span><b class="tnum">${g>0?money(g):'–'}</b></div></div>`}
 function tkHTML(E,i){
- const bb=E.type==='Bet Builder',simple=E.type==='Simple';
- return `<article class="tk" data-t="${i}">
- ${E.thumbs.length?`<div class="tkimg">${E.thumbs.map((u,j)=>`<button type="button" class="th" data-zoom="${i}:${j}" aria-label="Agrandir la capture ${j+1}"><img src="${u}" alt=""></button>`).join('')}<span class="hint">Touche pour comparer</span></div>`:''}
- ${ADD.tk.length>1?`<div class="tkn0">Ticket ${i+1}</div>`:''}
- <div class="seg tkty" role="group" aria-label="Type de ticket">${['Simple','Combiné','Bet Builder'].map(v=>`<button type="button" data-ty="${v}" aria-pressed="${E.type===v}">${v}</button>`).join('')}</div>
+ const bb=E.type==='Bet Builder',simple=E.type==='Simple',nm=(E.key||'').split(',').length,many=ADD.tk.length>1;
+ return `<article class="tk${E.edit?' ed':''}" data-t="${i}">
+ ${many?`<div class="tkn0">Ticket ${i+1}${nm>1?` · ${nm} captures`:''}</div>`:''}
+ <div class="tks">${tkSum(E,i)}</div>
  ${E.kind?`<label class="pzf"><b>${E.kind==='draft'?'Coupon non validé':'Carte partagée'}</b><span><input type="checkbox" data-own${E.own?' checked':''}> ${E.kind==='draft'?'Ce pari a bien été placé':'Ce pari est le mien'}</span></label>`:''}
+ <div class="tkn">${tkNotes(E)}</div>
+ <div class="tkb"><button type="button" class="btn ghost sm" data-edit aria-expanded="${!!E.edit}">${ic(E.edit?'check':'edit')}${E.edit?'Terminer':'Corriger'}</button>${many&&i<ADD.tk.length-1?`<button type="button" class="btn ghost sm" data-mnext>${ic('down')}Fusionner avec le suivant</button>`:''}${nm>1?`<button type="button" class="btn ghost sm" data-split>${ic('dup')}Séparer</button>`:''}${many?`<button type="button" class="ib" data-rmtk aria-label="Retirer le ticket ${i+1} de l’import">${ic('trash')}</button>`:''}</div>
+ <div class="tke"${E.edit?'':' hidden'}>
+ ${E.thumbs.length?`<div class="tkimg">${E.thumbs.map((u,j)=>`<button type="button" class="th" data-zoom="${i}:${j}" aria-label="Agrandir la capture ${j+1}"><img src="${u}" alt=""></button>`).join('')}<span class="hint">Touche pour comparer</span></div>`:''}
+ <div class="qlg"><span><i class="qd ok"></i>sûr</span><span><i class="qd warn"></i>à vérifier</span><span><i class="qd miss"></i>manquant</span></div>
+ <div class="seg tkty" role="group" aria-label="Type de ticket">${['Simple','Combiné','Bet Builder'].map(v=>`<button type="button" data-ty="${v}" aria-pressed="${E.type===v}">${v}</button>`).join('')}</div>
  <div class="tkg">
   ${qf(E,'book','Bookmaker',E.book,{list:'bookList',ph:'Betclic'})}
   ${qf(E,'date','Date',E.date,{type:'date'})}
@@ -2327,8 +2391,8 @@ function tkHTML(E,i){
  <div class="tkt"><button type="button" class="chip" data-tg="free" aria-pressed="${E.free}">Freebet</button><button type="button" class="chip" data-tg="boost" aria-pressed="${E.boost}">Cote boostée</button></div>
  <div class="tkl">${E.legs.map((l,j)=>legHTML(E,l,j)).join('')}</div>
  <div class="tka"><button type="button" class="btn ghost sm" data-addleg>${ic('plus')}${simple?'Ajouter une sélection (combiné)':'Ajouter une sélection'}</button>${E.legs.length>1?`<button type="button" class="btn ghost sm" data-shift="-1">${ic('up')}Décaler les matchs</button>`:''}</div>
- <div class="tkn">${tkNotes(E)}</div>
  ${E.raw?`<details class="tkraw"><summary>Texte reconnu${E.parser?` · analyseur ${esc(E.parser)}`:''}</summary><pre>${esc(E.raw)}</pre></details>`:''}
+ </div>
  </article>`;
 }
 const potTxt=E=>{const s=num(E.stake),t=num(E.total);return s>0&&t>1?dec(E.free?s*(t-1):s*t):''};
@@ -2347,23 +2411,41 @@ const tkOf=el=>ADD.tk[+el.closest('[data-t]')?.dataset.t];
 function refreshTk(i,keepFocus){const a=document.activeElement,id=a?.dataset?.k||a?.dataset?.lk,lj=a?.closest?.('[data-l]')?.dataset.l,ss=a?.selectionStart;
  const el=$('rvList').querySelector(`[data-t="${i}"]`);if(!el)return;const open=[...el.querySelectorAll('details[open]')].map(d=>d.closest('[data-l]')?.dataset.l);
  el.outerHTML=tkHTML(ADD.tk[i],i);const ne=$('rvList').querySelector(`[data-t="${i}"]`);paintIcons(ne);open.forEach(j=>{const d=ne.querySelector(`[data-l="${j}"] details`);if(d)d.open=true});
+ updSum();
  if(keepFocus&&id){const f=ne.querySelector(lj!=null?`[data-l="${lj}"] [data-lk="${id}"]`:`[data-k="${id}"]`);if(f){f.focus({preventScroll:true});try{if(ss!=null)f.setSelectionRange(ss,ss)}catch{}}}}
-const refreshNotes=i=>{const E=ADD.tk[i],el=$('rvList').querySelector(`[data-t="${i}"] .tkn`);if(el){el.innerHTML=tkNotes(E);paintIcons(el)}const g=$('rvList').querySelector(`[data-t="${i}"] [data-k=gain]`);if(g)g.placeholder=potTxt(E)};
+const refreshNotes=i=>{const E=ADD.tk[i],el=$('rvList').querySelector(`[data-t="${i}"] .tkn`);if(el){el.innerHTML=tkNotes(E);paintIcons(el)}const sm=$('rvList').querySelector(`[data-t="${i}"] .tks`);if(sm)sm.innerHTML=tkSum(E,i);updSum();const g=$('rvList').querySelector(`[data-t="${i}"] [data-k=gain]`);if(g)g.placeholder=potTxt(E)};
 $('rvList').addEventListener('input',e=>{const el=e.target,E=tkOf(el);if(!E)return;const i=ADD.tk.indexOf(E);
  const wrap=el.closest('.qf');wrap?.classList.remove('q-warn','q-miss','bad');if(el.value.trim())wrap?.classList.add('q-ok');wrap?.querySelector('.qd')?.remove();
  if(el.dataset.k){E[el.dataset.k]=el.value;E.q[el.dataset.k]='ok';if(el.dataset.k==='total')E.totalCalc=0}
  else if(el.dataset.lk){const l=E.legs[+el.closest('[data-l]').dataset.l];l[el.dataset.lk]=el.value;l.q[el.dataset.lk]='ok';
   if(el.dataset.lk==='odds'&&E.totalCalc){const p=legsProd(E);E.total=p>1?dec(p):'';const t=$('rvList').querySelector(`[data-t="${i}"] [data-k=total]`);if(t)t.value=E.total}}
  refreshNotes(i)});
-$('rvList').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-own]')){const E=tkOf(el);if(E)E.own=el.checked;return}if(el.tagName!=='SELECT')return;const E=tkOf(el);if(!E)return;const i=ADD.tk.indexOf(E);
+$('rvList').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-own]')){const E=tkOf(el);if(E)E.own=el.checked;updSum();return}if(el.tagName!=='SELECT')return;const E=tkOf(el);if(!E)return;const i=ADD.tk.indexOf(E);
  if(el.dataset.k==='status')E.status=el.value;
  else if(el.dataset.lk){const l=E.legs[+el.closest('[data-l]').dataset.l];if(el.dataset.lk==='market'){l.market=el.value;l.mx=l.my=l.mz=l.mo='';l.mkText=''}else l[el.dataset.lk]=el.value}
  refreshTk(i)});
-$('rvTop').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(!m)return;const v=m.dataset.m==='1';if(v===ADD.merge)return;ADD.merge=v;buildTickets();renderReview()});
+$('rvTop').addEventListener('click',async e=>{
+ if(e.target.closest('#rvChk'))return nextErr();
+ if(e.target.closest('#rvCancel')){if(await ask('Annuler l’import ?',`<p class="hint">${ADD.tk.length>1?`Les ${ADD.tk.length} tickets lus et tes corrections seront abandonnés.`:'Le ticket lu et tes corrections seront abandonnés.'} Aucun pari n’est enregistré, ton solde ne change pas.</p>`,'Annuler l’import',true)){ADD.run++;BROCR.abort();closeSheet($('addDlg'))}return}
+ const m=e.target.closest('[data-m]');if(!m)return;const n=ADD.res.filter(r=>r.T).length;
+ ADD.groups=m.dataset.m==='1'?[{idx:[...Array(n).keys()],dup:[]}]:[...Array(n).keys()].map(k=>({idx:[k],dup:[]}));buildTickets();renderReview();M_h()});
+const M_h=n=>window.BRM?.haptic?.(n);
+/* « Vérifier les erreurs » : amène au point suivant à vérifier, ticket ouvert en correction si besoin */
+function nextErr(){const T=errTargets();if(!T.length){updSum();return toast('Plus rien à vérifier')}
+ const t=T[(ADD.vi=(ADD.vi||0))%T.length];ADD.vi++;const E=ADD.tk[t.i];if(!t.sum&&!E.edit){E.edit=1;refreshTk(t.i)}
+ const f=$('rvList').querySelector(`[data-t="${t.i}"] ${t.sel}`);if(!f)return;const w=f.closest('.qf,.pzf')||f;
+ f.closest('details')?.setAttribute('open','');w.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});
+ setTimeout(()=>{f.focus({preventScroll:true});w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash')},reduce()?0:260);M_h()}
 $('rvList').addEventListener('click',e=>{const E=tkOf(e.target);if(!E)return;const i=ADD.tk.indexOf(E);let b;
  if(b=e.target.closest('[data-zoom]')){const[t,j]=b.dataset.zoom.split(':'),T=ADD.tk[+t];$('lightImg').src=T.origs?.[+j]||T.thumbs[+j];$('lightDlg').showModal();return}
  if(b=e.target.closest('[data-ty]')){E.type=b.dataset.ty;if(E.type==='Simple'&&E.legs.length>1)E.type='Combiné',toast('Plusieurs sélections : c’est un combiné');if(E.type==='Bet Builder'){const f=E.legs[0];E.legs.forEach(l=>{if(!l.event)l.event=f.event});E.totalCalc=0}return refreshTk(i)}
  if(b=e.target.closest('[data-tg]')){E[b.dataset.tg]=!E[b.dataset.tg];return refreshTk(i)}
+ if(b=e.target.closest('[data-edit]')){E.edit=!E.edit;refreshTk(i);if(E.edit)$('rvList').querySelector(`[data-t="${i}"] .tke`)?.scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'});return}
+ if(b=e.target.closest('[data-mnext]')){const g=ADD.groups,A=g[i],B2=g[i+1];if(!B2)return;const N=ADD.tk[i+1],ng={idx:[...A.idx,...B2.idx],dup:[...A.dup,...B2.dup]},key=ng.idx.join(',');
+  const M2=mergeE(E,N);M2.key=key;M2.edit=E.edit||N.edit;ADD.cache.set(key,M2);g.splice(i,2,ng);buildTickets();renderReview();M_h();
+  $('rvList').querySelector(`[data-t="${i}"]`)?.scrollIntoView({block:'start',behavior:reduce()?'auto':'smooth'});return toast(`Tickets ${i+1} et ${i+2} fusionnés`)}
+ if(b=e.target.closest('[data-split]')){const g=ADD.groups[i];ADD.groups.splice(i,1,...g.idx.map(k=>({idx:[k],dup:[]})));buildTickets();renderReview();M_h();return toast(`${g.idx.length} tickets séparés`)}
+ if(b=e.target.closest('[data-rmtk]')){ADD.groups.splice(i,1);ADD.tk.splice(i,1);ADD.vi=0;renderReview();M_h();return toast(`Ticket ${i+1} retiré de l’import`)}
  if(b=e.target.closest('[data-addleg]')){const p=E.legs.at(-1)||{};E.legs.push({id:uid(),event:E.type==='Bet Builder'?p.event||'':'',pick:'',odds:'',st:'wait',sport:p.sport||'',comp:E.type==='Bet Builder'?p.comp||'':'',dt:'',market:'',mx:'',my:'',mz:'',mo:'',mkText:'',q:{event:'',pick:'',odds:''}});if(E.type==='Simple')E.type='Combiné';refreshTk(i);$('rvList').querySelector(`[data-t="${i}"] [data-l="${E.legs.length-1}"] [data-lk=event]`)?.focus();return}
  if(b=e.target.closest('[data-rml]')){const l=E.legs[+b.dataset.rml];E.legs.splice(+b.dataset.rml,1);if(E.legs.length===1&&E.type==='Combiné')E.type='Simple';if(E.totalCalc){const p=legsProd(E);E.total=p>1?dec(p):''}refreshTk(i);toast(`Sélection retirée${l.event?' : '+l.event:''}`);return}
  if(b=e.target.closest('[data-shift]')){const L=E.legs,n=L.length,ev=L.map(l=>({event:l.event,dt:l.dt,comp:l.comp,q:l.q.event}));L.forEach((l,k)=>{const s=ev[(k+1)%n];l.event=s.event;l.dt=s.dt;l.comp=s.comp;l.q.event=s.q});refreshTk(i);toast('Matchs décalés d’un cran vers le haut');return}
@@ -2398,10 +2480,13 @@ function validate(E,i){
  if(!E.date)mark('[data-k=date]','Indique la date');
  return bad;
 }
-$('rvSave').onclick=async()=>{
+/* un seul enregistrement à la fois : un double appui ne crée jamais deux paris */
+$('rvSave').onclick=async()=>{if(ADD.saving||ADD.step!=='review')return;ADD.saving=1;$('rvSave').disabled=true;
+ try{await saveReview()}finally{ADD.saving=0;$('rvSave').disabled=false}};
+async function saveReview(){
  if(!store)return toast('Chargement en cours…');
- for(const[i,E]of ADD.tk.entries()){const bad=validate(E,i);if(bad.length){toast((ADD.tk.length>1?`Ticket ${i+1} : `:'')+bad[0].msg);(bad[0].f||$('rvList').querySelector(`[data-t="${i}"]`))?.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});setTimeout(()=>bad[0].f?.focus({preventScroll:true}),300);return}}
- const nc=ADD.tk.findIndex(E=>E.kind&&!E.own);if(nc>=0){$('rvList').querySelector(`[data-t="${nc}"] [data-own]`)?.scrollIntoView({block:'center'});const m=ADD.tk[nc].kind==='draft'?'Confirme que ce pari a bien été placé':'Confirme que ce pari partagé est le tien';return toast(ADD.tk.length>1?`Ticket ${nc+1} : ${m[0].toLowerCase()+m.slice(1)}`:m)}
+ for(const[i,E]of ADD.tk.entries()){let bad=validate(E,i);if(bad.length&&!E.edit){E.edit=1;refreshTk(i);bad=validate(E,i)}if(bad.length){toast((ADD.tk.length>1?`Ticket ${i+1} : `:'')+bad[0].msg);(bad[0].f||$('rvList').querySelector(`[data-t="${i}"]`))?.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});setTimeout(()=>bad[0].f?.focus({preventScroll:true}),300);return}}
+ const nc=ADD.tk.findIndex(E=>E.kind&&!E.own);if(nc>=0){const o=$('rvList').querySelector(`[data-t="${nc}"] [data-own]`)?.closest('.pzf');o?.scrollIntoView({block:'center'});o?.classList.add('flash');const m=ADD.tk[nc].kind==='draft'?'Confirme que ce pari a bien été placé':'Confirme que ce pari partagé est le tien';return toast(ADD.tk.length>1?`Ticket ${nc+1} : ${m[0].toLowerCase()+m.slice(1)}`:m)}
  if(paused()&&!$('rvPlaced')?.checked){$('rvTop').scrollIntoView({block:'nearest'});return toast('Pause en cours : confirme que ces paris sont déjà placés')}
  const B=ADD.tk.map(E=>eToBet(E));
  const li=B.flatMap((b,k)=>limitIssues(b).map(x=>(B.length>1?`Ticket ${k+1} : `:'')+x));
@@ -2411,8 +2496,8 @@ $('rvSave').onclick=async()=>{
  B.forEach((b,k)=>{b.ts=Date.now()+k;store.saveBet(b)});hook('saved',{tk:ADD.tk,bets:B});
  addStep('done');$('doneT').textContent=B.length>1?`${B.length} paris enregistrés`:'Pari enregistré';
  $('doneS').textContent=B.length===1?`${B[0].legs?`Combiné · ${B[0].legs.length} sélections`:B[0].event} · ${money(B[0].stake)} à ${dec(B[0].odds)}`:'';
- setTimeout(()=>{if(ADD.step==='done')closeSheet($('addDlg'))},reduce()?700:1300);
-};
+ M_h(2);setTimeout(()=>{if(ADD.step==='done')closeSheet($('addDlg'))},reduce()?700:1300);
+}
 /* ouvrir dans le formulaire complet */
 $('rvForm').onclick=()=>{const E=ADD.tk[0];if(!E)return;const b=eToBet(E);closeSheet($('addDlg'));
  setTimeout(()=>{openForm(b,1,{fresh:1});$('fTitle').textContent='Nouveau pari';if(E.status&&E.type==='Simple')setSeg('statSeg','fStatus',E.status);if(E.type==='Bet Builder')setSeg('typeSeg','fType','Bet Builder');setMode();$('fDate').value=E.date;FL.forEach((l,k)=>{l.st=E.legs[k]?.st||'wait'});renderLegs?.();updateSum();saveDraft()},240)};
@@ -3168,7 +3253,7 @@ document.addEventListener('pointerdown',e=>{
 window.BR={lim,limUse,toggleHide,syncTheme,get locked(){return locked},renderDash,HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
  get bets(){return bets},get moves(){return moves},get cfg(){return cfg},get store(){return store},get auth(){return auth},get cur(){return cur},get LIVE(){return LIVE},
  profit,realStake,potRet,settled,isCombo,comboCalc,totals,byDate,uniq,render,route,drawChart,hideUI,openSheet,closeSheet,ask,openAdd,addStep,analyse,buildTickets,renderReview,ADD,
- parseTicket:(t,o={})=>hook('ticket',parseTicket(t,{comps:allComps(),...o})),openForm,openDet,openMenu,ROUTES,sameTicket,toEdit,eToBet,importFlow,bulk,MK,BOOKS,closeMenu,findDup,logChanges,normalize,sync:()=>auth?sync(true):Promise.resolve(),track:()=>track(),
+ parseTicket:(t,o={})=>hook('ticket',parseTicket(t,{comps:allComps(),...o})),openForm,openDet,openMenu,ROUTES,sameTicket,toEdit,eToBet,errTargets,importFlow,bulk,MK,BOOKS,closeMenu,findDup,logChanges,normalize,sync:()=>auth?sync(true):Promise.resolve(),track:()=>track(),
  token,SB,SBK,SCORES_URL,ANON_JWT,nameSim,splitTeams,tnorm,addDays,lockOn,lockNow,download,replaceAll,snap,legRule:(...a)=>legRule(...a),mkLabel:(...a)=>mkLabel(...a)};
 route();render();if(lockOn())lockNow();boot();
 }
