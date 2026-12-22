@@ -29,10 +29,17 @@ Quand tu es connecté, chaque capture importée est envoyée à la fonction Supa
 - Réglage « Lecture des captures par IA » dans Plus > Réglages pour la désactiver (rien n'est alors envoyé).
 - Offre gratuite : Google peut utiliser les images envoyées pour améliorer ses modèles.
 
-## Suivi des scores en direct
+## Suivi des scores et validation automatique
 
-Les paris de football en cours sont suivis automatiquement (scores ESPN, via la fonction Supabase `bankroll-scores`). Chaque sélection est validée dès que le résultat est acquis : « Plus de 2,5 buts » au 3e but, buteur dès son but, score exact perdu dès qu’il est dépassé, passeur et joueur décisif dès leur passe ou leur but, tirs cadrés et corners dès que le seuil est atteint, 1N2 et double chance au coup de sifflet final (temps réglementaire). Désactivable dans Réglages.
+Sources : scores ESPN, via la fonction Supabase `bankroll-scores` (`?sport=foot|nhl|nba|tennis`). Désactivable dans Réglages.
 
+- **Football** : chaque sélection est validée dès que le résultat est acquis (« Plus de 2,5 buts » au 3e but, buteur dès son but, 1N2 au coup de sifflet final, etc.).
+- **NHL, NBA, tennis (ATP et WTA, simples)** : validation à la fin du match. Vainqueur, plus / moins, handicaps en demi-point, buteurs, passeurs, tirs cadrés, points, rebonds, passes, paniers à 3 points, nombre de sets et de jeux.
+- **Prudence** : si la prolongation change le résultat et que le pari ne précise pas ce qui compte, si un joueur n'a pas joué, en cas d'abandon ou de libellé non reconnu, l'appli ne tranche pas.
+- **Appli fermée** : la fonction `bankroll-settle` passe toutes les 5 minutes (pg_cron) et valide les matchs terminés des paris synchronisés. Elle n'écrit jamais sur un pari modifié entre-temps, ni sur un pari remis « en cours » à la main.
+- **À régler** : en haut de « En cours », les paris dont le match est fini mais que l'appli n'a pas pu trancher.
+
+Le moteur est dans `js/scores.js`, partagé avec le serveur (`npm run sync:engine` après chaque modification).
 
 - **Tableau de bord** : bankroll actuelle, courbe d'évolution, profit, ROI, taux de réussite, cote moyenne, paris en cours, forme récente et objectif.
 - **Paris** : ajout, modification, duplication et suppression ; règlement en un clic (gagné / perdu), remboursé ou cash out ; filtres par statut, sport, période et recherche.
