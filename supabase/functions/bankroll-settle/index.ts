@@ -1,6 +1,7 @@
 // Bankroll : valide les paris en cours même quand l'appli est fermée.
 // Appelée toutes les 5 minutes par pg_cron, protégée par le secret gardé dans public.server_keys.
-// Ne tranche qu'une fois le match terminé ; tout résultat ambigu reste à l'utilisateur. ?dry=1 : simulation, rien n'est écrit.
+// Ne tranche qu'une fois le match terminé ; tout résultat ambigu reste à l'utilisateur. ?dry=1 : simulation, rien n'est écrit
+// (avec {"bets":[…]} dans le corps, la simulation porte sur ces paris au lieu de la base).
 import './scores.js';
 
 const E = (globalThis as any).BRS;
@@ -26,7 +27,8 @@ Deno.serve(async (req) => {
     const [secret] = await rest('server_keys?name=eq.cron_secret&select=value') ?? [];
     if (!secret?.value || req.headers.get('x-cron-secret') !== secret.value) return json({ error: 'non autorisé' }, 401);
     const dry = new URL(req.url).searchParams.get('dry') === '1', today = E.dayOf(new Date());
-    const rows: any[] = await rest(`bankroll_items?kind=eq.bet&deleted=is.false&data->>status=eq.pending&data->>date=gte.${E.addDays(today, -10)}&data->>date=lte.${E.addDays(today, 1)}&select=user_id,id,data,updated_at&limit=1000`);
+    const sample = dry ? (await req.json().catch(() => ({})))?.bets : null;
+    const rows: any[] = Array.isArray(sample) ? sample.map((b: any) => ({ user_id: '00000000-0000-0000-0000-000000000000', id: b.id, data: b, updated_at: 0 })) : await rest(`bankroll_items?kind=eq.bet&deleted=is.false&data->>status=eq.pending&data->>date=gte.${E.addDays(today, -10)}&data->>date=lte.${E.addDays(today, 1)}&select=user_id,id,data,updated_at&limit=1000`);
     if (!rows.length) return json({ pending: 0 });
     const off = new Set((await rest('bankroll_items?kind=eq.cfg&deleted=is.false&data->>auto=eq.false&select=user_id')).map((r: any) => r.user_id));
 
