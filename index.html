@@ -594,6 +594,10 @@ details.sec[open]>summary::after{transform:rotate(225deg)}
 .cal button[style*="--h"]{color:var(--ink)}
 
 /* ---------- écrans allégés ---------- */
+.chh{margin-top:18px}.chh .chg{margin-top:2px;font-size:20px;align-items:baseline}
+.chartw .tip{display:flex;gap:8px;max-width:calc(100% - 8px);top:-6px;padding:4px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line2);color:var(--ink);box-shadow:var(--shadow)}.chartw .tip span{overflow:hidden;text-overflow:ellipsis}
+#chart .ar{opacity:.13}#chart .z0{stroke:var(--mut2);stroke-width:1;stroke-dasharray:3 4}#chart .dl{stroke:var(--line);stroke-width:1}#chart .pk{fill:var(--ink);font-weight:650;font-size:12px}
+.hint.sol{margin:14px 0 0;font-size:12.5px;line-height:1.5}.hint.sol b{color:var(--ink);font-weight:600}.periods[hidden]{display:none}
 .amtw{display:flex;align-items:center;gap:4px;min-width:0}.amtw .amount{cursor:pointer;min-width:0}.amtw .ib{flex:none;color:var(--mut)}.amtw .ib svg{width:18px;height:18px}
 .seg.big button{min-height:42px;font-size:14.5px;padding:0 8px}.seg.big small{margin-left:6px;font-size:12px;opacity:.7}
 #pfActive{margin-top:12px}#pfActive[hidden],#sActive[hidden]{display:none}#pfBtn b{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--blue,var(--info));color:#fff;font-size:11px;padding:0 5px}
@@ -819,11 +823,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
    </div>
    <div class="amtw"><div class="amount tnum" id="hBank" title="Toucher pour corriger">0,00 €</div><button class="ib" type="button" data-fix aria-label="Corriger mon solde"><i data-i="edit"></i></button></div>
    <div class="hpend" id="hPend" hidden></div>
-   <div class="chg" id="hChg"></div>
-   <div class="chartw" id="chartw"><svg id="chart" role="img" aria-label="Évolution de la bankroll"></svg></div>
-   <div class="periods" id="periods" role="group" aria-label="Période">
-    <button type="button" data-per="7">7J</button><button type="button" data-per="30">1M</button><button type="button" data-per="90">3M</button><button type="button" data-per="182">6M</button><button type="button" data-per="365">1A</button><button type="button" data-per="0">MAX</button>
-   </div>
+   <div class="chh"><span class="label">Résultat de tes paris</span><div class="chg" id="hChg"></div></div>
+   <div class="chartw" id="chartw"><svg id="chart" role="img" aria-label="Résultat cumulé de tes paris, pari après pari"></svg></div>
+   <div class="periods" id="periods" role="group" aria-label="Période"></div>
+   <p class="hint sol" id="hSol"></p>
   </div>
 
   <div class="dside">
@@ -1512,69 +1515,60 @@ function rowBet(b){const p=profit(b),pend=b.status==='pending';
 function emptyState(icon,title,text,btn){return `<div class="empty"><span class="ei">${ic(icon)}</span><b>${title}</b><p>${text}</p>${btn?`<button type="button" class="btn pri sm" data-new>${ic('plus')}Nouveau pari</button>`:''}</div>`}
 
 /* ---------- chart ---------- */
-function series(days){
- const ev=[...bets.filter(settled).map(b=>({d:b.date,ts:b.ts||0,v:profit(b)})),...bets.filter(b=>!settled(b)&&realStake(b)>0).map(b=>({d:b.date,ts:b.ts||0,v:-realStake(b)})),...moves.filter(m=>m.type!=='fb').map(m=>({d:m.date,ts:m.ts||0,v:m.type==='dep'?m.amt:-m.amt}))].sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts);
- if(!ev.length)return null;
- let end=today();if(ev.at(-1).d>end)end=ev.at(-1).d;
- let from;
- if(days){const d=new Date();d.setDate(d.getDate()-days);from=iso(d)}
- else{const d=new Date(ev[0].d+'T12:00');d.setDate(d.getDate()-1);from=iso(d)}
- let v=+cfg.start||0;for(const e of ev)if(e.d<=from)v+=e.v;
- const pts=[{d:from,v}];
- for(const e of ev)if(e.d>from){v+=e.v;if(pts.length>1&&pts.at(-1).d===e.d)pts.at(-1).v=v;else pts.push({d:e.d,v})}
- if(pts.at(-1).d<end)pts.push({d:end,v});
- return pts;
-}
-const tms=d=>Date.parse(d+'T12:00:00');
-function smooth(P){ // monotone cubic
- const n=P.length;if(n<3)return P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
- const dx=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0]||1e-6;m[i]=(P[i+1][1]-P[i][1])/dx[i]}
- t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
- let s='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1);
- for(let i=0;i<n-1;i++){const h=dx[i]/3;s+=`C${(P[i][0]+h).toFixed(1)},${(P[i][1]+t[i]*h).toFixed(1)} ${(P[i+1][0]-h).toFixed(1)},${(P[i+1][1]-t[i+1]*h).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`}
- return s;
-}
-const PER={7:'sur 7 jours',30:'sur 1 mois',90:'sur 3 mois',182:'sur 6 mois',365:'sur 1 an',0:'depuis le début'};
+/* courbe de l'accueil : résultat cumulé des paris, un point par pari, sans les dépôts ni les retraits */
+const PER=[[7,'7J','sur 7 jours'],[30,'1M','sur 1 mois'],[90,'3M','sur 3 mois'],[182,'6M','sur 6 mois'],[365,'1A','sur 1 an'],[0,'Tout','depuis le début']];
 let CH=null;
-function chgHTML(a,b,label){const d=b-a,pc=a?d/Math.abs(a)*100:0;const c=cls(d)||'mut';return `<span class="${c}">${smoney(d)}</span><span class="${c} pill">${d>0?'+':d<0?'−':''}${dec(Math.abs(pc),1)} %</span><span class="when">${label}</span>`}
-function drawChart(anim){
- const w=$('chartw'),svg=$('chart'),W=w.clientWidth,H=w.clientHeight;
- document.querySelectorAll('#periods button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.per===+ui.per));
- const pts=series(+ui.per);
- w.querySelector('.empty')?.remove();w.querySelector('.tip')?.remove();
- $('periods').hidden=!pts;
- if(!pts){svg.innerHTML='';$('hChg').innerHTML='';CH=null;const e=document.createElement('div');e.className='empty';e.innerHTML=`<div><span class="ei" style="margin:0 auto 10px">${ic('chart')}</span><b style="display:block;margin-bottom:4px">Ta courbe démarre ici</b><p style="margin:0 auto 12px">Elle se dessine dès ton premier pari réglé ou ton premier dépôt.</p><a class="btn ghost sm" href="#${cfg.start?'mouvements':'reglages'}">${cfg.start?'Ajouter un dépôt':'Indiquer ma bankroll de départ'}</a></div>`;w.append(e);return}
- $('hChg').innerHTML=chgHTML(pts[0].v,pts.at(-1).v,PER[+ui.per]);
- if(!W)return;
- const P={l:4,r:4,t:22,b:22};
- let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));if(hi-lo<1){hi+=1;lo-=1}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
- const t0=tms(pts[0].d),t1=Math.max(tms(pts.at(-1).d),t0+864e5);
- const X=t=>P.l+(t-t0)/(t1-t0)*(W-P.l-P.r),Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
- const XY=pts.map(p=>[X(tms(p.d)),Y(p.v)]);
- const up=pts.at(-1).v>=pts[0].v,col=up?'var(--blue)':'var(--loss)';
- const line=smooth(XY),base=Y(pts[0].v);
- const gid='g'+(up?'u':'d');
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- svg.innerHTML=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.22"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs>
- <line x1="${P.l}" x2="${W-P.r}" y1="${base}" y2="${base}" style="stroke:var(--line2)" stroke-dasharray="3 5"/>
- <g class="${anim&&!reduce()?'draw':''}"><path d="${line}L${XY.at(-1)[0]},${H-P.b}L${XY[0][0]},${H-P.b}Z" fill="url(#${gid})"/><path d="${line}" fill="none" style="stroke:${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
- <circle cx="${XY.at(-1)[0]}" cy="${XY.at(-1)[1]}" r="4" style="fill:${col};stroke:var(--bg)" stroke-width="2"/>
- <g id="cur" style="display:none"><line id="curL" y1="${P.t-6}" y2="${H-P.b}" style="stroke:var(--mut2)" stroke-width="1"/><circle id="curC" r="5" style="fill:${col};stroke:var(--card)" stroke-width="2.5"/></g>
- <text class="ax" x="${P.l}" y="${H-4}">${fmtD(pts[0].d)}</text><text class="ax" x="${W-P.r}" y="${H-4}" text-anchor="end">${fmtD(pts.at(-1).d)}</text>
- ${ui.hide?'':`<text class="ax" x="${W-P.r}" y="12" text-anchor="end">max ${Math.round(Math.max(...pts.map(p=>p.v))).toLocaleString('fr-FR')} €</text>`}`;
- CH={pts,XY};
+const perOk=()=>{const f=bets.filter(settled).map(b=>b.date).sort()[0];return PER.filter(([d])=>!d||f&&f<addDays(today(),-d+1))};
+function profitPts(days){
+ const from=days?addDays(today(),-days+1):'',L=bets.filter(b=>settled(b)&&b.date>=from).sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0));
+ let v=0;return L.length?[{d:L[0].date,v:0},...L.map(b=>({d:b.date,v:v+=profit(b),p:profit(b),b}))]:[];
 }
+const chgHTML=(v,txt)=>`<span class="tnum ${cls(v)||'mut'}">${smoney(v)}</span><span class="when">${txt}</span>`;
+const chgNow=()=>{const n=CH.pts.length-1;return chgHTML(CH.pts.at(-1).v,`${n} pari${n>1?'s':''} · ${CH.lbl}`)};
+function solLine(){
+ const t=totals(),x=[[+cfg.start||0,'de départ'],[t.dep,'déposés'],[-t.wd,'retirés'],[t.pr,'de paris'],[-t.pend,'en jeu']].filter(([v])=>Math.abs(v)>=.005);
+ $('hSol').hidden=ui.hide||x.length<2;
+ $('hSol').innerHTML=x.map(([v,l],i)=>`${v<0?'− ':i?'+ ':''}<b class="tnum">${eur(Math.abs(v))}</b> ${l}`).join(' ')+` = <b class="tnum">${eur(t.avail)}</b>`;
+}
+function drawChart(anim){
+ const w=$('chartw'),svg=$('chart'),W=w.clientWidth,H=w.clientHeight,ps=perOk(),per=ps.some(([d])=>d===+ui.per)?+ui.per:0,pts=profitPts(per);
+ $('periods').innerHTML=ps.map(([d,l])=>`<button type="button" data-per="${d}" aria-pressed="${d===per}">${l}</button>`).join('');
+ $('periods').hidden=ps.length<2;solLine();
+ w.querySelector('.empty')?.remove();w.querySelector('.tip')?.remove();
+ if(!pts.length){svg.innerHTML='';$('hChg').innerHTML='';CH=null;const any=bets.some(settled),e=document.createElement('div');e.className='empty';e.innerHTML=`<div><span class="ei" style="margin:0 auto 10px">${ic('chart')}</span><b style="display:block;margin-bottom:4px">${any?'Aucun pari réglé sur cette période':'Ta courbe démarre ici'}</b><p style="margin:0">${any?'Choisis une période plus longue.':'Elle se dessine dès ton premier pari réglé.'}</p></div>`;w.append(e);return}
+ CH={pts,XY:[],lbl:PER.find(([d])=>d===per)[2]};
+ $('hChg').innerHTML=chgNow();
+ if(!W)return;
+ const P={l:4,r:8,t:24,b:24},vs=pts.map(p=>p.v),mx=Math.max(...vs),mn=Math.min(...vs),rg=Math.max(mx-mn,1),hi=mx+rg*.06,lo=mn-rg*(mn<0?.12:.06),n=pts.length;
+ const X=i=>P.l+(W-P.l-P.r)*i/(n-1),Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b),y0=Y(0),bot=H-P.b;
+ const XY=pts.map((p,i)=>[X(i),Y(p.v)]),line=XY.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(''),area=`${line}L${XY.at(-1)[0]},${y0}L${XY[0][0]},${y0}Z`;
+ const end=pts.at(-1).v,col=end>=0?'var(--acc)':'var(--loss)',iM=vs.indexOf(mx),iL=vs.indexOf(mn);
+ /* étiquette d'un sommet ou d'un creux, toujours dans le cadre */
+ const tag=(i,up)=>{const[x,y]=XY[i],a=x<46?'start':x>W-46?'end':'middle';return`<circle cx="${x}" cy="${y}" r="3" style="fill:${pts[i].v>=0?'var(--acc)':'var(--loss)'}"/><text class="ax pk" x="${a==='start'?P.l:a==='end'?W-P.r:x}" y="${up?y-9:y+16}" text-anchor="${a}">${smoney(pts[i].v).replace(/,00/,'')}</text>`};
+ /* dates : le premier pari de chaque jour, sans chevauchement */
+ let lx=-99;const days=pts.map((p,i)=>i&&(i===1||p.d!==pts[i-1].d)?[i===1?0:i,p.d]:null).filter(Boolean),gd=days.map(([i,d])=>{const x=X(i);if(x-lx<52||i&&x>W-78)return'';lx=x;return`${i?`<line x1="${x}" x2="${x}" y1="${P.t}" y2="${bot}" class="dl"/>`:''}<text class="ax" x="${x+(i?3:0)}" y="${H-5}">${fmtD(d).slice(0,5)}</text>`}).join('')+(pts.at(-1).d!==pts[1].d?`<text class="ax" x="${W-P.r}" y="${H-5}" text-anchor="end">${fmtD(pts.at(-1).d).slice(0,5)}</text>`:'');
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<defs><clipPath id="cU"><rect x="0" y="0" width="${W}" height="${Math.max(0,y0)}"/></clipPath><clipPath id="cD"><rect x="0" y="${y0}" width="${W}" height="${Math.max(0,H-y0)}"/></clipPath></defs>${gd}
+ <line x1="0" x2="${W}" y1="${y0}" y2="${y0}" class="z0"/>
+ <g class="${anim&&!reduce()?'draw':''}">${[['cU','var(--acc)'],['cD','var(--loss)']].map(([c,k])=>`<g clip-path="url(#${c})"><path d="${area}" class="ar" style="fill:${k}"/><path d="${line}" fill="none" style="stroke:${k}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>`).join('')}</g>
+ ${iM&&iM<n-1?tag(iM,1):''}${iL&&iL<n-1&&mn<0?tag(iL,0):''}
+ <circle cx="${XY.at(-1)[0]}" cy="${XY.at(-1)[1]}" r="4.5" style="fill:${col};stroke:var(--bg)" stroke-width="2"/>
+ <text class="ax" x="${W-P.r}" y="${y0-5>P.t+8&&XY.at(-1)[1]>y0-24&&XY.at(-1)[1]<=y0+4?y0+14:y0-5}" text-anchor="end">0 €</text>
+ <g id="cur" style="display:none"><line id="curL" y1="${P.t-6}" y2="${bot}" style="stroke:var(--mut2)" stroke-width="1"/><circle id="curC" r="5" style="fill:var(--ink);stroke:var(--card)" stroke-width="2.5"/></g>`;
+ CH.XY=XY;
+}
+/* doigt sur la courbe : le pari, ce qu'il a rapporté ou coûté, et le total à ce moment-là */
 function scrub(e){
- if(!CH)return;const r=$('chartw').getBoundingClientRect(),x=e.clientX-r.left;
- let i=0,b=1e9;CH.XY.forEach((p,j)=>{const d=Math.abs(p[0]-x);if(d<b){b=d;i=j}});
+ if(!CH?.XY.length)return;const r=$('chartw').getBoundingClientRect(),x=e.clientX-r.left;
+ let i=1,b=1e9;CH.XY.forEach((p,j)=>{if(!j)return;const d=Math.abs(p[0]-x);if(d<b){b=d;i=j}});
  const [px,py]=CH.XY[i],p=CH.pts[i];
  $('cur').style.display='';$('curL').setAttribute('x1',px);$('curL').setAttribute('x2',px);$('curC').setAttribute('cx',px);$('curC').setAttribute('cy',py);
- cancelAnimationFrame($('hBank')._r);$('hBank').textContent=money(p.v);
- $('hChg').innerHTML=chgHTML(CH.pts[0].v,p.v,longD(p.d));
+ $('hChg').innerHTML=chgHTML(p.v,`total après ce pari · ${fmtD(p.d)}`);
  let tip=$('chartw').querySelector('.tip');if(!tip){tip=document.createElement('div');tip.className='tip';$('chartw').append(tip)}
- tip.textContent=longD(p.d);tip.style.left=Math.max(50,Math.min(r.width-50,px))+'px';
+ tip.innerHTML=`<span>${esc(isCombo(p.b)?`Combiné · ${p.b.legs.length} sélections`:p.b.event||'Pari')}</span><b class="tnum ${cls(p.p)}">${smoney(p.p)}</b>`;
+ const hw=tip.offsetWidth/2+2;tip.style.left=Math.max(hw,Math.min(r.width-hw,px))+'px';
 }
-function endScrub(){if(!CH)return;$('cur').style.display='none';$('chartw').querySelector('.tip')?.remove();const t=totals();$('hBank').textContent=money(t.avail);$('hBank')._v=t.avail;$('hChg').innerHTML=chgHTML(CH.pts[0].v,CH.pts.at(-1).v,PER[+ui.per])}
+function endScrub(){if(!CH?.XY.length)return;$('cur').style.display='none';$('chartw').querySelector('.tip')?.remove();$('hChg').innerHTML=chgNow()}
 {const w=$('chartw');let down=false;
  w.addEventListener('pointerdown',e=>{down=true;scrub(e)});
  w.addEventListener('pointermove',e=>{if(down||e.pointerType==='mouse')scrub(e)});

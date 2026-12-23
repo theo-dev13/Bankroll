@@ -50,9 +50,9 @@ svg.i.big{width:34px;height:34px;color:var(--blue)}
 :root[data-accent][data-theme=light]{--blue:color-mix(in srgb,var(--ac) 88%,#000)}
 :root[data-accent] .btn.pri,:root[data-accent] .fab span.b{background:linear-gradient(165deg,color-mix(in srgb,var(--ac) 78%,#fff) 0%,var(--ac) 52%,color-mix(in srgb,var(--ac) 82%,#000));box-shadow:inset 0 1px 2px #ffffff8c,0 4px 13px color-mix(in srgb,var(--ac) 25%,transparent)}
 :root[data-accent] .side{background-image:radial-gradient(135% 45% at 0% 112%,color-mix(in srgb,var(--ac) 45%,transparent),transparent 95%)}
-:root[data-chart=line] #chart path[fill^=url],:root[data-chart=line] .lc path[fill^=url]{opacity:0}
+:root[data-chart=line] #chart .ar,:root[data-chart=line] .lc path[fill^=url]{opacity:0}
 :root[data-chart=bold] #chart path[fill=none],:root[data-chart=bold] .lc path[fill=none]{stroke-width:3.4}
-:root[data-chart=bold] #chart path[fill^=url]{opacity:.6}
+:root[data-chart=bold] #chart .ar{opacity:.24}
 :root[data-card=s] .card,:root[data-card=s] .kpi{padding:13px}:root[data-card=s] .bet{padding:11px 12px}:root[data-card=s] .kpi .v{font-size:21px}:root[data-card=s] .amount{font-size:clamp(36px,10vw,52px)}
 :root[data-card=l] .card,:root[data-card=l] .kpi{padding:22px}:root[data-card=l] .bet{padding:18px 18px 18px 20px}:root[data-card=l] .kpi .v{font-size:30px}:root[data-card=l] .bet-ev{font-size:17.5px}
 :root[data-density=compact]{--dg:9px}:root[data-density=compact] .list>a,:root[data-density=compact] .list>.li{min-height:50px;padding-block:10px}:root[data-density=compact] .bets{gap:7px}:root[data-density=compact] .row{min-height:48px;padding-block:8px}
