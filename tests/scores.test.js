@@ -24,6 +24,9 @@ T('nhl','2026-12-20','New Jersey Devils – Nashville Predators',{market:'scorer
 T('nhl','2026-12-20','New Jersey Devils – Nashville Predators',{market:'scorer',mz:'rempl',pick:'Nico Hischier buteur'},null);
 T('nhl','2026-12-20','Oilers – Ducks',{market:'shots',mx:'Tirs cadrés',my:'Connor McDavid',mz:'4',pick:'x'},'won');
 T('nhl','2026-12-20','Oilers – Ducks',{market:'shots',mx:'Tirs cadrés',my:'Connor McDavid',mz:'5',pick:'x'},'lost');
+for(const[pick,mo,w]of[['Timo Meier 2 buts ou +','Le joueur inscrit 2 buts ou +','won'],['Jack Hughes 2 buts ou +','Le joueur inscrit 2 buts ou +','lost'],['Timo Meier 3 buts ou +','Le joueur inscrit 3 buts ou +','lost'],
+ ['Meier + Josi','1 point ou + chacun','won'],['J. Hughes + Meier + R. Josi','1 point ou + chacun','won'],['Meier + Josi','2 points ou + chacun','won'],['Meier + Josi','3 points ou + chacun','lost'],['Meier + Hischier','1 but ou + chacun','lost'],['Meier + Inconnu','1 point ou + chacun',null],['Meier','1 point ou + chacun',null],
+ ['Timo Meier 1 point ou +','','won'],['Meier + Josi','',null]])T('nhl','2026-12-20','New Jersey Devils – Nashville Predators',{market:'other',mo,pick},w);
 // --- hockey : équipes
 T('nhl','2026-12-20','Oilers – Ducks','Victoire Oilers','won');
 T('nhl','2026-12-20','Edmonton Oilers – Anaheim Ducks',{market:'1n2',mx:'2',pick:'Victoire Ducks'},'lost');

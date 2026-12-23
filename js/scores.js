@@ -269,8 +269,8 @@ function readOther(g,swap){
 function lineOf(t){
  let m=t.match(/(plus|moins|\+|-)\s*(?:de\s+|d['’]\s*)(\d+(?:[.,]\d+)?)|\b(over|under)\s*(\d+(?:[.,]\d+)?)/);
  if(m){const d=m[1]||m[3];return{dir:/plus|\+|over/.test(d)?'over':'under',line:num(m[2]||m[4]),rest:t.replace(m[0],' ')}}
- m=t.match(/au moins\s+(\d+|un|une|deux|trois)\b|\b(\d+)\s*\+(?!\s*de)|\b(\d+)\s+ou\s+(?:plus|\+)/);
- if(m){const v=m[1]||m[2]||m[3],n={un:1,une:1,deux:2,trois:3}[v]||+v;return{dir:'over',line:n-.5,rest:t.replace(m[0],' ')}}
+ m=t.match(/au moins\s+(\d+|un|une|deux|trois)\b|\b(\d+)\s*\+(?!\s*de)|\b(\d+)\s+(?:(?:buts?|points?|passes?|rebonds?|tirs?|paniers?|jeux|sets?)\s+(?:cadres?\s+|decisives?\s+|a 3 points\s+)?)?ou\s+(?:plus|\+)/);
+ if(m){const v=m[1]||m[2]||m[3],n={un:1,une:1,deux:2,trois:3}[v]||+v;const w=m[0].replace(/\d+|\bou\b|plus|\+|au moins\s+(une?|deux|trois)?/g,' ');return{dir:'over',line:n-.5,rest:t.split(m[0]).join(' '+w+' ')}}
  return null;
 }
 const FILL=new Set('victoire vainqueur victorieux gagnant gagne gagner remporte remporter resultat du de des d la le les l un une match rencontre partie duel face total totaux nombre buts but buteur marque marquer marqueur inscrit inscrire points point joueur joueurs dans avec a au en pour sur jeux jeu sets set passeur passe passes decisif decisive decisives decisives rebonds rebond tirs tir cadres cadre paniers panier trois equipe handicap prolongation prolongations incluse incluses inclus compris comprises hors tab temps reglementaire t reg regl issues 2 3 1n2 1x2 score exact double chance ou plus moins performance performances realise realisera'.split(' '));
@@ -286,6 +286,8 @@ function findPlayer(s,name){
  const P=(s.sum&&s.sum.players)||[];let M=P.filter(p=>personSim(name,p.n));
  if(!M.length){const w=ptok(name),ln=w.at(-1);if(!ln||ln.length<4||w.length>3)return null;
   M=P.filter(p=>{const f=ptok(p.n);return f.at(-1)===ln&&w.length>1&&f[0][0]===w[0][0]})}
+ /* « Connor » : le nom de famille passe avant le prénom */
+ if(M.length>1){const ln=ptok(name).at(-1),k=M.filter(p=>ptok(p.n).at(-1)===ln);if(k.length)M=k}
  return M.length===1?M[0]:null;
 }
 const both=(s,mode,f)=>{if(mode==='all')return f(1);if(!s.regOk)return null;const a=f(0);if(mode==='reg'||!s.ot)return a;return a===f(1)?a:null};
@@ -300,7 +302,7 @@ function judgeOther(o,s){
  const P1=i=>i?s.s1:s.r1,P2=i=>i?s.s2:s.r2;
  const clean=all.replace(/\([^)]*\)/g,' ').replace(/(\d)([.,])(\d)/g,'$1.$3');
  const L=o.mx&&o.my&&/^(plus|moins)$/i.test(o.mx)?{dir:/plus/i.test(o.mx)?'over':'under',line:num(o.my),rest:clean.replace(/(plus|moins)\s+(de\s+)?\d+(\.\d+)?/,' ')}:lineOf(clean);
- const combined=t=>/\bet\b|&|\bou\b(?!\s+(plus|moins))/.test(t);
+ const combined=t=>/\bet\b|&|\bou\b(?!\s+(plus|moins|\+))/.test(t);
  /* --- tennis --- */
  if(s.k==='tennis'){
   if(combined(clean))return null;
@@ -323,9 +325,19 @@ function judgeOther(o,s){
  }
  /* --- joueurs (NHL, NBA) --- */
  const pl=name=>findPlayer(s,name),bs=s.sum&&s.sum.done;
+ /* « 1 point ou + chacun : J. Hughes + Meier » */
+ if(/chacun/.test(all)){
+  const re=/(\d+)\s*(point|but|passe|rebond)\w*(?:\s+decisives?)?\s+ou\s+(?:plus|\+)(?:\s+chacun)?/,m=all.match(re);if(!bs||!m)return null;
+  const names=fold(pick).replace(/\([^)]*\)/g,' ').replace(new RegExp(re.source,'g'),' ').replace(/chacun|:/g,' ').split(/\s*(?:\+|,|&|\bet\b)\s*/).map(x=>x.trim()).filter(Boolean),P=names.map(pl);
+  if(P.length<2||P.some(p=>!p||p.dnp)||new Set(P).size<P.length)return null;
+  const u=m[2],val=(p,i)=>s.k==='nba'?(u==='point'?p.pts:u==='passe'?p.ast:u==='rebond'?p.reb:NaN):u==='point'?(i?p.g+p.a:p.gr+p.ar):u==='but'?(i?p.g:p.gr):u==='passe'?(i?p.a:p.ar):NaN;
+  if(P.some(p=>Number.isNaN(val(p,1))))return null;
+  return both({...s,regOk:s.regOk||!s.ot},s.k==='nba'?'all':mode,i=>P.every(p=>val(p,i)>=+m[1])?'won':'lost');
+ }
  if(s.k==='nhl'&&(PLAYER_MK.has(mk)||/buteur|passeur|decisif|\bmarque|\binscri|\bdouble\b|\btriple\b/.test(clean)&&!/double chance/.test(clean)&&!/equipe|chaque|les deux|les 2/.test(clean))){
   if(!bs||combined(clean.replace(/but ou passe|buteur ou passeur/,'')))return null;
   if(mk==='shots'){const p=pl(o.my||''),n=num(o.mz);if(!p||!(n>0))return null;const hi=/cadr/i.test(o.mx||'')?p.s:p.s+p.sm;return p.s>=n?'won':hi<n?'lost':null}
+  if(/\d/.test((L?L.rest:clean).replace(/76ers/g,'')))return null; /* un nombre qu'on n'a pas su lire : on ne devine pas */
   const M=/double|triple/.test(clean)?(/triple/.test(clean)?3:2):L?(L.dir==='over'?Math.ceil(L.line):0):1;if(!M)return null;
   const nm=(o.my&&!/^\d/.test(o.my)?o.my:(()=>{const w=whoIs((L?L.rest:clean).replace(/\b(double|triple)\b/g,' '),s);return typeof w==='object'?w.pl:''})());
   const p=nm&&pl(nm);if(!p)return null;
