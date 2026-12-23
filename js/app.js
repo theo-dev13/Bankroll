@@ -3,7 +3,7 @@
 const B=window.BR;if(!B)return;
 const $=B.$,esc=B.esc;
 const M=window.BRM={B,_l:{}};
-M.v='16';
+M.v='21';
 M.on=(n,f)=>{(B.HOOK[n]||=[]).push(f)};
 M.load=src=>M._l[src]||(M._l[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src+(src.startsWith('http')?'':'?v='+M.v);s.async=true;s.onload=res;s.onerror=()=>{delete M._l[src];s.remove();rej(new Error(navigator.onLine?'Chargement impossible':'Hors connexion : fonction indisponible pour le moment'))};document.head.append(s)}));
 M.css=href=>{if(document.querySelector(`link[data-css="${href}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href+'?v='+M.v;l.dataset.css=href;document.head.append(l)};
@@ -50,20 +50,20 @@ M.undo=(msg,fn,ms=6000)=>{
 };
 
 /* entrées ajoutées aux listes « Plus » et « Réglages » */
-M.entry=(where,html)=>{const host=where==='plus'?document.querySelector('[data-p="plus"] .list'):where;if(!host)return null;const t=document.createElement('template');t.innerHTML=html.trim();const el=t.content.firstChild;host.append(el);return el};
+M.entry=(where,html)=>{const host=where==='plus'?$('toolsList'):where;if(!host)return null;const t=document.createElement('template');t.innerHTML=html.trim();const el=t.content.firstChild;host.append(el);return el};
 M.row=(id,icon,col,t1,t2)=>`<a href="#" id="${id}"><span class="ico ${col}">${M.ic(icon)}</span><div class="grow"><div class="t1">${t1}</div><div class="t2">${t2}</div></div>${B.ic('chev','chev')}</a>`;
 
 /* lecture de fichiers en texte ou binaire */
 M.readFile=(f,as='text')=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error||new Error('Lecture impossible'));as==='buf'?r.readAsArrayBuffer(f):r.readAsText(f)});
 
 M.css('css/app.css');
-const scripts=['js/auto.js','js/premium.js','js/search.js'];
+const scripts=['js/auto.js','js/premium.js','js/search.js','js/solde.js'];
 scripts.forEach(s=>M.load(s).catch(e=>console.error(s,e)));
 /* fonctions lourdes chargées seulement à l'ouverture */
 const lazy=(src,fn)=>async(...a)=>{try{await M.load(src);return M[fn](...a)}catch(e){B.toast(e.message)}};
 M.replay=lazy('js/replay.js','_replay');M.wrapped=lazy('js/wrapped.js','_wrapped');M.demo=lazy('js/demo.js','_demo');M.friends=lazy('js/friends.js','_friends');
 if(B.DEMO)M.load('js/demo.js').catch(()=>{});
-const plus=[['xSearch','search','b','Rechercher','Paris, équipes, réglages · ⌘K',()=>M.search?.()],['xReplay','film','b','Bankroll Replay','Rejoue l’évolution de ta bankroll',M.replay],['xWrapped','spark','g','Bankroll Wrapped','Ton bilan du mois ou de l’année',M.wrapped],['xFriends','users','g','Espace amis','Groupes privés, tickets partagés',M.friends],['xDemo','flask','w',B.DEMO?'Options du mode démo':'Mode démo','Découvrir l’appli avec des données fictives',M.demo]];
+const plus=[['xReplay','film','b','Bankroll Replay','Rejoue l’évolution de ta bankroll',M.replay],['xWrapped','spark','g','Bankroll Wrapped','Ton bilan du mois ou de l’année',M.wrapped],['xFriends','users','g','Espace amis','Groupes privés, tickets partagés',M.friends],['xDemo','flask','w',B.DEMO?'Options du mode démo':'Mode démo','Découvrir l’appli avec des données fictives',M.demo]];
 for(const [id,i,c,t1,t2,fn] of plus){const el=M.entry('plus',M.row(id,i,c,t1,t2));if(el)el.onclick=e=>{e.preventDefault();fn()}}
 {const q=new URLSearchParams(location.search),j=q.get('join');if(j&&/^[A-Za-z0-9]{6,12}$/.test(j)){q.delete('join');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);setTimeout(()=>M.friends(j),600)}}
 })();

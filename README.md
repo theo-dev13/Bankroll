@@ -83,3 +83,10 @@ Filtres combinables (période, dates, sport, championnat, équipe, bookmaker, ty
 
 Ouvre `index.html` dans un navigateur, ou active GitHub Pages sur la branche `main` (Settings → Pages).
 Les données sont gardées dans le navigateur et, une fois connecté (Réglages → Synchronisation), synchronisées entre appareils via Supabase (table `bankroll_items`, protégée par RLS). L’export CSV et la sauvegarde JSON restent disponibles.
+
+## Écrans allégés
+
+- **Ajouter un pari** : importer une capture ou saisir à la main (match, pronostic, cote, mise). Le reste est dans « Autres » et « Plus d’options ».
+- **Corriger mon solde** : toucher le solde, taper le vrai montant, choisir « J’ai perdu des paris » (compte dans les stats) ou « Simple ajustement ». Annulable.
+- **Glisser un pari en cours** : à droite gagné, à gauche perdu, avec annulation.
+- **Limite de la semaine** sur l’accueil. Les autres blocs s’ajoutent dans Réglages > Personnaliser le tableau de bord.

@@ -88,8 +88,12 @@ document.addEventListener('click',e=>{
 let lastTap={t:0,x:0,y:0};
 document.addEventListener('pointerup',e=>{
  if(!pv().dbl||!e.target.closest('#hBank'))return;
- const n=Date.now();if(n-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap.t=0;togglePriv()}else lastTap={t:n,x:e.clientX,y:e.clientY};
+ const n=Date.now();if(n-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap.t=0;clearTimeout(tapT);togglePriv()}else lastTap={t:n,x:e.clientX,y:e.clientY};
 });
+/* un seul appui sur le solde : le corriger (on attend un éventuel deuxième appui) */
+let tapT;
+document.addEventListener('click',e=>{if(document.querySelector('.dash.edit'))return;if(e.target.closest('[data-fix]'))return M.fixBalance?.();
+ if(!e.target.closest('#hBank'))return;clearTimeout(tapT);if(!pv().dbl)return M.fixBalance?.();if(lastTap.t)tapT=setTimeout(()=>{if(lastTap.t)M.fixBalance?.()},340)});
 document.addEventListener('dblclick',e=>{if(e.target.closest('#hBank')&&e.pointerType!=='touch')e.preventDefault()});
 /* masquage automatique en arrière-plan et protection de l'aperçu */
 const cover=document.createElement('div');cover.id='privCover';cover.setAttribute('aria-hidden','true');cover.innerHTML=`<div>${M.ic('shield')}<b>Bankroll</b></div>`;document.body.append(cover);
@@ -131,7 +135,7 @@ function backHTML(b){
  const c=B.isCombo(b),p=B.profit(b),pend=b.status==='pending',id=esc(b.id),Lk=B.LIVE.link;
  const kv=(k,v)=>v?`<div><span>${k}</span><b>${v}</b></div>`:'';
  return `<div class="bet-back"><div class="bb-h"><b>Verso du ticket</b><button class="ib" type="button" data-flip aria-label="Revenir au recto">${M.ic('flip')}</button></div>
- <div class="bb-g">${kv('Bookmaker',esc(b.book||'–'))}${kv('Type',esc(c?(b.bb?'Bet Builder':'Combiné · '+b.legs.length):(b.type||'Simple')))}${kv('Date',esc(B.longD(b.date)))}${kv('Sport',esc(b.sport||''))}${kv('Compétition',esc(b.comp||''))}${kv('Cote',B.dec(b.odds))}${kv('Mise',B.money(b.stake)+(b.freebet?' · freebet':''))}${kv(pend?'Retour potentiel':'Résultat',pend?B.money(B.potRet(b)):B.smoney(p))}${b.boost?kv('Bonus','Cote boostée'):''}${!c&&Lk[b.id]?.g?kv('Score',`${Lk[b.id].s1}–${Lk[b.id].s2}${Lk[b.id].live?' · '+esc(Lk[b.id].g.clk||'en direct'):''}`):''}</div>
+ <div class="bb-g">${kv('Bookmaker',esc(b.book||'–'))}${kv('Type',esc(c?(b.bb?'Bet Builder':'Combiné · '+b.legs.length):(b.type||'Simple')))}${kv('Date',esc(B.longD(b.date)))}${kv('Sport',esc(b.sport||''))}${kv('Compétition',esc(b.comp||''))}${kv('Cote',B.isAdj(b)?'':B.dec(b.odds))}${kv('Mise',B.money(b.stake)+(b.freebet?' · freebet':''))}${kv(pend?'Retour potentiel':'Résultat',pend?B.money(B.potRet(b)):B.smoney(p))}${b.boost?kv('Bonus','Cote boostée'):''}${!c&&Lk[b.id]?.g?kv('Score',`${Lk[b.id].s1}–${Lk[b.id].s2}${Lk[b.id].live?' · '+esc(Lk[b.id].g.clk||'en direct'):''}`):''}</div>
  ${c?`<ol class="legs full">${b.legs.map(l=>`<li class="ls-${l.st||'pending'}"><i></i><span>${esc(l.event||'')}</span><small>${esc(l.pick||'')}</small><b class="tnum">${l.odds?B.dec(l.odds):''}</b></li>`).join('')}</ol>`:''}
  ${b.note?`<p class="hint">${esc(b.note)}</p>`:''}
  <div class="bb-a">${pend?`<button class="btn sm win" type="button" data-a="won" data-id="${id}">${B.ic('check')}Gagné</button><button class="btn sm lossb" type="button" data-a="lost" data-id="${id}">${B.ic('x')}Perdu</button>`:''}<button class="btn sm" type="button" data-a="edit" data-id="${id}">${B.ic('edit')}Modifier</button><button class="btn sm" type="button" data-a="dup" data-id="${id}">${B.ic('dup')}Dupliquer</button>${c?'':`<button class="btn sm" type="button" data-a="det" data-id="${id}">${B.ic('file')}Fiche</button>`}</div></div>`;
@@ -180,9 +184,9 @@ function swActions(art,b,side){
  let el=art.querySelector('.swa');if(!el){el=document.createElement('div');el.className='swa';art.prepend(el)}
  const pend=b.status==='pending',id=esc(b.id);
  el.className='swa '+side;
- el.innerHTML=side==='l'?(pend?`<button type="button" data-sa="won" data-id="${id}" class="g">${B.ic('check')}<span>Gagné</span></button><button type="button" data-sa="lost" data-id="${id}" class="r">${B.ic('x')}<span>Perdu</span></button>`:`<button type="button" data-a="dup" data-id="${id}" class="b">${B.ic('dup')}<span>Dupliquer</span></button>`)
-  :`<button type="button" data-a="edit" data-id="${id}" class="n">${B.ic('edit')}<span>Modifier</span></button><button type="button" data-a="del" data-id="${id}" class="r">${B.ic('trash')}<span>Supprimer</span></button>`;
- return el.children.length*SWA;
+ el.innerHTML=side==='l'?(pend?`<button type="button" tabindex="-1" class="g">${B.ic('check')}<span>Gagné</span></button>`:`<button type="button" data-a="dup" data-id="${id}" class="b">${B.ic('dup')}<span>Dupliquer</span></button>`)
+  :pend?`<button type="button" tabindex="-1" class="r">${B.ic('x')}<span>Perdu</span></button>`:`<button type="button" data-a="edit" data-id="${id}" class="n">${B.ic('edit')}<span>Modifier</span></button><button type="button" data-a="del" data-id="${id}" class="r">${B.ic('trash')}<span>Supprimer</span></button>`;
+ el.classList.toggle('one',pend);return pend?Math.min(150,art.offsetWidth*.36):el.children.length*SWA;
 }
 const list=$('list');
 list.addEventListener('pointerdown',e=>{
@@ -199,8 +203,8 @@ list.addEventListener('pointermove',e=>{
   G.mode='sw';G.art.classList.add('dragging');try{G.art.setPointerCapture(e.pointerId)}catch{}}
  const b=findBet(G.art.dataset.bet||G.art.dataset.combo);if(!b)return;
  let x=G.base+dx;const side=x>0?'l':'r';G.w=swActions(G.art,b,side);
- const lim=G.w+28;if(Math.abs(x)>lim)x=Math.sign(x)*(lim+(Math.abs(x)-lim)*.25);
- if(!G.hap&&Math.abs(x)>G.w*.6){G.hap=1;M.haptic()}
+ G.pend=b.status==='pending'?(x>0?'won':'lost'):'';const lim=G.w+28;if(Math.abs(x)>lim)x=Math.sign(x)*(lim+(Math.abs(x)-lim)*.25);
+ {const on=Math.abs(x)>G.w*(G.pend?.85:.6);if(on&&!G.hap)M.haptic();G.hap=on;G.art.querySelector('.swa')?.classList.toggle('go',on)}
  G.x2=x;G.art.style.setProperty('--sx',x+'px');
 });
 const endG=e=>{if(!G||(e&&e.pointerId!==G.id))return;clearTimeout(G.t);const g=G;G=null;
@@ -208,17 +212,17 @@ const endG=e=>{if(!G||(e&&e.pointerId!==G.id))return;clearTimeout(G.t);const g=G
  if(g.mode!=='sw')return;
  g.art.classList.remove('dragging');swallow=Date.now()+350;
  const x=g.x2||0;
+ if(g.pend){openSw=g.art;closeSwipe();if(e?.type!=='pointercancel'&&Math.abs(x)>g.w*.85)settle(findBet(g.art.dataset.bet||g.art.dataset.combo),g.pend);return}
  if(Math.abs(x)>g.w*.45){g.art.classList.add('swiped');g.art.style.setProperty('--sx',Math.sign(x)*g.w+'px');openSw=g.art}
  else{openSw=g.art;closeSwipe()}};
 list.addEventListener('pointerup',endG);list.addEventListener('pointercancel',endG);
 addEventListener('scroll',()=>{if(openSw&&!G)closeSwipe()},{passive:true});
-/* actions rapides avec annulation */
-document.addEventListener('click',e=>{
- const s=e.target.closest('[data-sa]');if(!s)return;e.stopImmediatePropagation();
- const b=findBet(s.dataset.id);if(!b||!B.store)return;closeSwipe();
- const prev=structuredClone(b),nb=B.logChanges(b,{...b,status:s.dataset.sa});B.store.saveBet(nb);M.haptic();
- M.undo(`${s.dataset.sa==='won'?'Gagné':'Perdu'} : ${B.smoney(B.profit(nb))}`,()=>B.store.saveBet(prev));
-},true);
+/* pari en cours : glisser à droite = gagné, à gauche = perdu, avec annulation */
+function settle(b,st){
+ if(!b||!B.store||b.status!=='pending')return;
+ const prev=structuredClone(b),nb=B.logChanges(b,{...b,status:st,...(B.isCombo(b)?{manual:true}:{})});B.store.saveBet(nb);M.haptic();
+ M.undo(`${st==='won'?'Gagné':'Perdu'} : ${B.smoney(B.profit(nb))}`,()=>B.store.saveBet(prev));
+}
 document.addEventListener('click',e=>{if(e.target.closest('.swa [data-a]'))closeSwipe()});
 M.on('deleted',b=>{M.haptic();M.undo('Pari supprimé',()=>B.store.saveBet(b));return b});
 
@@ -250,33 +254,39 @@ addEventListener('touchend',()=>{if(!S)return;const s=S;S=null;if(!s.on)return;
 
 /* ================= 7. Tableau de bord personnalisable ================= */
 const dash=document.querySelector('.dash');
-const WD={bal:'Solde et graphique',profit:'Bénéfice net',roi:'ROI',pend:'Paris en cours',staked:'Argent engagé',stats:'Réussite et cote moyenne',goal:'Objectif',bud:'Budget',form:'Derniers résultats',recent:'Derniers paris',cal:'Calendrier',moves:'Transactions récentes'};
-const DEF={phone:[['bal','L'],['profit','S'],['roi','S'],['pend','S'],['staked','S'],['stats','L'],['goal','L'],['bud','L'],['form','L'],['recent','L'],['cal','L',1],['moves','L',1]],
- tablet:[['bal','L'],['profit','S'],['roi','S'],['pend','S'],['staked','S'],['goal','M'],['bud','M'],['stats','M'],['form','M'],['recent','L'],['cal','M'],['moves','M']]};
+const WD={bal:'Solde et graphique',lim:'Limite de la semaine',profit:'Bénéfice net',roi:'ROI',pend:'Paris en cours',pn:'Nombre de paris en cours',staked:'Argent engagé',stats:'Réussite et cote moyenne',goal:'Objectif',bud:'Budget',form:'Derniers résultats',recent:'Derniers paris',cal:'Calendrier',moves:'Transactions récentes'};
+/* l'essentiel par défaut ; les autres blocs restent disponibles dans « Personnaliser » */
+const REST=[['profit','S',1],['roi','S',1],['pn','S',1],['staked','S',1],['stats','M',1],['bud','M',1],['form','M',1],['cal','M',1],['moves','M',1]];
+const DEF={phone:[['bal','L'],['lim','L'],['pend','L'],['recent','L'],['goal','L'],...REST.map(([k,s])=>[k,s==='M'?'L':s,1])],
+ tablet:[['bal','L'],['lim','L'],['pend','L'],['recent','L'],['goal','L'],...REST]};
 const dev=()=>innerWidth>=768?'tablet':'phone';
 let DZ=M.store('dash',{});
+/* passage à l'accueil allégé : l'ancienne disposition personnalisée est gardée dans « Dispositions » */
+if(!DZ.v2){for(const k of ['phone','tablet'])if(DZ[k]){(DZ.named||(DZ.named=[])).push({n:'Ancien accueil',dev:k,items:DZ[k]});delete DZ[k]}DZ.v2=1;M.save('dash',DZ)}
 const items=()=>{const cur=DZ[dev()]||DEF[dev()].map(([k,sz,h])=>({k,sz,h:!!h}));const ks=new Set(cur.map(i=>i.k));return[...cur.filter(i=>WD[i.k]),...DEF[dev()].filter(([k])=>!ks.has(k)).map(([k,sz])=>({k,sz,h:true}))]};
 const W={};
 function buildDash(){
  const kp=dash.querySelector('.kp'),ks=dash.querySelector('.ks'),side=dash.querySelector('.dside');
  const [k1,k2]=kp.querySelectorAll('.kpi'),cells=[...ks.children];
  const staked=document.createElement('div');staked.className='kpi';staked.innerHTML='<div class="label">Argent engagé</div>';const ksv=$('kStaked');ksv.className='v tnum';staked.append(ksv);staked.insertAdjacentHTML('beforeend','<div class="s" id="kEng"></div>');
- const pend=cells[3];pend.classList.add('kpi');pend.firstElementChild.className='label';
- cells[2].remove();pend.remove();
+ const pn=cells[3];pn.classList.add('kpi');pn.firstElementChild.className='label';
+ cells[2].remove();pn.remove();
  const mk=(k,el)=>{const w=document.createElement('div');w.className='wg';w.dataset.w=k;w.append(el);W[k]=w;return w};
  const cal=document.createElement('div');cal.className='card';cal.id='calCard';
  const mv=document.createElement('div');mv.className='card';mv.id='mvCard';
- [['bal',dash.querySelector('.hero')],['profit',k1],['roi',k2],['pend',pend],['staked',staked],['stats',ks],['goal',$('goalCard')],['bud',$('budCard')],['form',$('formCard')],['recent',$('recentCard')],['cal',cal],['moves',mv]].forEach(([k,el])=>dash.append(mk(k,el)));
+ [['bal',dash.querySelector('.hero')],['profit',k1],['roi',k2],['lim',$('limCard')],['pend',$('pendCard')],['pn',pn],['staked',staked],['stats',ks],['goal',$('goalCard')],['bud',$('budCard')],['form',$('formCard')],['recent',$('recentCard')],['cal',cal],['moves',mv]].forEach(([k,el])=>dash.append(mk(k,el)));
  kp.remove();side.remove();dash.classList.add('cz');
  for(const k in W)W[k].insertAdjacentHTML('afterbegin',`<div class="wgt" aria-label="${WD[k]}"><button type="button" class="ib hd" data-dz="drag" aria-label="Déplacer ${WD[k]}">${M.SV('M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01','i')}</button><span class="wn">${WD[k]}</span><button type="button" class="ib" data-dz="up" aria-label="Monter">${M.SV('M12 19V5M6 11l6-6 6 6','i')}</button><button type="button" class="ib" data-dz="down" aria-label="Descendre">${M.SV('M12 5v14M6 13l6 6 6-6','i')}</button><button type="button" class="sz" data-dz="size" aria-label="Taille"></button><button type="button" class="ib" data-dz="vis"></button></div>`);
  applyDash();
 }
 function applyDash(){
- for(const it of items()){const w=W[it.k];if(!w)continue;dash.append(w);w.dataset.sz=it.sz;w.hidden=it.h&&!dash.classList.contains('edit');w.classList.toggle('off',!!it.h);
+ for(const it of items()){const w=W[it.k];if(!w)continue;dash.append(w);w.dataset.sz=it.k==='pend'&&it.sz==='S'?'L':it.sz;w.hidden=it.h&&!dash.classList.contains('edit');w.classList.toggle('off',!!it.h);
   w.querySelector('[data-dz=size]').textContent=it.sz;w.querySelector('[data-dz=size]').setAttribute('aria-label',`Taille ${it.sz==='S'?'petite':it.sz==='M'?'moyenne':'grande'}, changer`);
   const v=w.querySelector('[data-dz=vis]');v.innerHTML=it.h?M.SV('M12 5v14M5 12h14','i'):M.SV('M5 12h14','i');v.setAttribute('aria-label',(it.h?'Afficher ':'Masquer ')+WD[it.k]);v.classList.toggle('add',!!it.h)}
- B.drawChart(false);
+ autoHide();B.drawChart(false);
 }
+/* objectif, limite et paris en cours : le bloc disparaît quand il n'a rien à dire */
+function autoHide(){const ed=dash.classList.contains('edit');for(const [k,id] of [['goal','goalCard'],['lim','limCard'],['pend','pendCard']]){const w=W[k];if(!w)continue;const empty=k==='goal'?!(+B.cfg.goal>0):$(id).hidden;w.hidden=!ed&&(w.classList.contains('off')||empty)}}
 const readDom=()=>[...dash.querySelectorAll(':scope>.wg')].map(w=>({k:w.dataset.w,sz:w.dataset.sz,h:w.classList.contains('off')}));
 const saveDash=()=>{DZ[dev()]=readDom();M.save('dash',DZ)};
 let bar=null;
@@ -350,10 +360,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(
 const MVL={dep:['Dépôt','g',1],wd:['Retrait','n',-1],fb:['Freebet','b',1]};
 function renderMoves(){
  const el=$('mvCard');if(!el)return;const L=[...B.moves].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0)).slice(0,5);
- el.innerHTML=`<div class="ch"><h3>Transactions récentes</h3><a class="lnk" href="#mouvements">Tout voir${B.ic('chev')}</a></div><div class="rows">${L.length?L.map(m=>{const [l,c,s]=MVL[m.type]||MVL.dep;return`<div class="row"><span class="ico ${c}">${s>0?B.ic('plus'):M.SV('M5 12h14','i')}</span><div class="grow"><div class="t1">${l}</div><div class="t2">${esc(m.note||'')}${m.note?' · ':''}${B.fmtD(m.date)}</div></div><div class="amt tnum ${s>0?'pos':''}">${s>0?'+':'−'}${B.money(m.amt)}</div></div>`}).join(''):'<p class="hint">Aucun dépôt ni retrait enregistré.</p>'}</div>`;
+ el.innerHTML=`<div class="ch"><h3>Transactions récentes</h3><a class="lnk" href="#mouvements">Tout voir${B.ic('chev')}</a></div><div class="rows">${L.length?L.map(m=>{const [l0,c,s]=MVL[m.type]||MVL.dep,l=m.adj?'Ajustement du solde':l0;return`<div class="row"><span class="ico ${c}">${s>0?B.ic('plus'):M.SV('M5 12h14','i')}</span><div class="grow"><div class="t1">${l}</div><div class="t2">${esc(m.note||'')}${m.note?' · ':''}${B.fmtD(m.date)}</div></div><div class="amt tnum ${s>0?'pos':''}">${s>0?'+':'−'}${B.money(m.amt)}</div></div>`}).join(''):'<p class="hint">Aucun dépôt ni retrait enregistré.</p>'}</div>`;
 }
 function renderEng(t){const el=$('kEng');if(!el)return;const pre=B.today().slice(0,7),mon=B.bets.filter(b=>b.date?.startsWith(pre)&&b.status!=='void').reduce((a,b)=>a+B.realStake(b),0);el.textContent=`${B.money(t.pend)} en jeu · ${B.money(mon)} ce mois`}
-M.on('render',t=>{renderCal();renderMoves();renderEng(t);enhanceAll($('detDlg'));return t});
+M.on('render',t=>{autoHide();renderCal();renderMoves();renderEng(t);enhanceAll($('detDlg'));return t});
 
 /* ================= entrées dans les réglages ================= */
 function settings(){

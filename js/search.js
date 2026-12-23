@@ -114,7 +114,8 @@ function open(q=''){IDX=index();const d=ui();$('srQ').value=q;sel=0;draw();M.ope
 M.search=open;
 addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if($('srch')?.open)B.closeSheet($('srch'));else if(!document.querySelector('dialog[open]'))open()}});
 /* boutons d'accès */
-document.querySelectorAll('.page .ph').forEach(h=>{const t=h.querySelector('.t:last-child')||h;if(h.querySelector('[data-srch]'))return;
+/* un seul accès, sur l'accueil : la page Paris a sa recherche dans « Filtres » */
+document.querySelectorAll('.page[data-p="accueil"] .ph').forEach(h=>{const t=h.querySelector('.t:last-child')||h;if(h.querySelector('[data-srch]'))return;
  const b=document.createElement('button');b.type='button';b.className='ib srb';b.dataset.srch='';b.setAttribute('aria-label','Rechercher (⌘K)');b.innerHTML=M.ic('search');
  if(h.querySelector('.t:last-child'))t.prepend(b);else h.append(b)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-srch]'))open()});
