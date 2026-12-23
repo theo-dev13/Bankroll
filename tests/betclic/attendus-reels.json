@@ -1,39 +1,152 @@
 [
-  {
-    "image": "IMG_9686.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "partage_a_confirmer",
-    "type": "combiné",
-    "miseCentimes": 1000,
-    "cote": 6.11,
-    "retourCentimes": 6110,
-    "natureRetour": "possible",
-    "dateTicket": "20/12/2026 14:56",
-    "boost": false,
-    "selections": [
-      {"match": "Sunderland - Crystal Palace", "choix": "Jean-Philippe Mateta", "marche": "Buteur ou son remplaçant", "cote": 2.35, "heure": null},
-      {"match": "Nottingham Forest - Everton", "choix": "Thierno Barry", "marche": "Buteur ou son remplaçant", "cote": 2.6, "heure": null}
-    ],
-    "note": "Carte partagée en direct (40e minute) sur fond sombre : score et buteur du match ne sont pas des sélections."
-  },
-  {
-    "image": "IMG_9687.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "partage_a_confirmer",
-    "type": "combiné",
-    "miseCentimes": 780,
-    "cote": 2.83,
-    "retourCentimes": 2207,
-    "natureRetour": "possible",
-    "dateTicket": "20/12/2026 14:47",
-    "boost": false,
-    "selections": [
-      {"match": "Sunderland - Crystal Palace", "choix": "Oui", "marche": "Les 2 équipes marquent", "cote": 1.78, "heure": null},
-      {"match": "Nottingham Forest - Everton", "choix": "+ de 1,5", "marche": "Nombre total de buts", "cote": 1.27, "heure": null},
-      {"match": "Brighton - Ipswich", "choix": "Brighton", "marche": "L'équipe possède 2 buts d'avance ou gagne", "cote": 1.25, "heure": null}
-    ],
-    "note": "Le marché de la 3e sélection tient sur deux lignes."
-  }
+ {
+  "image": "IMG_9686.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "partage_a_confirmer",
+  "type": "combiné",
+  "miseCentimes": 1000,
+  "cote": 6.11,
+  "retourCentimes": 6110,
+  "natureRetour": "possible",
+  "dateTicket": "20/12/2026 14:56",
+  "boost": false,
+  "selections": [
+   {
+    "match": "Sunderland - Crystal Palace",
+    "choix": "Jean-Philippe Mateta",
+    "marche": "Buteur ou son remplaçant",
+    "cote": 2.35,
+    "heure": null
+   },
+   {
+    "match": "Nottingham Forest - Everton",
+    "choix": "Thierno Barry",
+    "marche": "Buteur ou son remplaçant",
+    "cote": 2.6,
+    "heure": null
+   }
+  ],
+  "note": "Carte partagée en direct (40e minute) sur fond sombre : score et buteur du match ne sont pas des sélections."
+ },
+ {
+  "image": "IMG_9687.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "partage_a_confirmer",
+  "type": "combiné",
+  "miseCentimes": 780,
+  "cote": 2.83,
+  "retourCentimes": 2207,
+  "natureRetour": "possible",
+  "dateTicket": "20/12/2026 14:47",
+  "boost": false,
+  "selections": [
+   {
+    "match": "Sunderland - Crystal Palace",
+    "choix": "Oui",
+    "marche": "Les 2 équipes marquent",
+    "cote": 1.78,
+    "heure": null
+   },
+   {
+    "match": "Nottingham Forest - Everton",
+    "choix": "+ de 1,5",
+    "marche": "Nombre total de buts",
+    "cote": 1.27,
+    "heure": null
+   },
+   {
+    "match": "Brighton - Ipswich",
+    "choix": "Brighton",
+    "marche": "L'équipe possède 2 buts d'avance ou gagne",
+    "cote": 1.25,
+    "heure": null
+   }
+  ],
+  "note": "Le marché de la 3e sélection tient sur deux lignes."
+ },
+ {
+  "image": "IMG_9671.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "en_attente",
+  "type": "combiné",
+  "miseCentimes": 1000,
+  "cote": 5.05,
+  "retourCentimes": 5050,
+  "natureRetour": "possible",
+  "dateTicket": "19/12/2026 18:25",
+  "boost": false,
+  "selections": [
+   {
+    "match": "RB Leipzig - Dortmund",
+    "choix": "Borussia Dortmund",
+    "marche": "L'équipe possède 2 buts d'avance ou gagne",
+    "cote": 2.97,
+    "heure": "18:30"
+   },
+   {
+    "match": "Liverpool - Tottenham",
+    "choix": "Liverpool",
+    "marche": "L'équipe possède 2 buts d'avance ou gagne",
+    "cote": 1.7,
+    "heure": "18:30"
+   }
+  ],
+  "note": "Fin d'un autre ticket en haut et début d'un autre en bas : à ignorer."
+ },
+ {
+  "image": "IMG_9676.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "partage_a_confirmer",
+  "type": "combiné",
+  "miseCentimes": 1000,
+  "cote": 2.81,
+  "retourCentimes": 2810,
+  "natureRetour": "possible",
+  "dateTicket": "19/12/2026 20:31",
+  "boost": false,
+  "selections": [
+   {
+    "match": "Roma - Juventus",
+    "choix": "Roma",
+    "marche": "L'équipe possède 2 buts d'avance ou gagne",
+    "cote": 1.94,
+    "heure": "20:45"
+   },
+   {
+    "match": "Barcelone - Real Sociedad",
+    "choix": "Oui",
+    "marche": "Les 2 équipes marquent",
+    "cote": 1.45,
+    "heure": "21:00"
+   }
+  ],
+  "note": ""
+ },
+ {
+  "image": "IMG_9689.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "gagné",
+  "type": "simple",
+  "miseCentimes": 600,
+  "cote": 18,
+  "retourCentimes": 10800,
+  "natureRetour": "encaissé",
+  "dateTicket": "20/12/2026 17:23",
+  "boost": false,
+  "selections": [
+   {
+    "match": "Arsenal - Manchester United",
+    "choix": "Oui",
+    "marche": "Les deux équipes marquent un but de la tête",
+    "cote": 18,
+    "heure": "17:30"
+   }
+  ],
+  "note": "Cote entière 18. Score et buteurs sous le match : pas des sélections."
+ }
 ]

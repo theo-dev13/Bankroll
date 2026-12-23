@@ -40,7 +40,7 @@ const ENG={w:null,p:null,gen:0,idle:0,log:null,
   if(!this.p){const g=this.gen;
    this.p=loadLib().then(()=>Tesseract.createWorker('fra',1,{workerPath:BASE+'worker.min.js',corePath:BASE,langPath:BASE+'lang',gzip:true,workerBlobURL:false,cacheMethod:'none',
      logger:m=>this.log?.(m),errorHandler:e=>{console.warn('OCR',e)}}))
-    .then(async w=>{if(g!==this.gen){w.terminate().catch(()=>{});throw E('Lecture interrompue.','abort')}await w.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'});this.w=w;this.p=null;return w})
+    .then(async w=>{if(g!==this.gen){w.terminate().catch(()=>{});throw E('Lecture interrompue.','abort')}await w.setParameters({...NORMAL,preserve_interword_spaces:'1',user_defined_dpi:'300'});this.w=w;this.p=null;return w})
     .catch(e=>{this.p=null;throw e.code?e:E(navigator.onLine?'Le moteur de lecture n’a pas pu démarrer sur ce navigateur. Ferme d’autres onglets puis réessaie.':'Pas de connexion : la première lecture a besoin d’internet.','init')});}
   return job.guard(this.p,'init',cfg.initTimeout)},
  kill(){clearTimeout(this.idle);this.gen++;this.p=null;const w=this.w;this.w=null;if(w)w.terminate().catch(()=>{})},
@@ -128,7 +128,7 @@ function zonesJaunes(data,sw,x0,w,h){const rows=[],out=[];
   const pad=Math.round(height*.16);out.push({left:a+3,top:start+pad,width:width-6,height:height-2*pad})}
  return out}
 const coteLue=raw=>{const s=String(raw||'').trim().replace(/\s/g,'');return/^\d{1,3}[.,]\d{2}$/.test(s)&&Number(s.replace(',','.'))>=1?Number(s.replace(',','.')):null};
-const NORMAL={tessedit_pageseg_mode:'6',tessedit_char_whitelist:''},DIGITS={tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789,.'};
+const NORMAL={tessedit_pageseg_mode:'11',tessedit_char_whitelist:''},DIGITS={tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789,.'};
 async function readZones(job,w,src){
  const{W,H}=dims(src);if(W<300||W*H>4e7)return[];
  const x0=Math.floor(W*.74),sw=W-x0,cv=document.createElement('canvas');cv.width=sw;cv.height=H;
@@ -136,7 +136,7 @@ async function readZones(job,w,src){
   const R=zonesJaunes(x.getImageData(0,0,sw,H).data,sw,x0,W,H);if(!R.length||R.length>8)return R.map(r=>({...r,raw:'',cote:null}));
   const out=[];if(ENG.w!==w)throw E('Lecture interrompue.','abort');await job.guard(w.setParameters(DIGITS));
   try{for(const r of R){const res=await job.guard(recog(w,cv,job,{rectangle:{left:r.left-x0,top:r.top,width:r.width,height:r.height}},{text:true}));const raw=(res.data.text||'').trim();
-    out.push({...r,raw,cote:coteLue(raw),conf:Math.round(res.data.confidence||0)})}}
+    out.push({...r,raw,cote:coteLue(raw),entier:/^\d{1,3}$/.test(raw)?+raw:0,conf:Math.round(res.data.confidence||0)})}}
   finally{// paramètres de lecture normale restaurés, même après une erreur ; sinon le moteur est jeté
    try{if(!job.aborted&&ENG.w===w)await job.guard(w.setParameters(NORMAL),'timeout',5000);else ENG.kill()}catch{ENG.kill()}}
   return out}

@@ -94,7 +94,7 @@ function report(title,rows){
  const shotOf=async(c,w,dpr)=>{const p=await b.newPage({viewport:{width:w,height:700},deviceScaleFactor:dpr});await p.setContent(screen(c));const png=await p.screenshot({fullPage:true});await p.close();return png};
  const run=async(label,list)=>{const rows=[];
   for(const{c,png}of list){const r=await read(png,c.image);if(!r.ok){console.log(`✗ ${c.image} ${r.err}`);rows.push({m:measure({legs:[]},c),zone:null});continue}
-   const m=measure(r.T,c),row={c,m,zone:r.zone,zoneOk:r.zone!=null&&Math.abs(r.zone-c.cote)<.006,T:r.T};rows.push(row);
+   const m=measure(r.T,c),row={c,m,zone:r.zone,zoneOk:r.zone!=null&&Math.abs(r.zone-c.cote)<.006,T:r.T};rows.push(row);if(process.argv.includes('--texte'))console.log('\n===== '+c.image+'\n'+r.text);
    console.log(`${m.why.length?'·':'✓'} ${c.image} ${r.ms} ms · zones ${r.nz}${r.zone!=null?` (${r.zone})`:''}${m.why.length?' · '+m.why.join(' · '):''}`)}
   return{score:report(label,rows),rows}};
  let total=0,max=0;
@@ -102,6 +102,7 @@ function report(title,rows){
  const real=fs.existsSync(CAP)?[...CAS,...REELS].filter(c=>fs.existsSync(path.join(CAP,c.image))):[];
  if(real.length){console.log(`Captures originales trouvées : ${real.length}`);const R=await run(`Vraies captures (${real.length})`,real.map(c=>({c,png:fs.readFileSync(path.join(CAP,c.image))})));total+=R.score;max+=real.length*KEYS.length}
  else console.log('Aucune capture originale dans tests/betclic/captures/ : mesure sur écrans reconstitués uniquement.');
+ if(process.argv.includes('--reels')){await b.close();server.close();return}
  // 2) écrans reconstitués, plusieurs largeurs (iPhone 1290/1179/828 px, iPad 2048 px)
  const SIZES=QUICK?[[430,3]]:[[430,3],[393,3],[414,2],[1024,2]];let last=null;
  for(const[w,d]of SIZES){const list=[];for(const c of CAS)list.push({c,png:await shotOf(c,w,d)});

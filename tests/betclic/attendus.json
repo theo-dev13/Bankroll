@@ -1,287 +1,287 @@
 [
-  {
-    "image": "IMG_9622.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "gagné",
-    "type": "simple",
-    "miseCentimes": 500,
+ {
+  "image": "IMG_9622.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "gagné",
+  "type": "simple",
+  "miseCentimes": 500,
+  "cote": 5.75,
+  "retourCentimes": 2875,
+  "natureRetour": "encaissé",
+  "dateTicket": "16/12/2026 12:27",
+  "boost": false,
+  "selections": [
+   {
+    "match": "Gamba Osaka - Kashiwa Reysol",
+    "choix": "Deniz Hummet",
+    "marche": "Buteur",
     "cote": 5.75,
-    "retourCentimes": 2875,
-    "natureRetour": "encaissé",
-    "dateTicket": "16/12/2026 12:27",
-    "boost": false,
-    "selections": [
-      {
-        "match": "Gamba Osaka - Kashiwa Reysol",
-        "choix": "Deniz Hummet",
-        "marche": "Buteur",
-        "cote": 5.75,
-        "heure": "11:00"
-      }
-    ],
-    "note": "Score 1-0. Gains encaissés. Bénéfice 2375 centimes."
-  },
-  {
-    "image": "IMG_9662.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "brouillon",
-    "type": "simple",
-    "miseCentimes": 500,
+    "heure": "11:00"
+   }
+  ],
+  "note": "Score 1-0. Gains encaissés. Bénéfice 2375 centimes."
+ },
+ {
+  "image": "IMG_9662.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "brouillon",
+  "type": "simple",
+  "miseCentimes": 500,
+  "cote": 3.3,
+  "retourCentimes": 1650,
+  "natureRetour": "possible",
+  "dateTicket": null,
+  "boost": false,
+  "selections": [
+   {
+    "match": "Brentford - Newcastle",
+    "choix": "Une des 2 équipes marque un pénalty",
+    "marche": "But marqué sur penalty",
     "cote": 3.3,
-    "retourCentimes": 1650,
-    "natureRetour": "possible",
-    "dateTicket": null,
-    "boost": false,
-    "selections": [
-      {
-        "match": "Brentford - Newcastle",
-        "choix": "Une des 2 équipes marque un pénalty",
-        "marche": "But marqué sur penalty",
-        "cote": 3.3,
-        "heure": null
-      }
-    ],
-    "note": "Ignorer le clavier et le solde."
-  },
-  {
-    "image": "IMG_9663.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "partage_a_confirmer",
-    "type": "simple",
-    "miseCentimes": 500,
+    "heure": null
+   }
+  ],
+  "note": "Ignorer le clavier et le solde."
+ },
+ {
+  "image": "IMG_9663.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "partage_a_confirmer",
+  "type": "simple",
+  "miseCentimes": 500,
+  "cote": 2.95,
+  "retourCentimes": 1475,
+  "natureRetour": "possible",
+  "dateTicket": "19/12/2026 13:24",
+  "boost": false,
+  "selections": [
+   {
+    "match": "Brentford - Newcastle",
+    "choix": "Harvey Barnes",
+    "marche": "Buteur ou son remplaçant",
     "cote": 2.95,
-    "retourCentimes": 1475,
-    "natureRetour": "possible",
-    "dateTicket": "19/12/2026 13:24",
-    "boost": false,
-    "selections": [
-      {
-        "match": "Brentford - Newcastle",
-        "choix": "Harvey Barnes",
-        "marche": "Buteur ou son remplaçant",
-        "cote": 2.95,
-        "heure": "13:30"
-      }
-    ]
-  },
-  {
-    "image": "IMG_9664.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "brouillon",
-    "type": "simple",
-    "miseCentimes": 475,
+    "heure": "13:30"
+   }
+  ]
+ },
+ {
+  "image": "IMG_9664.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "brouillon",
+  "type": "simple",
+  "miseCentimes": 475,
+  "cote": 3.8,
+  "retourCentimes": 1805,
+  "natureRetour": "possible",
+  "dateTicket": null,
+  "boost": false,
+  "selections": [
+   {
+    "match": "Brentford - Newcastle",
+    "choix": "Jacob Murphy",
+    "marche": "Passeur décisif ou son remplaçant",
     "cote": 3.8,
-    "retourCentimes": 1805,
-    "natureRetour": "possible",
-    "dateTicket": null,
-    "boost": false,
-    "selections": [
-      {
-        "match": "Brentford - Newcastle",
-        "choix": "Jacob Murphy",
-        "marche": "Passeur décisif ou son remplaçant",
-        "cote": 3.8,
-        "heure": null
-      }
-    ],
-    "note": "SuperSub. Offre de boost non appliquée."
-  },
-  {
-    "image": "IMG_9665.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "brouillon",
-    "type": "simple",
-    "miseCentimes": 805,
+    "heure": null
+   }
+  ],
+  "note": "SuperSub. Offre de boost non appliquée."
+ },
+ {
+  "image": "IMG_9665.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "brouillon",
+  "type": "simple",
+  "miseCentimes": 805,
+  "cote": 3.5,
+  "retourCentimes": 2818,
+  "natureRetour": "possible",
+  "dateTicket": null,
+  "boost": false,
+  "selections": [
+   {
+    "match": "Sassuolo - Parme",
+    "choix": "Une des 2 équipes marque un pénalty",
+    "marche": "But marqué sur penalty",
     "cote": 3.5,
-    "retourCentimes": 2818,
-    "natureRetour": "possible",
-    "dateTicket": null,
-    "boost": false,
-    "selections": [
-      {
-        "match": "Sassuolo - Parme",
-        "choix": "Une des 2 équipes marque un pénalty",
-        "marche": "But marqué sur penalty",
-        "cote": 3.5,
-        "heure": null
-      }
-    ],
-    "note": "Arrondi au centime supérieur à mi-chemin."
-  },
-  {
-    "image": "IMG_9666.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "partage_a_confirmer",
-    "type": "combiné",
-    "miseCentimes": 1000,
-    "cote": 3.9,
-    "retourCentimes": 3900,
-    "natureRetour": "possible",
-    "dateTicket": "19/12/2026 15:42",
-    "boost": false,
-    "selections": [
-      {
-        "match": "Bournemouth - Coventry",
-        "choix": "Evanilson",
-        "marche": "Buteur ou son remplaçant",
-        "cote": 1.9,
-        "heure": "16:00"
-      },
-      {
-        "match": "Leeds - Fulham",
-        "choix": "Dominic Calvert-Lewin",
-        "marche": "Buteur ou son remplaçant",
-        "cote": 2.05,
-        "heure": "16:00"
-      }
-    ]
-  },
-  {
-    "image": "IMG_9669.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "brouillon",
-    "type": "combiné",
-    "miseCentimes": 818,
-    "cote": 3.32,
-    "retourCentimes": 2716,
-    "natureRetour": "possible",
-    "dateTicket": null,
-    "boost": false,
-    "selections": [
-      {
-        "match": "Milan AC - Côme",
-        "choix": "Oui",
-        "marche": "Les 2 équipes marquent",
-        "cote": 1.5,
-        "heure": null
-      },
-      {
-        "match": "Osasuna - Villarreal",
-        "choix": "+ de 2,5",
-        "marche": "Nombre total de buts",
-        "cote": 1.59,
-        "heure": null
-      },
-      {
-        "match": "Liverpool - Tottenham",
-        "choix": "+ de 2,5",
-        "marche": "Nombre total de buts",
-        "cote": 1.39,
-        "heure": null
-      }
-    ],
-    "note": "Assurance désactivée. Garder la cote affichée."
-  },
-  {
-    "image": "IMG_9670.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "en_attente",
-    "type": "combiné",
-    "miseCentimes": 1000,
-    "cote": 3.9,
-    "retourCentimes": 3900,
-    "natureRetour": "possible",
-    "dateTicket": "19/12/2026 18:25",
-    "boost": false,
-    "selections": [
-      {
-        "match": "RB Leipzig - Dortmund",
-        "choix": "Serhou Guirassy",
-        "marche": "Buteur ou son remplaçant",
-        "cote": 2,
-        "heure": "18:30"
-      },
-      {
-        "match": "Liverpool - Tottenham",
-        "choix": "Alexander Isak",
-        "marche": "Buteur ou son remplaçant",
-        "cote": 1.95,
-        "heure": "18:30"
-      }
-    ],
-    "note": "Annuler ce pari est un bouton. Ignorer Gagnés dans la navigation et la carte partielle suivante."
-  },
-  {
-    "image": "IMG_9672.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "partage_a_confirmer",
-    "type": "simple",
-    "miseCentimes": 1000,
-    "cote": 4,
-    "retourCentimes": 4000,
-    "natureRetour": "possible",
-    "dateTicket": "19/12/2026 18:23",
-    "boost": false,
-    "selections": [
-      {
-        "match": "Liverpool - Tottenham",
-        "choix": "Bradley Barcola",
-        "marche": "Passeur décisif ou son remplaçant",
-        "cote": 4,
-        "heure": "18:30"
-      }
-    ]
-  },
-  {
-    "image": "IMG_9675.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "partage_a_confirmer",
-    "type": "combiné",
-    "miseCentimes": 716,
-    "cote": 17.63,
-    "retourCentimes": 12623,
-    "natureRetour": "possible",
-    "dateTicket": "19/12/2026 20:31",
-    "boost": false,
-    "selections": [
-      {
-        "match": "Roma - Juventus",
-        "choix": "D. Malen (B) et M. Soulé (P)",
-        "marche": "Buteur et son passeur décisif",
-        "cote": 7.5,
-        "heure": "20:45"
-      },
-      {
-        "match": "Barcelone - Real Sociedad",
-        "choix": "Raphinha",
-        "marche": "Joueur + son remplaçant buteur 2 fois ou +",
-        "cote": 2.35,
-        "heure": "21:00"
-      }
-    ],
-    "note": "Deux sélections seulement."
-  },
-  {
-    "image": "IMG_9677.png",
-    "bookmaker": "Betclic",
-    "sport": "Football",
-    "etatCapture": "partage_a_confirmer",
-    "type": "simple",
-    "miseCentimes": 1000,
+    "heure": null
+   }
+  ],
+  "note": "Arrondi au centime supérieur à mi-chemin."
+ },
+ {
+  "image": "IMG_9666.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "partage_a_confirmer",
+  "type": "combiné",
+  "miseCentimes": 1000,
+  "cote": 3.9,
+  "retourCentimes": 3900,
+  "natureRetour": "possible",
+  "dateTicket": "19/12/2026 15:42",
+  "boost": false,
+  "selections": [
+   {
+    "match": "Bournemouth - Coventry",
+    "choix": "Evanilson",
+    "marche": "Buteur ou son remplaçant",
+    "cote": 1.9,
+    "heure": "16:00"
+   },
+   {
+    "match": "Leeds - Fulham",
+    "choix": "Dominic Calvert-Lewin",
+    "marche": "Buteur ou son remplaçant",
+    "cote": 2.05,
+    "heure": "16:00"
+   }
+  ]
+ },
+ {
+  "image": "IMG_9669.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "brouillon",
+  "type": "combiné",
+  "miseCentimes": 818,
+  "cote": 3.32,
+  "retourCentimes": 2716,
+  "natureRetour": "possible",
+  "dateTicket": null,
+  "boost": false,
+  "selections": [
+   {
+    "match": "Milan AC - Côme",
+    "choix": "Oui",
+    "marche": "Les 2 équipes marquent",
+    "cote": 1.5,
+    "heure": null
+   },
+   {
+    "match": "Osasuna - Villarreal",
+    "choix": "+ de 2,5",
+    "marche": "Nombre total de buts",
+    "cote": 1.59,
+    "heure": null
+   },
+   {
+    "match": "Liverpool - Tottenham",
+    "choix": "+ de 2,5",
+    "marche": "Nombre total de buts",
+    "cote": 1.39,
+    "heure": null
+   }
+  ],
+  "note": "Assurance désactivée. Garder la cote affichée."
+ },
+ {
+  "image": "IMG_9670.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "en_attente",
+  "type": "combiné",
+  "miseCentimes": 1000,
+  "cote": 3.9,
+  "retourCentimes": 3900,
+  "natureRetour": "possible",
+  "dateTicket": "19/12/2026 18:25",
+  "boost": false,
+  "selections": [
+   {
+    "match": "RB Leipzig - Dortmund",
+    "choix": "Serhou Guirassy",
+    "marche": "Buteur ou son remplaçant",
     "cote": 2,
-    "retourCentimes": 2000,
-    "natureRetour": "possible",
-    "dateTicket": "19/12/2026 20:34",
-    "boost": true,
-    "selections": [
-      {
-        "match": "Barcelone - Real Sociedad",
-        "choix": "Raphinha",
-        "marche": "Buteur ou son remplaçant",
-        "cote": 2,
-        "heure": "21:00"
-      }
-    ],
-    "note": "Boost appliqué. Plafond de 10 € distinct de la mise."
-  }
+    "heure": "18:30"
+   },
+   {
+    "match": "Liverpool - Tottenham",
+    "choix": "Alexander Isak",
+    "marche": "Buteur ou son remplaçant",
+    "cote": 1.95,
+    "heure": "18:30"
+   }
+  ],
+  "note": "Annuler ce pari est un bouton. Ignorer Gagnés dans la navigation et la carte partielle suivante."
+ },
+ {
+  "image": "IMG_9672.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "partage_a_confirmer",
+  "type": "simple",
+  "miseCentimes": 1000,
+  "cote": 4,
+  "retourCentimes": 4000,
+  "natureRetour": "possible",
+  "dateTicket": "19/12/2026 18:23",
+  "boost": false,
+  "selections": [
+   {
+    "match": "Liverpool - Tottenham",
+    "choix": "Bradley Barcola",
+    "marche": "Joueur passeur décisif ou son remplaçant",
+    "cote": 4,
+    "heure": "18:30"
+   }
+  ]
+ },
+ {
+  "image": "IMG_9675.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "partage_a_confirmer",
+  "type": "combiné",
+  "miseCentimes": 716,
+  "cote": 17.63,
+  "retourCentimes": 12623,
+  "natureRetour": "possible",
+  "dateTicket": "19/12/2026 20:31",
+  "boost": false,
+  "selections": [
+   {
+    "match": "Roma - Juventus",
+    "choix": "D. Malen (B) et M. Soulé (P)",
+    "marche": "Buteur et son passeur décisif",
+    "cote": 7.5,
+    "heure": "20:45"
+   },
+   {
+    "match": "Barcelone - Real Sociedad",
+    "choix": "Raphinha",
+    "marche": "Joueur + son remplaçant buteur 2 fois ou +",
+    "cote": 2.35,
+    "heure": "21:00"
+   }
+  ],
+  "note": "Deux sélections seulement."
+ },
+ {
+  "image": "IMG_9677.png",
+  "bookmaker": "Betclic",
+  "sport": "Football",
+  "etatCapture": "partage_a_confirmer",
+  "type": "simple",
+  "miseCentimes": 1000,
+  "cote": 2,
+  "retourCentimes": 2000,
+  "natureRetour": "possible",
+  "dateTicket": "19/12/2026 20:34",
+  "boost": true,
+  "selections": [
+   {
+    "match": "Barcelone - Real Sociedad",
+    "choix": "Raphinha",
+    "marche": "Buteur ou son remplaçant",
+    "cote": 2,
+    "heure": "21:00"
+   }
+  ],
+  "note": "Boost appliqué. Plafond de 10 € distinct de la mise."
+ }
 ]
