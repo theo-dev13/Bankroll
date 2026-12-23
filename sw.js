@@ -1,8 +1,14 @@
 /* Bankroll : appli hors ligne. Le cache ne contient que les fichiers de l'appli, jamais tes données ni tes identifiants. */
-const V='bankroll-v19',EXT='bankroll-fonts',LIB='bankroll-lib',OCRC='bankroll-ocr-5.1.1';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./js/app.js','./js/scores.js','./js/ticket.js','./js/ocr.js','./js/auto.js','./js/premium.js','./js/search.js','./js/replay.js','./js/wrapped.js','./js/demo.js','./js/friends.js','./css/app.css'];
+const V='bankroll-v20',EXT='bankroll-fonts',LIB='bankroll-lib',OCRC='bankroll-ocr-5.1.1';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./js/app.js','./js/scores.js','./js/notifs.js','./js/ticket.js','./js/ocr.js','./js/auto.js','./js/premium.js','./js/search.js','./js/replay.js','./js/wrapped.js','./js/demo.js','./js/friends.js','./css/app.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('bankroll-')&&k!==V&&k!==EXT&&k!==LIB&&k!==OCRC&&k!=='bankroll-share').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+/* notifications : le texte vient du serveur ; un appui ouvre les paris */
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}
+ e.waitUntil(Promise.all([self.registration.showNotification(d.title||'Bankroll',{body:d.body||'Un pari a été mis à jour.',tag:d.tag||'bankroll',icon:'./icon-192.png',badge:'./icon-192.png',lang:'fr'}),
+  self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.filter(c=>c.url.startsWith(self.registration.scope)).forEach(c=>c.postMessage({push:1})))]))});
+self.addEventListener('notificationclick',e=>{e.notification.close();
+ e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{const c=cs.find(c=>c.url.startsWith(self.registration.scope));if(c){c.postMessage({go:'paris'});return c.focus()}return self.clients.openWindow('./#paris')}))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 const timeout=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);p.then(r=>{clearTimeout(t);res(r)},e=>{clearTimeout(t);rej(e)})});
 self.addEventListener('fetch',e=>{

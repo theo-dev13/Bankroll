@@ -430,11 +430,39 @@ function settleBet(b,ds){
  nb.hist=[...(nb.hist||[]),{t:Date.now(),x:'Suivi automatique : '+notes.join(' · '),auto:ids}].slice(-60);
  return{nb,notes};
 }
+/* ---------- textes des notifications ---------- */
+const gain=b=>b.freebet?(b.status==='won'?b.stake*(b.odds-1):0):b.status==='won'?b.stake*(b.odds-1):b.status==='lost'?-b.stake:0;
+const signed=n=>(n>0?'+':'')+eur(n);
+const legName=l=>[l.pick,l.event].filter(Boolean).join(' · ');
+/* pari qui vient d'être validé → { key, kind, title, body, amount } ou null */
+function noticeFor(nb,ds){
+ const combo=isCombo(nb),g=+gain(nb).toFixed(2),sc=ds.length?scoreTxt(ds[ds.length-1].s):'';
+ if(nb.status==='won'||nb.status==='lost'){
+  const w=nb.status==='won',base={key:nb.id+':'+nb.status,kind:nb.status,amount:g};
+  if(!combo)return{...base,title:!w&&nb.freebet?'Freebet perdu':`${w?'Gagné':'Perdu'}, ${signed(g)}`,body:[nb.pick,sc].filter(Boolean).join(' · ')};
+  const c=comboCalc(nb),title=!w&&nb.freebet?'Combiné freebet perdu':`Combiné ${w?'gagné':'perdu'}, ${signed(g)}`;
+  if(w)return{...base,title,body:`${c.won} sélection${c.won>1?'s':''} sur ${c.n} gagnée${c.won>1?'s':''}`+(c.voided?`, ${c.voided} remboursée${c.voided>1?'s':''}`:'')};
+  const L=nb.legs.filter(l=>l.st==='lost');return{...base,title,body:legName(L[0])+(L.length>1?` et ${L.length-1} autre${L.length>2?'s':''}`:'')};
+ }
+ if(combo&&nb.status==='pending'){
+  const r=nb.legs.filter(l=>l.st==='wait'||l.st==='live');
+  if(r.length===1&&nb.legs.length>1&&ds.some(d=>d.res==='won')){const win=nb.freebet?nb.stake*(nb.odds-1):nb.stake*nb.odds;return{key:nb.id+':last',kind:'last',amount:null,title:'Plus qu’une sélection',body:`${legName(r[0])} · ${eur(win)} à gagner`}}
+ }
+ return null;
+}
+const lateNotice=(b,L)=>({key:'late:'+b.id,kind:'late',amount:null,title:isCombo(b)?'Combiné à régler':'Pari à régler',body:`${legName(L[0].l||b)} · match terminé, confirme le résultat`+(L.length>1?` (${L.length} sélections)`:'')});
+/* plusieurs notifications en attente : une seule, avec le bilan */
+function digest(L,night){
+ const n=k=>L.filter(x=>x.kind===k).length,w=n('won'),l=n('lost'),r=n('late'),z=n('last'),p=(c,a,b)=>c?`${c} ${c>1?b:a}`:'';
+ const head=[p(w,'gagné','gagnés'),p(l,'perdu','perdus')].filter(Boolean).join(', ')||[p(r,'pari à régler','paris à régler')].filter(Boolean).join('')||'du nouveau sur tes combinés';
+ const sum=L.reduce((a,x)=>a+(+x.amount||0),0),body=[w+l?`Bilan ${signed(+sum.toFixed(2))}`:'',w+l&&r?p(r,'pari à régler','paris à régler'):'',z?p(z,'combiné à une sélection près','combinés à une sélection près'):''].filter(Boolean).join(' · ');
+ return{title:(night?'Cette nuit : ':'Tes paris : ')+head,body};
+}
 /* pari oublié : match terminé (ou date largement passée) et toujours en attente */
 function overdue(it,s,now,today){
  if(s){if(s.live||s.pre)return'';if(s.bad)return'Match reporté ou arrêté';return s.final||(s.g.st==='post')?'Terminé · '+scoreTxt(s):''}
  if(it.dt&&it.dt.length>10)return now-new Date(it.dt).getTime()>4*36e5?'Score introuvable':'';
  const d=(it.dt||it.b.date||'').slice(0,10);return d&&addDays(d,1)<today?'Score introuvable':'';
 }
-return{STL,LEG_ST,LEG_CLS,legVoid,isCombo,comboCalc,normalize,logChanges,tnorm,ttoks,nameSim,splitTeams,localDay,addDays,findGame,readGame,legRule,judge,kindOf,findOther,readOther,judgeOther,findMatch,readMatch,sheetFor,verdict,reverted,openItems,trackable,daysFor,sourceDays,scoreTxt,settleBet,overdue,setTz,dayOf};
+return{STL,LEG_ST,LEG_CLS,legVoid,isCombo,comboCalc,normalize,logChanges,tnorm,ttoks,nameSim,splitTeams,localDay,addDays,findGame,readGame,legRule,judge,kindOf,findOther,readOther,judgeOther,findMatch,readMatch,sheetFor,verdict,reverted,openItems,trackable,daysFor,sourceDays,scoreTxt,settleBet,noticeFor,lateNotice,digest,overdue,setTz,dayOf};
 });

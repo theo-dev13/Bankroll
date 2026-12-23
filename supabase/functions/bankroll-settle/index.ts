@@ -1,8 +1,9 @@
-// Bankroll : valide les paris en cours même quand l'appli est fermée.
+// Bankroll : valide les paris en cours même quand l'appli est fermée, et envoie les notifications.
 // Appelée toutes les 5 minutes par pg_cron, protégée par le secret gardé dans public.server_keys.
 // Ne tranche qu'une fois le match terminé ; tout résultat ambigu reste à l'utilisateur. ?dry=1 : simulation, rien n'est écrit
 // (avec {"bets":[…]} dans le corps, la simulation porte sur ces paris au lieu de la base).
 import './scores.js';
+import { sendPush } from './webpush.js';
 
 const E = (globalThis as any).BRS;
 const URL_ = Deno.env.get('SUPABASE_URL')!, KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -22,6 +23,50 @@ async function scores(q: string) {
   return r.json();
 }
 
+const chunk = (a: string[]) => a.map((k) => '"' + k.replace(/["\\]/g, '') + '"').join(',');
+const NIGHT_END = 8;
+const parisHour = () => Number(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).find((p) => p.type === 'hour')?.value);
+
+// Envoie la file : silence de 0 h à 8 h (réglable), un seul message quand plusieurs résultats sont tombés.
+async function flush(late: Map<string, Set<string>>, lateSure: boolean) {
+  const due: any[] = await rest(`bankroll_notifs?sent_at=is.null&due_at=lte.${new Date().toISOString()}&order=created_at&limit=500`);
+  if (!due.length) return 0;
+  const users = [...new Set(due.map((n) => n.user_id))];
+  const subs: any[] = await rest(`bankroll_push?user_id=in.(${users.join(',')})`);
+  const loud = new Set((await rest(`bankroll_items?kind=eq.cfg&deleted=is.false&data->>quiet=eq.false&user_id=in.(${users.join(',')})&select=user_id`)).map((r: any) => r.user_id));
+  const keys = Object.fromEntries((await rest('server_keys?name=in.(vapid_public,vapid_private)&select=name,value')).map((r: any) => [r.name, r.value]));
+  const vapid = { publicKey: keys.vapid_public, privateKey: keys.vapid_private, subject: 'https://theo-dev13.github.io/Bankroll/' };
+  const h = parisHour();
+  let sent = 0;
+  for (const u of users) {
+    const quiet = !loud.has(u) && h < NIGHT_END;
+    const mine = due.filter((n) => n.user_id === u && (n.kind === 'test' || !quiet));
+    const keep = mine.filter((n) => n.kind !== 'late' || late.get(u)?.has(n.key));
+    const gone = mine.filter((n) => !keep.includes(n));
+    if (gone.length && lateSure) await rest(`bankroll_notifs?user_id=eq.${u}&key=in.(${encodeURIComponent(chunk(gone.map((n) => n.key)))})`, { method: 'DELETE' });
+    if (!keep.length) continue;
+    // réservation : deux passages simultanés n'envoient jamais deux fois
+    const got: any[] = await rest(`bankroll_notifs?user_id=eq.${u}&sent_at=is.null&key=in.(${encodeURIComponent(chunk(keep.map((n) => n.key)))})`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ sent_at: new Date().toISOString() }) }) ?? [];
+    const fresh = got.filter((n) => Date.now() - Date.parse(n.created_at) < 36 * 36e5);
+    const tests = fresh.filter((n) => n.kind === 'test'), L = fresh.filter((n) => n.kind !== 'test');
+    const held = L.some((n) => !loud.has(u) && new Date(n.created_at).getTime() < Date.now() - 20 * 6e4) && h < NIGHT_END + 2;
+    const out: any[] = tests.map((n) => ({ ...n }));
+    if (L.length >= 3 || (held && L.length > 1)) out.push({ ...E.digest(L, held), key: 'bilan' });
+    else out.push(...L);
+    for (const n of out) {
+      for (const s of subs.filter((x) => x.user_id === u && (!n.endpoint || x.endpoint === n.endpoint))) {
+        try {
+          const st = await sendPush(s, JSON.stringify({ title: n.title, body: n.body, tag: n.key }), vapid, 43200);
+          if (st === 404 || st === 410) await rest(`bankroll_push?endpoint=eq.${encodeURIComponent(s.endpoint)}`, { method: 'DELETE' });
+          else if (st >= 200 && st < 300) sent++;
+          else console.error('push', st);
+        } catch (e) { console.error('push', e); }
+      }
+    }
+  }
+  return sent;
+}
+
 Deno.serve(async (req) => {
   try {
     const [secret] = await rest('server_keys?name=eq.cron_secret&select=value') ?? [];
@@ -29,8 +74,7 @@ Deno.serve(async (req) => {
     const dry = new URL(req.url).searchParams.get('dry') === '1', today = E.dayOf(new Date());
     const sample = dry ? (await req.json().catch(() => ({})))?.bets : null;
     const rows: any[] = Array.isArray(sample) ? sample.map((b: any) => ({ user_id: '00000000-0000-0000-0000-000000000000', id: b.id, data: b, updated_at: 0 })) : await rest(`bankroll_items?kind=eq.bet&deleted=is.false&data->>status=eq.pending&data->>date=gte.${E.addDays(today, -10)}&data->>date=lte.${E.addDays(today, 1)}&select=user_id,id,data,updated_at&limit=1000`);
-    if (!rows.length) return json({ pending: 0 });
-    const off = new Set((await rest('bankroll_items?kind=eq.cfg&deleted=is.false&data->>auto=eq.false&select=user_id')).map((r: any) => r.user_id));
+    const off = new Set((!rows.length ? [] : await rest('bankroll_items?kind=eq.cfg&deleted=is.false&data->>auto=eq.false&select=user_id')).map((r: any) => r.user_id));
 
     const work = rows.filter((r) => !off.has(r.user_id)).map((r) => ({ r, bet: { ...r.data, id: r.id } }));
     const items = work.flatMap((w) => E.trackable(E.openItems([w.bet], today)).map((it: any) => ({ ...it, w })));
@@ -57,27 +101,47 @@ Deno.serve(async (req) => {
       }
     }
 
-    const by = new Map<any, any[]>();
+    const by = new Map<any, any[]>(), open = new Map<any, any[]>();
     for (const { it, s } of todo) {
       s.sum = sums[s.g.id] ?? null;
       s.sumDone = !!s.sum?.done;
       const res = E.verdict(it, s);
       if (res) by.set(it.w, [...(by.get(it.w) ?? []), { it, res, s }]);
+      else open.set(it.w, [...(open.get(it.w) ?? []), it]);
     }
 
     let settled = 0;
+    const notes: any[] = [], late = new Map<string, Set<string>>(), closed: { u: string; id: string }[] = [];
+    const watchers = new Set((rows.length ? await rest('bankroll_push?select=user_id') : []).map((r: any) => r.user_id));
     const log: string[] = [];
     for (const [w, ds] of by) {
       const out = E.settleBet(w.bet, ds);
       if (!out) continue;
       log.push(`${w.r.id} → ${out.nb.status} : ${out.notes.join(' · ')}`);
-      if (dry) continue;
+      const note = E.noticeFor(out.nb, ds);
+      if (out.nb.status !== 'pending') open.delete(w);
+      if (dry) { if (note) notes.push(note); continue; }
       // écrit seulement si le pari n'a pas bougé entre-temps (appli ouverte, modification à la main)
       const q = `bankroll_items?user_id=eq.${w.r.user_id}&kind=eq.bet&id=eq.${encodeURIComponent(w.r.id)}&updated_at=eq.${w.r.updated_at}&deleted=is.false`;
       const done = await rest(q, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ data: out.nb, updated_at: Math.max(Date.now(), w.r.updated_at + 1) }) });
       settled += done?.length ?? 0;
+      if (!done?.length) continue;
+      if (out.nb.status !== 'pending') closed.push({ u: w.r.user_id, id: w.r.id });
+      if (note && watchers.has(w.r.user_id)) notes.push({ user_id: w.r.user_id, due_at: new Date().toISOString(), ...note });
     }
-    return json({ pending: rows.length, followed: items.length, finished: todo.length, settled, dry, log, errors });
+    // match terminé mais résultat impossible à trancher : on prévient au bout de 20 minutes (le temps que la feuille de match soit complète)
+    for (const [w, L] of open) {
+      const n = E.lateNotice(w.bet, L);
+      late.set(w.r.user_id, (late.get(w.r.user_id) ?? new Set()).add(n.key));
+      if (dry || watchers.has(w.r.user_id)) notes.push({ ...(dry ? {} : { user_id: w.r.user_id, due_at: new Date(Date.now() + 20 * 6e4).toISOString() }), ...n });
+    }
+    let sent = 0;
+    if (!dry) {
+      for (const c of closed) await rest(`bankroll_notifs?user_id=eq.${c.u}&sent_at=is.null&key=in.(${encodeURIComponent(chunk([c.id + ':last', 'late:' + c.id]))})`, { method: 'DELETE' });
+      if (notes.length) await rest('bankroll_notifs?on_conflict=user_id,key', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(notes) });
+      sent = await flush(late, !errors.length);
+    }
+    return json({ pending: rows.length, followed: items.length, finished: todo.length, settled, sent, dry, log, ...(dry ? { notes } : {}), errors });
   } catch (e) {
     console.error(e);
     return json({ error: String((e as Error).message ?? e) }, 500);

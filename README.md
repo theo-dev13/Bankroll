@@ -37,6 +37,7 @@ Sources : scores ESPN, via la fonction Supabase `bankroll-scores` (`?sport=foot|
 - **NHL, NBA, tennis (ATP et WTA, simples)** : validation à la fin du match. Vainqueur, plus / moins, handicaps en demi-point, buteurs, passeurs, tirs cadrés, points, rebonds, passes, paniers à 3 points, nombre de sets et de jeux.
 - **Prudence** : si la prolongation change le résultat et que le pari ne précise pas ce qui compte, si un joueur n'a pas joué, en cas d'abandon ou de libellé non reconnu, l'appli ne tranche pas.
 - **Appli fermée** : la fonction `bankroll-settle` passe toutes les 5 minutes (pg_cron) et valide les matchs terminés des paris synchronisés. Elle n'écrit jamais sur un pari modifié entre-temps, ni sur un pari remis « en cours » à la main.
+- **Notifications** (Réglages, par appareil) : pari gagné ou perdu, dernière sélection d'un combiné, pari à régler. Silence de minuit à 8 h, puis un seul bilan (désactivable). Tables `bankroll_push` et `bankroll_notifs`, envoi par `bankroll-settle`. Sur iPhone et iPad, l'appli doit être sur l'écran d'accueil.
 - **À régler** : en haut de « En cours », les paris dont le match est fini mais que l'appli n'a pas pu trancher.
 
 Le moteur est dans `js/scores.js`, partagé avec le serveur (`npm run sync:engine` après chaque modification).
