@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-YmOwvD3YiB+6cKjAAmZjXKQ8SonzzR/+6MoZRbKJmaE=' 'sha256-McQjKQZbw2zSCIBpvTRrUQ7elpYVgA7iRLmrlf5q5Vo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://a.espncdn.com; connect-src 'self' blob: data: https://hejpijsacxkmdphvbwzn.supabase.co; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-YmOwvD3YiB+6cKjAAmZjXKQ8SonzzR/+6MoZRbKJmaE=' 'sha256-NjOIuGbDfBtggAafFELazotFpE1WwYHEl0FH3NmIHRk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://a.espncdn.com; connect-src 'self' blob: data: https://xnywpdxrhglsdbobrkja.supabase.co; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Bankroll</title>
 <meta name="description" content="Suivi de bankroll et de paris sportifs : tableau de bord, paris, statistiques, calculateur Kelly, dépôts et retraits.">
@@ -1308,9 +1308,12 @@ const setStore=t=>document.querySelectorAll('[data-store]').forEach(e=>e.textCon
 const goLocal=async()=>{lsLoad();
  if(!DEMO&&!localStorage.getItem(LS)){try{const d=await idb.get('kv','data');if(d&&(d.bets?.length||d.moves?.length)){const c=SAFE.all(d);bets=c.bets;moves=c.moves;if(d.cfg)cfg=c.cfg;lsSave();toast('Données récupérées depuis la copie locale')}}catch{}}
  if(DEMO){}else if(!auth){try{auth=await vault.get('auth')}catch{}}else if(localStorage.getItem(AK))saveAuth();
+ // Bankroll a quitté la base partagée avec DayFlow : l'ancienne connexion ne sert plus, les paris de l'appareil restent et partiront vers le nouveau compte
+ if(auth&&auth.sb!==SB){ui.moved=auth.email||'1';saveUi();auth=null;saveAuth();sm.conf={};sm.last=0;saveSm();try{localStorage.removeItem('bankroll.push.at')}catch{}}
+ await authLink();
  store=local;renderSync();render();renderSec();if(auth)sync();setTimeout(track,600);mirror()};
 /* ---------- synchronisation (Supabase, sans dépendance) ---------- */
-const SB='https://hejpijsacxkmdphvbwzn.supabase.co',SBK='sb_publishable_FlEntPYgU_Qq2rgX4WUg0g__dDuMfJS';
+const SB='https://xnywpdxrhglsdbobrkja.supabase.co',SBK='sb_publishable_wmTcc7PHRr9Rjz7eLop0_g_K65rXOk7',HOME=location.origin+location.pathname;
 const AK='bankroll.auth',SK='bankroll.sync';
 let auth=null;try{if(!DEMO)auth=JSON.parse(localStorage.getItem(AK)||'null')}catch{}
 const sm={u:{},dels:{},pend:{},conf:{},last:0};try{Object.assign(sm,JSON.parse(localStorage.getItem(SK)||'{}'))}catch{}
@@ -1320,9 +1323,9 @@ const saveAuth=()=>{const a=auth;if(!a){try{localStorage.removeItem(AK)}catch{}v
 let syncT,syncing=false,again=false,syncErr='';
 const schedule=()=>{clearTimeout(syncT);syncT=setTimeout(sync,700)};
 function mark(k,del){const t=Math.max(Date.now(),(sm.u[k]||0)+1);sm.u[k]=t;if(del)sm.dels[k]=t;else delete sm.dels[k];sm.pend[k]=1;saveSm();if(auth)schedule()}
-const FR={'Invalid login credentials':'Email ou mot de passe incorrect.','Email not confirmed':'Confirme d’abord ton adresse email (lien reçu par mail).','User already registered':'Un compte existe déjà avec cet email : connecte-toi.'};
+const FR={'Invalid login credentials':'Email ou mot de passe incorrect.','Email not confirmed':'Confirme d’abord ton adresse email (lien reçu par mail).','User already registered':'Un compte existe déjà avec cet email : connecte-toi.','Signups not allowed for this instance':'Les inscriptions sont fermées pour le moment.','email rate limit exceeded':'Trop d’emails envoyés : réessaie dans une heure.'};
 async function authReq(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok){const m=j.msg||j.error_description||j.message||'Erreur '+r.status;const e=new Error(FR[m]||(/password/i.test(m)&&/6|characters|short/i.test(m)?'Le mot de passe doit faire au moins 6 caractères.':m));e.status=r.status;throw e}return j}
-const setSession=j=>{auth={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:j.user?.id||auth?.uid,email:j.user?.email||auth?.email};saveAuth()};
+const setSession=j=>{auth={sb:SB,at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:j.user?.id||auth?.uid,email:j.user?.email||auth?.email};saveAuth();if(ui.moved){delete ui.moved;saveUi()}};
 async function token(force){
  if(!auth)throw new Error('Non connecté');
  if(force||Date.now()>auth.exp){try{setSession(await authReq('token?grant_type=refresh_token',{refresh_token:auth.rt}))}catch(e){if(e.status>=400&&e.status<500){auth=null;saveAuth();renderSync();toast('Session expirée, reconnecte-toi')}throw e}}
@@ -1396,10 +1399,11 @@ function renderSync(busy){
   <div class="two" style="margin-top:14px"><button type="button" class="btn ghost" id="syncNow">Synchroniser</button><button type="button" class="btn danger" id="logout">Se déconnecter</button></div>
   <button type="button" class="btn ghost sm full" id="logoutOthers" style="margin-top:10px">Déconnecter mes autres appareils</button>
   <button type="button" class="lnk neg" id="delAcc" style="margin-top:12px;color:var(--loss)">Supprimer mon compte et mes données en ligne</button>`
- :`<p class="hint" style="margin-bottom:14px">Connecte-toi pour retrouver tes paris sur ton iPhone, ton iPad et ton ordinateur. Tu peux utiliser le même compte que DayFlow.</p>
+ :`<p class="hint" style="margin-bottom:14px">${ui.moved?'<b>Bankroll a maintenant son propre compte, séparé de DayFlow.</b> Connecte-toi avec ce nouveau compte : tes paris sont toujours sur cet appareil et seront sauvegardés aussitôt.':'Connecte-toi pour retrouver tes paris sur ton iPhone, ton iPad et ton ordinateur.'}</p>
   <form id="loginForm" class="stack" novalidate>
    <label class="fld"><span>Email</span><input id="lEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></label>
    <label class="fld"><span>Mot de passe</span><input id="lPass" type="password" autocomplete="current-password"></label>
+   <button type="button" class="lnk" id="forgot">Mot de passe oublié ?</button>
    <p class="hint neg" id="lErr" hidden></p>
    <div class="two"><button type="button" class="btn ghost" id="signup">Créer un compte</button><button type="submit" class="btn pri" id="login">Se connecter</button></div>
   </form>`;
@@ -1407,9 +1411,10 @@ function renderSync(busy){
 document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();await doAuth('login')});
 document.addEventListener('click',async e=>{
  if(e.target.closest('#signup'))return doAuth('signup');
+ if(e.target.closest('#forgot'))return forgot();
  if(e.target.closest('#syncNow'))return sync(true);
  if(e.target.closest('#delAcc')){
-  if(!await ask('Supprimer ton compte ?',`<p class="hint">Ton compte <b>${esc(auth?.email||'')}</b> et toutes tes données en ligne seront effacés définitivement : paris, mouvements, réglages, notifications et groupes.</p><p class="hint" style="margin-top:8px"><b class="neg">DayFlow utilise le même compte : son planning en ligne sera effacé aussi.</b></p><p class="hint" style="margin-top:8px">Tes paris restent sur cet appareil. Exporte une sauvegarde avant si tu en as besoin.</p>`,'Continuer',true))return;
+  if(!await ask('Supprimer ton compte ?',`<p class="hint">Ton compte <b>${esc(auth?.email||'')}</b> et toutes tes données en ligne seront effacés définitivement : paris, mouvements, réglages, notifications et groupes.</p><p class="hint" style="margin-top:8px">Tes paris restent sur cet appareil. Exporte une sauvegarde avant si tu en as besoin.</p>`,'Continuer',true))return;
   await new Promise(r=>setTimeout(r,250));
   if(!await ask('Dernière confirmation','<label class="fld"><span>Écris SUPPRIMER pour confirmer</span><input id="delW" autocomplete="off" autocapitalize="characters"></label>','Supprimer définitivement',true))return;
   if(($('delW')?.value||'').trim().toUpperCase()!=='SUPPRIMER')return toast('Suppression annulée : le mot ne correspond pas');
@@ -1420,13 +1425,35 @@ document.addEventListener('click',async e=>{
   const at=auth?.at;await window.BRN?.off(at);auth=null;saveAuth();syncErr='';renderSync();toast('Déconnecté');
   if(at)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+at}}).catch(()=>{})}
 });
+/* retour d'un lien reçu par email : confirmation du compte ou nouveau mot de passe */
+let recov=false;
+async function authLink(){
+ const h=new URLSearchParams(location.hash.slice(1));if(!h.has('access_token')&&!h.has('error_description'))return;
+ history.replaceState(null,'',location.pathname+location.search+'#reglages');
+ if(h.has('error_description')){setTimeout(()=>toast('Ce lien n’est plus valable : demande-en un nouveau'),800);return}
+ try{const r=await fetch(SB+'/auth/v1/user',{headers:{apikey:SBK,Authorization:'Bearer '+h.get('access_token')}});if(!r.ok)throw 0;const u=await r.json();setSession({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,user:u});
+  if(h.get('type')==='recovery')recov=true;setTimeout(()=>recov?newPass():toast('Compte confirmé, tu es connecté'),700)}catch{setTimeout(()=>toast('Ce lien n’est plus valable : demande-en un nouveau'),800)}
+}
+async function newPass(){
+ for(;;){
+  if(!await ask('Nouveau mot de passe','<p class="hint" style="margin-bottom:12px">Choisis un mot de passe d’au moins 10 caractères, que tu n’utilises nulle part ailleurs.</p><label class="fld"><span>Mot de passe</span><input id="npW" type="password" autocomplete="new-password"></label>','Enregistrer'))return;
+  const p=$('npW')?.value||'';await new Promise(r=>setTimeout(r,250));if(p.length<10){toast('10 caractères minimum');continue}
+  try{const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:SBK,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify({password:p})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||'Erreur '+r.status);recov=false;toast('Mot de passe enregistré');return}catch(e){toast(e.message==='Failed to fetch'?'Pas de connexion internet':'Échec : '+e.message);return}
+ }
+}
+async function forgot(){
+ const em=$('lEmail').value.trim(),err=$('lErr');err.hidden=false;
+ if(!/^\S+@\S+\.\S+$/.test(em)){err.classList.add('neg');err.textContent='Indique d’abord ton adresse email ci-dessus.';$('lEmail').focus();return}
+ try{await authReq('recover?redirect_to='+encodeURIComponent(HOME),{email:em});err.classList.remove('neg');err.textContent='Si un compte existe avec cette adresse, un lien pour changer ton mot de passe vient de partir.'}
+ catch(e){err.classList.add('neg');err.textContent=e.message==='Failed to fetch'?'Pas de connexion internet.':e.status===429?'Trop de demandes : réessaie dans une heure.':e.message}
+}
 async function doAuth(mode){
  const em=$('lEmail').value.trim(),pw=$('lPass').value,err=$('lErr');err.hidden=true;
  if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Indique une adresse email valide.';err.hidden=false;return}
  if(pw.length<(mode==='signup'?10:6)){err.textContent=`Le mot de passe doit faire au moins ${mode==='signup'?10:6} caractères.`;err.hidden=false;return}
  const b1=$('login'),b2=$('signup');b1.disabled=b2.disabled=true;
  try{
-  const j=await authReq(mode==='login'?'token?grant_type=password':'signup',{email:em,password:pw});
+  const j=await authReq(mode==='login'?'token?grant_type=password':'signup?redirect_to='+encodeURIComponent(HOME),{email:em,password:pw});
   if(j.access_token){setSession(j);renderSync();toast('Connecté');await sync();}
   else{err.classList.remove('neg');err.textContent='Compte créé. Ouvre le lien reçu par email pour le confirmer, puis reviens te connecter ici.';err.hidden=false}
  }catch(e){err.classList.add('neg');err.textContent=e.message==='Failed to fetch'?'Pas de connexion internet.':e.message;err.hidden=false}
@@ -2039,7 +2066,7 @@ $('betForm').addEventListener('submit',async e=>{e.preventDefault();if(!store)re
 
 /* ---------- suivi automatique des scores (football, NHL, NBA, tennis) ---------- */
 const SCORES_URL=SB+'/functions/v1/bankroll-scores';
-const ANON_JWT='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhlanBpanNhY3hrbWRwaHZid3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDg1MTUsImV4cCI6MjExMTEyNDUxNX0.LRYRP6hEyzu8BZfUCNLlyQUri9NCEOqEVwL2bJRiwTc';
+const ANON_JWT='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhueXdwZHhyaGdsc2Rib2Jya2phIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMjQ2ODgsImV4cCI6MjExMzYwMDY4OH0.ipdFysXwW8GSf3W1JLjXo2Yyy3aFxNscEPDGEIHQB4c';
 if(ui.track===undefined)ui.track=true;
 if(ui.auto===undefined)ui.auto=true;
 const LIVE={games:{},link:{},sum:{},at:0,err:''};

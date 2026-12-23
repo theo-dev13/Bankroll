@@ -1,7 +1,7 @@
 /* Notifications : abonnement de cet appareil. L'envoi se fait côté serveur (fonction bankroll-settle). */
 (()=>{
 const B=window.BR,$=B.$,FLAG='bankroll.push',DAY='bankroll.push.at';
-const VAPID='BCxzI8FS2z64O24mu3iVKRkwply3bb8bLfy2VrFqSFVmF8RbClUozJSuRQ-AS3WubvVcPWT7JVD7dlfa0W7kgyk';
+const VAPID='BEgA7HXrID1EhH8wWTXwuQNPRgQ9hDbFrkvjFS8pW2gm7KHH17XTdwnxw5H2zu088PELn_WGTX1GHMUKtBJQDG4';
 const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 const can=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const ios=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

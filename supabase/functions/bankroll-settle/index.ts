@@ -3,7 +3,7 @@
 // Ne tranche qu'une fois le match terminé ; tout résultat ambigu reste à l'utilisateur. ?dry=1 : simulation, rien n'est écrit
 // (avec {"bets":[…]} dans le corps, la simulation porte sur ces paris au lieu de la base).
 import './scores.js';
-import { sendPush } from './webpush.js';
+import { sendPush, generateVapidKeys } from './webpush.js';
 
 const E = (globalThis as any).BRS;
 const URL_ = Deno.env.get('SUPABASE_URL')!, KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -71,6 +71,11 @@ Deno.serve(async (req) => {
   try {
     const [secret] = await rest('server_keys?name=eq.cron_secret&select=value') ?? [];
     if (!secret?.value || req.headers.get('x-cron-secret') !== secret.value) return json({ error: 'non autorisé' }, 401);
+    // premier passage sur une base neuve : les clés de notification sont créées ici et ne quittent jamais le serveur
+    if (!(await rest('server_keys?name=eq.vapid_public&select=name'))?.length) {
+      const k = await generateVapidKeys();
+      await rest('server_keys', { method: 'POST', body: JSON.stringify([{ name: 'vapid_public', value: k.publicKey }, { name: 'vapid_private', value: k.privateKey }]) });
+    }
     const dry = new URL(req.url).searchParams.get('dry') === '1', today = E.dayOf(new Date());
     const sample = dry ? (await req.json().catch(() => ({})))?.bets : null;
     const rows: any[] = Array.isArray(sample) ? sample.map((b: any) => ({ user_id: '00000000-0000-0000-0000-000000000000', id: b.id, data: b, updated_at: 0 })) : await rest(`bankroll_items?kind=eq.bet&deleted=is.false&data->>status=eq.pending&data->>date=gte.${E.addDays(today, -10)}&data->>date=lte.${E.addDays(today, 1)}&select=user_id,id,data,updated_at&limit=1000`);
