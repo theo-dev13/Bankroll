@@ -7,9 +7,11 @@
     "test:scores": "node tests/scores.test.js",
     "test:parse": "node tests/parse.test.js",
     "test:ocr": "node tests/ocr.test.js",
-    "test": "node tests/scores.test.js && node tests/settle.test.mjs && node tests/parse.test.js && node tests/ai.test.js && node tests/ocr.test.js && node tests/betclic.test.js && node tests/solde.test.js",
+    "test": "node tools/csp.js --check && node tests/scores.test.js && node tests/settle.test.mjs && node tests/parse.test.js && node tests/ai.test.js && node tests/ocr.test.js && node tests/betclic.test.js && node tests/solde.test.js && node tests/securite.test.js",
     "test:betclic": "node tests/betclic.test.js",
     "test:ai": "node tests/ai.test.js",
-    "test:solde": "node tests/solde.test.js"
+    "test:solde": "node tests/solde.test.js",
+    "csp": "node tools/csp.js",
+    "test:secu": "node tests/securite.test.js"
   }
 }

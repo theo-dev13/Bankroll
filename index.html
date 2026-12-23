@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-YmOwvD3YiB+6cKjAAmZjXKQ8SonzzR/+6MoZRbKJmaE=' 'sha256-McQjKQZbw2zSCIBpvTRrUQ7elpYVgA7iRLmrlf5q5Vo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://a.espncdn.com; connect-src 'self' blob: data: https://hejpijsacxkmdphvbwzn.supabase.co; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <title>Bankroll</title>
 <meta name="description" content="Suivi de bankroll et de paris sportifs : tableau de bord, paris, statistiques, calculateur Kelly, dépôts et retraits.">
 <meta name="theme-color" content="#090B0F" media="(prefers-color-scheme: dark)">
@@ -1216,10 +1218,11 @@ const dec=(n,d=2)=>n.toFixed(d).replace('.',',');
 const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>iso(new Date());
-const fmtD=s=>{const[y,m,d]=String(s).split('-');return d?d+'/'+m+'/'+y.slice(2):''};
+const isDay=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
+const fmtD=s=>{const[y,m,d]=String(s).split('-');return isDay(s)?d+'/'+m+'/'+y.slice(2):''};
 const MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const MOL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-const longD=s=>{const[y,m,d]=String(s).split('-');return d?(+d)+' '+MOL[m-1]+' '+y:''};
+const longD=s=>{const[y,m,d]=String(s).split('-');return isDay(s)?(+d)+' '+MOL[m-1]+' '+y:''};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* moteur partagé avec le serveur : combinés, historique, lecture des scores, validation (js/scores.js) */
 const{STL,LEG_ST,LEG_CLS,legVoid,isCombo,comboCalc,normalize,logChanges,tnorm,nameSim,splitTeams,addDays,legRule,scoreTxt}=BRS;
@@ -1268,6 +1271,17 @@ const vault={k:null,async key(){if(this.k)return this.k;let k=await idb.get('kv'
  async get(n){const v=await idb.get('kv',n);if(!v)return null;return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},await this.key(),v.ct)))},
  del:n=>idb.del('kv',n)};
 
+/* tout ce qui entre (appareil, compte, sauvegarde importée) est contrôlé : une donnée saine reste identique, le reste est neutralisé */
+const SAFE=(()=>{
+ const oid=v=>{const s=String(v??'');return/^[\w:.-]{1,80}$/.test(s)?s:s.replace(/[^\w:.-]/g,'').slice(0,80)},num0=v=>{const n=+v;return isFinite(n)?n:0},txt=v=>typeof v==='string'?v.slice(0,2000):v==null?'':String(v).slice(0,2000);
+ const put=(o,k,f)=>{if(k in o){const v=f(o[k]);if(v!==o[k])o[k]=v}},one=(L,d)=>v=>L.includes(v)?v:d,slug=v=>/^\w{0,20}$/.test(v)?v:'';
+ const hist=o=>{if('hist'in o)o.hist=Array.isArray(o.hist)?o.hist.filter(h=>h&&typeof h==='object').slice(-300).map(h=>typeof h.t==='number'&&typeof h.x==='string'?h:{t:num0(h.t),x:txt(h.x)}):[]};
+ const leg=l=>{l={...l};put(l,'id',oid);put(l,'st',one(['won','lost','wait','live','cancel','void','pending'],'wait'));put(l,'odds',num0);put(l,'dt',v=>/^(\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?)?$/.test(v)?v:'');put(l,'market',slug);for(const k of['event','pick','comp','sport','mx','my','mz','mo'])put(l,k,txt);return l};
+ const bet=b=>{if(!b||typeof b!=='object'||!oid(b.id))return null;b={...b};put(b,'id',oid);put(b,'status',one(['pending','won','lost','void','cashout'],'pending'));b.date=isDay(b.date)?b.date:today();for(const k of['odds','stake','cash','ts','oddsManual'])put(b,k,num0);b.odds=num0(b.odds);b.stake=num0(b.stake);put(b,'market',slug);for(const k of['event','pick','book','sport','comp','note','type','mx','my','mz','mo'])put(b,k,txt);if(b.legs!==undefined)b.legs=Array.isArray(b.legs)?b.legs.filter(l=>l&&typeof l==='object').slice(0,60).map(leg):[];hist(b);return b};
+ const move=m=>{if(!m||typeof m!=='object'||!oid(m.id))return null;m={...m};put(m,'id',oid);put(m,'type',one(['dep','wd','fb'],'dep'));m.date=isDay(m.date)?m.date:today();m.amt=num0(m.amt);put(m,'ts',num0);put(m,'note',txt);return m};
+ const cfgs=c=>{c={...(c&&typeof c==='object'?c:{})};for(const k of['start','goal','pause'])put(c,k,num0);if('lim'in c)c.lim=c.lim&&typeof c.lim==='object'?Object.fromEntries(Object.entries(c.lim).filter(([k])=>/^\w{1,12}$/.test(k)).map(([k,v])=>[k,num0(v)])):{};return c};
+ return{bet,move,cfg:cfgs,all:d=>({bets:(Array.isArray(d?.bets)?d.bets:[]).map(bet).filter(Boolean),moves:(Array.isArray(d?.moves)?d.moves:[]).map(move).filter(Boolean),cfg:cfgs(d?.cfg)})};
+})();
 /* ---------- data (inchangé : clé bankroll.v1) ---------- */
 let bets=[],moves=[],cfg={start:0,goal:0},editing=null,store=null,fStat='pending',fSport='',listN=60,listK='';const PAGE_N=60;
 /* argent au centime, comme chez le bookmaker : le retour (mise × cote) est arrondi avant tout calcul */
@@ -1283,7 +1297,7 @@ const potRet=payout;
 const settled=b=>b.status!=='pending';
 
 const LS=DEMO?'bankroll.demo.v1':'bankroll.v1';
-const lsLoad=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'{}');bets=d.bets||[];moves=d.moves||[];cfg=d.cfg||cfg}catch{}};
+const lsLoad=()=>{try{const r=JSON.parse(localStorage.getItem(LS)||'{}'),d=SAFE.all(r);bets=d.bets;moves=d.moves;if(r.cfg)cfg=d.cfg}catch{}};
 let lsWarn=0;const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({bets,moves,cfg}))}catch{if(!lsWarn++)toast('Stockage du navigateur plein : exporte une sauvegarde')}mirror()};
 const local={saveBet:b=>{const i=bets.findIndex(x=>x.id===b.id);i<0?bets.push(b):bets[i]=b;lsSave();mark('bet:'+b.id);render();if(b.status==='pending')kickTrack()},delBet:id=>{bets=bets.filter(b=>b.id!==id);lsSave();mark('bet:'+id,1);render()},saveMove:m=>{moves.push(m);lsSave();mark('move:'+m.id);render()},delMove:id=>{moves=moves.filter(m=>m.id!==id);lsSave();mark('move:'+id,1);render()},saveCfg:c=>{cfg=c;lsSave();mark('cfg:cfg');render()}};
 /* ajout et suppression en lot (import massif, annulation) : un seul enregistrement et un seul rendu */
@@ -1292,7 +1306,7 @@ const bulk={add(list){if(store!==local){list.forEach(b=>store.saveBet(b));return
  del(ids){if(store!==local){ids.forEach(i=>store.delBet(i));return}const S=new Set(ids);bets=bets.filter(b=>!S.has(b.id));lsSave();ids.forEach(i=>mark('bet:'+i,1));render()}};
 const setStore=t=>document.querySelectorAll('[data-store]').forEach(e=>e.textContent=t);
 const goLocal=async()=>{lsLoad();
- if(!DEMO&&!localStorage.getItem(LS)){try{const d=await idb.get('kv','data');if(d&&(d.bets?.length||d.moves?.length)){bets=d.bets||[];moves=d.moves||[];cfg=d.cfg||cfg;lsSave();toast('Données récupérées depuis la copie locale')}}catch{}}
+ if(!DEMO&&!localStorage.getItem(LS)){try{const d=await idb.get('kv','data');if(d&&(d.bets?.length||d.moves?.length)){const c=SAFE.all(d);bets=c.bets;moves=c.moves;if(d.cfg)cfg=c.cfg;lsSave();toast('Données récupérées depuis la copie locale')}}catch{}}
  if(DEMO){}else if(!auth){try{auth=await vault.get('auth')}catch{}}else if(localStorage.getItem(AK))saveAuth();
  store=local;renderSync();render();renderSec();if(auth)sync();setTimeout(track,600);mirror()};
 /* ---------- synchronisation (Supabase, sans dépendance) ---------- */
@@ -1321,6 +1335,7 @@ async function api(method,q,body,retry){
  return method==='GET'?r.json():null;
 }
 function applyRemote(r){
+ if(r.data&&!r.deleted){const d={...r.data,id:r.id};r={...r,data:r.kind==='bet'?SAFE.bet(d):r.kind==='move'?SAFE.move(d):SAFE.cfg(r.data)}}
  if(r.kind==='bet'){bets=bets.filter(b=>b.id!==r.id);if(!r.deleted&&r.data)bets.push({...r.data,id:r.id})}
  else if(r.kind==='move'){moves=moves.filter(m=>m.id!==r.id);if(!r.deleted&&r.data)moves.push({...r.data,id:r.id})}
  else if(r.kind==='cfg'&&!r.deleted&&r.data)cfg={...cfg,...r.data,start:+r.data.start||0,goal:+r.data.goal||0};
@@ -1379,7 +1394,8 @@ function renderSync(busy){
   <p class="hint" style="margin-top:12px">${esc(st)}${Object.keys(sm.pend).length&&!busy?` · ${Object.keys(sm.pend).length} modification${Object.keys(sm.pend).length>1?'s':''} en attente`:''}</p>
   ${conflictsHTML()}
   <div class="two" style="margin-top:14px"><button type="button" class="btn ghost" id="syncNow">Synchroniser</button><button type="button" class="btn danger" id="logout">Se déconnecter</button></div>
-  <button type="button" class="btn ghost sm full" id="logoutOthers" style="margin-top:10px">Déconnecter mes autres appareils</button>`
+  <button type="button" class="btn ghost sm full" id="logoutOthers" style="margin-top:10px">Déconnecter mes autres appareils</button>
+  <button type="button" class="lnk neg" id="delAcc" style="margin-top:12px;color:var(--loss)">Supprimer mon compte et mes données en ligne</button>`
  :`<p class="hint" style="margin-bottom:14px">Connecte-toi pour retrouver tes paris sur ton iPhone, ton iPad et ton ordinateur. Tu peux utiliser le même compte que DayFlow.</p>
   <form id="loginForm" class="stack" novalidate>
    <label class="fld"><span>Email</span><input id="lEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></label>
@@ -1392,6 +1408,12 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return
 document.addEventListener('click',async e=>{
  if(e.target.closest('#signup'))return doAuth('signup');
  if(e.target.closest('#syncNow'))return sync(true);
+ if(e.target.closest('#delAcc')){
+  if(!await ask('Supprimer ton compte ?',`<p class="hint">Ton compte <b>${esc(auth?.email||'')}</b> et toutes tes données en ligne seront effacés définitivement : paris, mouvements, réglages, notifications et groupes.</p><p class="hint" style="margin-top:8px"><b class="neg">DayFlow utilise le même compte : son planning en ligne sera effacé aussi.</b></p><p class="hint" style="margin-top:8px">Tes paris restent sur cet appareil. Exporte une sauvegarde avant si tu en as besoin.</p>`,'Continuer',true))return;
+  await new Promise(r=>setTimeout(r,250));
+  if(!await ask('Dernière confirmation','<label class="fld"><span>Écris SUPPRIMER pour confirmer</span><input id="delW" autocomplete="off" autocapitalize="characters"></label>','Supprimer définitivement',true))return;
+  if(($('delW')?.value||'').trim().toUpperCase()!=='SUPPRIMER')return toast('Suppression annulée : le mot ne correspond pas');
+  try{const r=await fetch(SB+'/rest/v1/rpc/delete_my_account',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw new Error('Erreur '+r.status);auth=null;saveAuth();sm.u={};sm.dels={};sm.pend={};sm.conf={};sm.last=0;saveSm();syncErr='';renderSync();toast('Compte et données en ligne supprimés')}catch(err){toast(err.message==='Failed to fetch'?'Pas de connexion internet':'Échec : '+err.message)}return}
  if(e.target.closest('#logoutOthers')){if(!await ask('Déconnecter les autres appareils ?','<p class="hint">Tous les autres appareils connectés à ton compte devront se reconnecter avec ton mot de passe. Cet appareil reste connecté.</p>','Déconnecter',true))return;
   try{const r=await fetch(SB+'/auth/v1/logout?scope=others',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+await token()}});if(!r.ok)throw new Error('Erreur '+r.status);toast('Autres appareils déconnectés')}catch(err){toast(err.message==='Failed to fetch'?'Pas de connexion internet':'Échec : '+err.message)}return}
  if(e.target.closest('#logout')){if(!await ask('Se déconnecter ?','<p class="hint">Tes paris restent sur cet appareil, mais ne seront plus synchronisés.</p>','Se déconnecter',true))return;
@@ -1401,7 +1423,7 @@ document.addEventListener('click',async e=>{
 async function doAuth(mode){
  const em=$('lEmail').value.trim(),pw=$('lPass').value,err=$('lErr');err.hidden=true;
  if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Indique une adresse email valide.';err.hidden=false;return}
- if(pw.length<6){err.textContent='Le mot de passe doit faire au moins 6 caractères.';err.hidden=false;return}
+ if(pw.length<(mode==='signup'?10:6)){err.textContent=`Le mot de passe doit faire au moins ${mode==='signup'?10:6} caractères.`;err.hidden=false;return}
  const b1=$('login'),b2=$('signup');b1.disabled=b2.disabled=true;
  try{
   const j=await authReq(mode==='login'?'token?grant_type=password':'signup',{email:em,password:pw});
@@ -2878,6 +2900,7 @@ let snapChk=0;async function autoSnap(){if(Date.now()-snapChk<6e4)return;snapChk
 function soldeOf(d){const c=d.cfg||{},B=d.bets||[],M=d.moves||[];const pr=B.filter(settled).reduce((a,b)=>a+profit(b),0),pend=B.filter(b=>!settled(b)).reduce((a,b)=>a+realStake(b),0),dep=M.filter(m=>m.type==='dep').reduce((a,m)=>a+m.amt,0),wd=M.filter(m=>m.type==='wd').reduce((a,m)=>a+m.amt,0);return(+c.start||0)+dep-wd+pr-pend}
 /* remplace toutes les données en marquant chaque changement pour la synchro */
 function replaceAll(d){
+ d=SAFE.all(d);
  const nb=(d.bets||[]).filter(b=>b&&b.id).map(b=>({...b,odds:+b.odds,stake:+b.stake})),nm=(d.moves||[]).filter(m=>m&&m.id).map(m=>({...m,amt:+m.amt})),nc={...cfg,...(d.cfg||{}),start:+(d.cfg||{}).start||0,goal:+(d.cfg||{}).goal||0};
  if(store!==local){bets.filter(b=>!nb.some(x=>x.id===b.id)).forEach(b=>store.delBet(b.id));moves.filter(m=>!nm.some(x=>x.id===m.id)).forEach(m=>store.delMove(m.id));nb.forEach(b=>store.saveBet(b));nm.forEach(m=>store.saveMove(m));store.saveCfg(nc);return}
  const ob=new Map(bets.map(b=>[b.id,JSON.stringify(b)])),om=new Map(moves.map(m=>[m.id,JSON.stringify(m)])),ids=new Set(nb.map(b=>b.id)),mids=new Set(nm.map(m=>m.id));
@@ -2918,7 +2941,7 @@ function download(name,text,type){const blob=new Blob([text],{type}),a=document.
 const csvText=()=>{const h=['date','sport','evenement','pronostic','bookmaker','type','cote','mise','statut','resultat','note','nb_selections','selections','freebet','cote_boostee','cote_finale_manuelle','competition','marche'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return[h.join(';'),...[...bets].sort((a,b)=>a.date.localeCompare(b.date)).map(b=>[b.date,b.sport,b.event,b.pick,b.book,b.type,dec(b.odds),dec(b.stake),STL[b.status],dec(profit(b)),b.note,isCombo(b)?b.legs.length:'',isCombo(b)?b.legs.map(l=>[l.event,l.comp,mkLabel(l),l.pick,dec(+l.odds),LEG_ST[l.st]].filter(Boolean).join(' / ')).join(' | '):'',b.freebet?'oui':'',b.boost?'oui':'',b.oddsManual?dec(+b.oddsManual):'',b.comp||'',b.market?mkLabel(b):''].map(q).join(';'))].join('\r\n')};
 const backupText=()=>JSON.stringify({app:'Bankroll',version:2,exported:new Date().toISOString(),bets,moves,cfg},null,1);
 async function importFlow(text){
- let d;try{d=JSON.parse(text);if(!d||typeof d!=='object'||!(Array.isArray(d.bets)||Array.isArray(d.moves)))throw 0}catch{return toast('Fichier de sauvegarde invalide')}
+ let d;try{d=JSON.parse(text);if(!d||typeof d!=='object'||!(Array.isArray(d.bets)||Array.isArray(d.moves)))throw 0;d={...d,...SAFE.all(d),cfg:d.cfg?SAFE.cfg(d.cfg):undefined,exported:isNaN(Date.parse(d.exported))?'':d.exported}}catch{return toast('Fichier de sauvegarde invalide')}
  const nb=(d.bets||[]).filter(b=>b&&b.id&&b.date&&+b.stake>=0),nm=(d.moves||[]).filter(m=>m&&m.id&&m.date&&+m.amt>0);
  const upd=nb.filter(b=>bets.some(x=>x.id===b.id)).length,newB=nb.length-upd,newM=nm.filter(m=>!moves.some(x=>x.id===m.id)).length;
  const body=`<p class="hint" style="margin-bottom:12px">La sauvegarde contient <b>${nb.length} pari${nb.length>1?'s':''}</b> et <b>${nm.length} mouvement${nm.length>1?'s':''}</b>${d.exported?`, exportée le ${fmtTS(d.exported)}`:''}.</p>
@@ -3184,7 +3207,7 @@ document.addEventListener('pointerdown',e=>{
 });
 
 /* ---------- passerelle vers les modules (js/) ---------- */
-window.BR={r2,payout,findDup,isAdj,limBars,alerts,paused,leftTxt,lim,limUse,toggleHide,syncTheme,get locked(){return locked},renderDash,HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
+window.BR={SAFE,r2,payout,findDup,isAdj,limBars,alerts,paused,leftTxt,lim,limUse,toggleHide,syncTheme,get locked(){return locked},renderDash,HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
  get bets(){return bets},get moves(){return moves},get cfg(){return cfg},get store(){return store},get auth(){return auth},get cur(){return cur},get LIVE(){return LIVE},
  profit,realStake,potRet,settled,isCombo,comboCalc,totals,byDate,uniq,render,route,drawChart,hideUI,openSheet,closeSheet,ask,openAdd,addStep,analyse,buildTickets,renderReview,ADD,
  parseTicket:(t,o={})=>hook('ticket',parseTicket(t,{comps:allComps(),...o})),openForm,openDet,openMenu,ROUTES,sameTicket,toEdit,eToBet,errTargets,importFlow,bulk,MK,BOOKS,closeMenu,findDup,logChanges,normalize,sync:()=>auth?sync(true):Promise.resolve(),track:()=>track(),

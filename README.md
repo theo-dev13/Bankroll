@@ -90,3 +90,9 @@ Les données sont gardées dans le navigateur et, une fois connecté (Réglages 
 - **Corriger mon solde** : toucher le solde, taper le vrai montant, choisir « J’ai perdu des paris » (compte dans les stats) ou « Simple ajustement ». Annulable.
 - **Glisser un pari en cours** : à droite gagné, à gauche perdu, avec annulation.
 - **Limite de la semaine** sur l’accueil. Les autres blocs s’ajoutent dans Réglages > Personnaliser le tableau de bord.
+
+## Sécurité
+
+- Après toute modification d'un `<script>` de `index.html` : `npm run csp` (sinon le navigateur refuse de démarrer l'appli ; `npm test` le vérifie).
+- Données entrantes contrôlées par `SAFE` (appareil, compte, sauvegarde importée). Excel et HEIC ouverts dans `vendor/files/box.html`, un cadre isolé.
+- Lecture IA : 100 captures par compte et par jour (`bankroll_scan_take`).

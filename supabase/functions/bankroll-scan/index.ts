@@ -93,6 +93,9 @@ Deno.serve(async (req) => {
   const mime = /^image\/(jpeg|png|webp)$/.test(p?.mime) ? p.mime : 'image/jpeg';
   const today = /^\d{4}-\d{2}-\d{2}$/.test(p?.today) ? p.today : new Date().toISOString().slice(0, 10);
   if (!b64 || b64.length > 8_000_000) return json({ error: 'Image absente ou trop lourde' }, 400);
+  // 100 lectures par compte et par jour : un compte ne peut pas épuiser le quota de tous
+  const q = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/bankroll_scan_take`, { method: 'POST', headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY')!, Authorization: req.headers.get('authorization')!, 'Content-Type': 'application/json' }, body: '{}' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (q !== true) return json({ error: 'quota', message: 'Limite de lectures du jour atteinte.' }, 429);
   let last: any = null;
   for (const m of MODELS) {
     try { return json({ tickets: await callGemini(key, m, b64, mime, today), model: m }); }

@@ -198,11 +198,11 @@ const IM={rows:[],head:null,map:{},src:[],files:[],cancel:false,busy:false};
 async function readOne(f,set){
  const n=f.name.toLowerCase();
  if(/\.(csv|tsv|txt)$/.test(n)||f.type==='text/csv'){set('Lecture du fichier',.3);const rows=csvRows(await M.readFile(f));return{kind:'table',rows}}
- if(/\.(xlsx|xls|ods)$/.test(n)){set('Chargement du lecteur Excel',.15);await M.load('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');set('Lecture du classeur',.5);
-  const wb=XLSX.read(await M.readFile(f,'buf'),{type:'array',cellDates:true});const all=[];for(const sn of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});if(r.length>all.length)all.splice(0,all.length,...r)}return{kind:'table',rows:all.filter(x=>x.some(v=>String(v).trim()))}}
- if(/\.pdf$/.test(n)||f.type==='application/pdf'){set('Chargement du lecteur PDF',.1);await M.load('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await M.readFile(f,'buf'))}).promise,pages=[];
+ if(/\.(xlsx|xls|ods)$/.test(n)){set('Chargement du lecteur Excel',.15);
+  const{sheets}=await BROCR.box('xlsx',await M.readFile(f,'buf'));const all=[];for(const r of sheets){if(r.length>all.length)all.splice(0,all.length,...r)}return{kind:'table',rows:all.filter(x=>x.some(v=>String(v).trim()))}}
+ if(/\.pdf$/.test(n)||f.type==='application/pdf'){set('Chargement du lecteur PDF',.1);await M.load('vendor/files/pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('vendor/files/pdf.worker.min.js',document.baseURI).href;
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await M.readFile(f,'buf')),isEvalSupported:false,enableXfa:false}).promise,pages=[];
   for(let p=1;p<=Math.min(doc.numPages,60);p++){if(IM.cancel)throw new Error('Annulé');set(`Lecture de la page ${p} sur ${doc.numPages}`,.15+.8*p/doc.numPages);
    const tc=await(await doc.getPage(p)).getTextContent(),L=[];
    for(const it of tc.items){if(!it.str.trim())continue;const y=Math.round(it.transform[5]),x=it.transform[4];let ln=L.find(l=>Math.abs(l.y-y)<=3);if(!ln)L.push(ln={y,it:[]});ln.it.push({x,s:it.str,w:it.width||it.str.length*4})}
@@ -368,8 +368,9 @@ async function suggest(q){
 }
 let pop=null,popFor=null,popT,popSel=-1,popItems=[];
 const hhmm=d=>new Date(d).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const logoImg=(t,c='')=>t.lo?`<img class="tl ${c}" src="${esc(t.lo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tl mono ${c}',textContent:'${esc((t.ab||t.n||'?').slice(0,3)).replace(/'/g,'')}'}))">`:`<span class="tl mono ${c}">${esc((t.ab||t.n||'?').slice(0,3))}</span>`;
+const logoImg=(t,c='')=>t.lo?`<img class="tl ${c}" src="${esc(t.lo)}" alt="" loading="lazy" data-ab="${esc((t.ab||t.n||'?').slice(0,3))}">`:`<span class="tl mono ${c}">${esc((t.ab||t.n||'?').slice(0,3))}</span>`;
 M.logoImg=logoImg;
+document.addEventListener('error',e=>{const i=e.target;if(i.matches?.('img.tl[data-ab]'))i.replaceWith(Object.assign(document.createElement('span'),{className:i.className+' mono',textContent:i.dataset.ab}))},true);
 function closePop(){pop?.remove();pop=null;popFor=null;popSel=-1}
 function showPop(inp,list){
  closePop();if(!list.length)return;popFor=inp;popItems=list;

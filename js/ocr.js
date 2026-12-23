@@ -6,7 +6,12 @@
    - résolution adaptée à la taille du texte, une seule rotation testée si nécessaire ;
    - toile réutilisée et libérée, image source fermée dans tous les cas. */
 (function(){'use strict';
-const BASE=new URL('vendor/tesseract/',document.baseURI).href,HEIC='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+const BASE=new URL('vendor/tesseract/',document.baseURI).href;
+/* fichiers Excel et HEIC : ouverts dans un cadre isolé, sans accès aux données de l'appli ; arrêté s'il ne répond pas */
+function box(kind,buf,ms=45e3){return new Promise((res,rej)=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.hidden=true;f.src=new URL('vendor/files/box.html',document.baseURI).href;
+ const end=(fn,v)=>{clearTimeout(t);removeEventListener('message',on);f.remove();fn(v)},t=setTimeout(()=>end(rej,new Error('Ce fichier met trop de temps à s’ouvrir.')),ms);
+ const on=e=>{if(e.source!==f.contentWindow)return;if(e.data?.ready)return f.contentWindow.postMessage({kind,buf},'*');e.data?.error?end(rej,new Error(e.data.error)):end(res,e.data)};
+ addEventListener('message',on);document.body.append(f)})}
 const cfg={timeout:60e3,initTimeout:90e3,tileArea:3.2e6,maxW:2400,textPx:34};
 const E=(m,code)=>Object.assign(new Error(m),{code});
 const tick=()=>new Promise(r=>setTimeout(r,0));
@@ -51,9 +56,8 @@ async function decodeImage(file){
  const tryAll=async b=>{try{return await viaBitmap(b)}catch{}return viaImg(b)};
  try{return await tryAll(file)}catch{}
  if(isHeic(file)){
-  await loadScript(HEIC,()=>!!window.heic2any);
-  let out;try{out=await heic2any({blob:file,toType:'image/jpeg',quality:.92})}catch{throw E('Cette photo HEIC n’a pas pu être convertie. Fais plutôt une capture d’écran (PNG).','fmt')}
-  return tryAll(Array.isArray(out)?out[0]:out);
+  let out;try{out=new Blob([(await box('heic',await file.arrayBuffer())).jpeg],{type:'image/jpeg'})}catch{throw E('Cette photo HEIC n’a pas pu être convertie. Fais plutôt une capture d’écran (PNG).','fmt')}
+  return tryAll(out);
  }
  throw E('Format d’image non reconnu. Utilise une capture PNG, JPEG, WEBP ou HEIC.','fmt');
 }
@@ -197,5 +201,5 @@ function abort(){if(cur)cur.abort(E('Lecture annulée.','abort'));ENG.kill()}
 /* image prête pour la lecture IA : JPEG (côté long ≤ 2000 px), aperçu et original, sans OCR */
 async function prepare(file,max=2000){const src=await decodeImage(file);const{W,H}=dims(src),k=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
  const jpeg=c.toDataURL('image/jpeg',.85);freeCanvas(c);const thumb=thumbOf(src);try{src.close?.()}catch{}return{jpeg:jpeg.slice(jpeg.indexOf(',')+1),thumb,orig:URL.createObjectURL(file)}}
-window.BROCR={read,abort,isHeic,cfg,ready:()=>!!ENG.w,busy:()=>!!cur,rowsOf,zonesJaunes,coteLue,prepare};
+window.BROCR={box,read,abort,isHeic,cfg,ready:()=>!!ENG.w,busy:()=>!!cur,rowsOf,zonesJaunes,coteLue,prepare};
 })();

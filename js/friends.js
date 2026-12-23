@@ -118,7 +118,7 @@ function members(){
   ${S.admin&&m.user_id!==uid()?`<button type="button" class="btn sm" data-role="${m.user_id}" data-r="${m.role==='admin'?'member':'admin'}">${m.role==='admin'?'Retirer admin':'Nommer admin'}</button>${m.role==='member'?`<button type="button" class="ib" data-kick="${m.user_id}" aria-label="Retirer ${esc(nm(m.user_id))} du groupe">${M.ic('trash')}</button>`:''}`:''}
   ${S.blocks.includes(m.user_id)?`<button type="button" class="btn sm" data-unb="${m.user_id}">Débloquer</button>`:''}</div>`).join('')}</div>
  <button type="button" class="btn full lossb" id="frLeave" style="margin-top:16px">Quitter le groupe</button>`;
- $('frCp').onclick=async()=>{try{await navigator.clipboard.writeText(link);B.toast('Lien copié')}catch{B.ask('Lien d’invitation',`<input readonly value="${esc(link)}" onfocus="this.select()">`,'Fermer')}};
+ $('frCp').onclick=async()=>{try{await navigator.clipboard.writeText(link);B.toast('Lien copié')}catch{B.ask('Lien d’invitation',`<input readonly value="${esc(link)}">`,'Fermer')}};
  $('frSh')&&($('frSh').onclick=()=>navigator.share({title:'Rejoins mon groupe Bankroll',text:`Code : ${S.grp.invite_code}`,url:link}).catch(()=>{}));
  $('frRg')&&($('frRg').onclick=async()=>{try{S.grp.invite_code=await rpc('bankroll_regen_code',{g:S.g});members()}catch(e){B.toast(e.message)}});
  box.onclick=async e=>{

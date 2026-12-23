@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8">
+<!-- Bac à sable : ouvre les fichiers Excel et HEIC sans aucun accès à tes données ni au réseau. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: http://localhost:* http://127.0.0.1:* https:; worker-src blob:; img-src blob: data:">
+<script>
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('chargement'));document.head.append(e)});
+addEventListener('message',async e=>{if(e.source!==parent)return;const{kind,buf}=e.data||{};let out;
+ try{
+  if(kind==='xlsx'){await load('xlsx.full.min.js');const wb=XLSX.read(buf,{type:'array',cellDates:true});out={sheets:wb.SheetNames.slice(0,50).map(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}))}}
+  else if(kind==='heic'){await load('heic2any.min.js');const r=await heic2any({blob:new Blob([buf],{type:'image/heic'}),toType:'image/jpeg',quality:.92});out={jpeg:await(Array.isArray(r)?r[0]:r).arrayBuffer()}}
+  else throw new Error('type inconnu');
+ }catch(x){out={error:String(x&&x.message||x)}}
+ parent.postMessage(out,'*');
+});
+parent.postMessage({ready:1},'*');
+</script>
