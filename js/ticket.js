@@ -169,7 +169,9 @@ function parseTicket(src,opt={}){
    :pkT?[{pk:pkT,mk:oth.find(t=>t.mk||isMk(t.v))||oth[0]||null}]
    :[{pk:plain[0]||null,mk:pairs.find(q=>q.mk)?.mk||(plain.length>1?plain[1]:null)}];
   grp.forEach((g,i)=>{
-   const pick=(g.pk?.v||'').replace(/\s*\(\s*t\.?\s*r[ée]?\w{0,2}\.?\s*\)\s*$/i,'').trim(),mkText=(g.mk?.v||'').replace(/\s*\(\s*t\.?\s*r[ée]?\w{0,2}\.?\s*\)/gi,'').replace(/\s+/g,' ').trim();
+   let pick=(g.pk?.v||'').replace(/\s*\(\s*t\.?\s*r[ée]?\w{0,2}\.?\s*\)\s*$/i,'').trim();const mkText=(g.mk?.v||'').replace(/\s*\(\s*t\.?\s*r[ée]?\w{0,2}\.?\s*\)/gi,'').replace(/\s+/g,' ').trim();
+   // libellé fixe chez Betclic, écrit sur deux lignes que la lecture mélange
+   if(/penalt/i.test(fold(mkText))&&/\b2\s*equipes?\s+marque/i.test(fold(pick)))pick='Une des 2 équipes marque un pénalty';
    const mk=mapMarket(mkText,pick,x.event);
    let sport=x.sport,scf='ok';if(!sport){const sw=SPORT_WORDS.find(([re])=>re.test(all));if(sw)sport=sw[1];else if(FOOT.test(mkText+' '+pick+' '+all)){sport='Football';scf='warn'}else if(/jeux|sets?\b|tie-?break/i.test(mkText)){sport='Tennis';scf='warn'}else if(/points|quart[- ]temps/i.test(mkText)){sport='Basket';scf='warn'}else scf='miss'}
    const q=c=>c>=80?'ok':'warn';

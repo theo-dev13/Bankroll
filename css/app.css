@@ -263,3 +263,4 @@ html.demo .main{padding-top:calc(var(--sat) + 54px)}
 .limb{display:block;width:100%;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.limb+.al-mini,.pz+.limb,.al-mini+h3{margin-top:12px}
 #cLegs{display:grid;gap:10px}
 #undoT{width:max-content;max-width:calc(100vw - 32px)}#undoT button{flex:none}
+.pzf>span:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;margin-top:6px;color:var(--ink);font-weight:600}.pzf input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;min-height:0;margin:0;padding:0;border:2px solid var(--mut2);border-radius:8px;background:var(--card);box-shadow:none;position:relative}.pzf input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}.pzf input[type=checkbox]:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}

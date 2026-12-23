@@ -23,10 +23,12 @@ class Job{
  reset(){this.deadline=now()+this.ms}
  left(){return this.deadline-now()}
  abort(err){if(this.aborted)return;this.aborted=err;this.rej(err)}
- guard(p,code='timeout',ms){if(this.aborted)return Promise.reject(this.aborted);let t;const lim=ms??Math.max(0,this.left());
+ guard(p,code='timeout',ms){p=Promise.resolve(p);p.catch(()=>{});if(this.aborted)return Promise.reject(this.aborted);let t;const lim=ms??Math.max(0,this.left());
   return Promise.race([p,this.p,new Promise((_,rej)=>{t=setTimeout(()=>rej(E(code==='init'?'Le moteur de lecture met trop de temps à démarrer. Vérifie ta connexion puis réessaie.':'Lecture trop longue : arrêtée après '+Math.round(this.ms/1000)+' s.',code==='init'?'init':'timeout')),lim)})]).finally(()=>clearTimeout(t))}
 }
 
+/* l'image est convertie avant d'appeler le moteur : une annulation pendant la conversion ne parle plus à un moteur arrêté */
+async function recog(w,cv,job,opt,out){const b=await new Promise((res,rej)=>cv.toBlob(x=>x?res(x):rej(E('Image illisible.','fmt')))),u=new Uint8Array(await b.arrayBuffer());if(job.aborted)throw job.aborted;if(ENG.w!==w)throw E('Lecture interrompue.','abort');return w.recognize(u,opt,out)}
 /* moteur : un seul worker, jeté au moindre problème */
 const ENG={w:null,p:null,gen:0,idle:0,log:null,
  get(job){clearTimeout(this.idle);if(this.w)return Promise.resolve(this.w);
@@ -128,11 +130,11 @@ async function readZones(job,w,src){
  const x0=Math.floor(W*.74),sw=W-x0,cv=document.createElement('canvas');cv.width=sw;cv.height=H;
  try{const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(src,x0,0,sw,H,0,0,sw,H);
   const R=zonesJaunes(x.getImageData(0,0,sw,H).data,sw,x0,W,H);if(!R.length||R.length>8)return R.map(r=>({...r,raw:'',cote:null}));
-  const out=[];await job.guard(w.setParameters(DIGITS));
-  try{for(const r of R){const res=await job.guard(w.recognize(cv,{rectangle:{left:r.left-x0,top:r.top,width:r.width,height:r.height}},{text:true}));const raw=(res.data.text||'').trim();
+  const out=[];if(ENG.w!==w)throw E('Lecture interrompue.','abort');await job.guard(w.setParameters(DIGITS));
+  try{for(const r of R){const res=await job.guard(recog(w,cv,job,{rectangle:{left:r.left-x0,top:r.top,width:r.width,height:r.height}},{text:true}));const raw=(res.data.text||'').trim();
     out.push({...r,raw,cote:coteLue(raw),conf:Math.round(res.data.confidence||0)})}}
   finally{// paramètres de lecture normale restaurés, même après une erreur ; sinon le moteur est jeté
-   try{if(!job.aborted)await job.guard(w.setParameters(NORMAL),'timeout',5000);else ENG.kill()}catch{ENG.kill()}}
+   try{if(!job.aborted&&ENG.w===w)await job.guard(w.setParameters(NORMAL),'timeout',5000);else ENG.kill()}catch{ENG.kill()}}
   return out}
  finally{freeCanvas(cv)}}
 const isShot=f=>/png/i.test(f.type||'')||/\.png$/i.test(f.name||'');
@@ -162,7 +164,7 @@ async function read(file,o={}){
   job.n=tiles.length;out.tiles=tiles.length;out.rot=rot;
   const raw=sv.lo,rng=Math.max(1,sv.hi-sv.lo),lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++){let t=(v-raw)/rng*255;if(sv.dark)t=255-t;lut[v]=t}
   cv=document.createElement('canvas');let confSum=0,sharpMin=Infinity;
-  const tryRot=async(T)=>{const s=await paintTile(cv,src,T,sv,lut);const res=await job.guard(w.recognize(cv,{rotateAuto:!isShot(file)},{blocks:true,text:true}));return{s,res}};
+  const tryRot=async(T)=>{const s=await paintTile(cv,src,T,sv,lut);const res=await job.guard(recog(w,cv,job,{rotateAuto:!isShot(file)},{blocks:true,text:true}));return{s,res}};
   for(let i=0;i<tiles.length;i++){job.tile=i;step('read');
    const T={...tiles[i],l,w:cw,k,rot};
    let{s,res}=await tryRot(T);

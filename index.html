@@ -1270,13 +1270,16 @@ const vault={k:null,async key(){if(this.k)return this.k;let k=await idb.get('kv'
 
 /* ---------- data (inchangé : clé bankroll.v1) ---------- */
 let bets=[],moves=[],cfg={start:0,goal:0},editing=null,store=null,fStat='pending',fSport='',listN=60,listK='';const PAGE_N=60;
-const profit=b=>b.freebet?(b.status==='won'?b.stake*(b.odds-1):b.status==='cashout'?(+b.cash||0):0):b.status==='won'?b.stake*(b.odds-1):b.status==='lost'?-b.stake:b.status==='cashout'?(+b.cash||0)-b.stake:0;
+/* argent au centime, comme chez le bookmaker : le retour (mise × cote) est arrondi avant tout calcul */
+const r2=n=>{const x=Math.round((Math.abs(n)+1e-7)*100)/100;return x?n<0?-x:x:0};
+const payout=b=>b.freebet?r2(b.stake*(b.odds-1)):r2(b.stake*b.odds);
+const profit=b=>b.status==='won'?r2(payout(b)-(b.freebet?0:b.stake)):b.status==='lost'?(b.freebet?0:-b.stake):b.status==='cashout'?r2((+b.cash||0)-(b.freebet?0:b.stake)):0;
 /* perte globale saisie avec « Corriger mon solde » : compte dans le bénéfice, mais n'a ni vraie mise ni vraie cote */
 const isAdj=b=>!!b.adj||(+b.odds===1&&b.status==='lost'&&!b.legs?.length);
 /* mise réellement engagée : un freebet ne coûte rien */
 const realStake=b=>b.freebet?0:b.stake;
 /* retour potentiel : un freebet ne rend pas la mise */
-const potRet=b=>b.freebet?b.stake*(b.odds-1):b.stake*b.odds;
+const potRet=payout;
 const settled=b=>b.status!=='pending';
 
 const LS=DEMO?'bankroll.demo.v1':'bankroll.v1';
@@ -1437,7 +1440,7 @@ function totals(){
  const realPr=st.filter(b=>!b.freebet).reduce((a,b)=>a+profit(b),0),fbPr=st.filter(b=>b.freebet).reduce((a,b)=>a+profit(b),0);
  const realStaked=rl.reduce((a,b)=>a+b.stake,0),fbStaked=fl.reduce((a,b)=>a+b.stake,0);
  const fbIn=moves.filter(m=>m.type==='fb').reduce((a,m)=>a+m.amt,0),fbUsed=bets.filter(b=>b.freebet&&b.status!=='void').reduce((a,b)=>a+b.stake,0);
- return{bank:(+cfg.start||0)+dep-wd+pr,avail:(+cfg.start||0)+dep-wd+pr-pend,pr,staked,roi:realStaked?realPr/realStaked*100:null,realPr,fbPr,realStaked,fbStaked,fbConv:fbStaked?fbPr/fbStaked*100:null,potential:pb.reduce((a,b)=>a+potRet(b),0),fbIn,fbUsed,fbBal:fbIn-fbUsed,win:W+L?W/(W+L)*100:null,W,L,n:st.length,pend,pn:pb.length,avg:(x=>x.length?x.reduce((a,b)=>a+b.odds,0)/x.length:0)(st.filter(b=>!isAdj(b))),dep,wd};
+ return{bank:r2((+cfg.start||0)+dep-wd+pr),avail:r2((+cfg.start||0)+dep-wd+pr-pend),pr:r2(pr),staked,roi:realStaked?realPr/realStaked*100:null,realPr,fbPr,realStaked,fbStaked,fbConv:fbStaked?fbPr/fbStaked*100:null,potential:pb.reduce((a,b)=>a+potRet(b),0),fbIn,fbUsed,fbBal:fbIn-fbUsed,win:W+L?W/(W+L)*100:null,W,L,n:st.length,pend,pn:pb.length,avg:(x=>x.length?x.reduce((a,b)=>a+b.odds,0)/x.length:0)(st.filter(b=>!isAdj(b))),dep,wd};
 }
 const byDate=(a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0);
 const uniq=k=>[...new Set(bets.map(b=>b[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -1892,7 +1895,7 @@ function updateSum(){
   $('autoSt').innerHTML=auto?`<span>Statut calculé : <span class="badge ${c.status}">${STL[c.status]}</span></span><button type="button" class="lnk" id="manOn">Corriger</button>`:`<span>Correction manuelle du résultat</span><button type="button" class="lnk" id="manOff">Calcul automatique</button>`}
  $('coWrap').hidden=$('fStatus').value!=='cashout';
  const ok=odds>=1&&s>0&&(legMode?n>0&&($('fType').value!=='Bet Builder'||num($('fManual').value)>1):odds>1);
- const ret=ok?(free?s*(odds-1):s*odds):0,net=ok?ret-(free?0:s):0;
+ const ret=ok?payout({stake:s,odds,freebet:free}):0,net=ok?ret-(free?0:s):0;
  const notes=[];
  if(legMode&&c.voided)notes.push(`${c.voided} sélection${c.voided>1?'s':''} annulée${c.voided>1?'s':''} ou remboursée${c.voided>1?'s':''} : cote ramenée à 1,00.`);
  if(legMode&&$('fType').value==='Bet Builder')notes.push(num($('fManual').value)>1?'Cote globale du Bet Builder : les cotes des sélections ne sont pas multipliées.':'Indique la cote globale du Bet Builder.');
@@ -1960,8 +1963,11 @@ function openForm(b,dup,opt={}){
 $('quick').addEventListener('click',e=>{const b=e.target.closest('[data-u]'),s=e.target.closest('[data-st]');if(b){$('fStake').value=dec(totals().bank/100*b.dataset.u);updateSum()}if(s){$('fStake').value=dec(+s.dataset.st);updateSum();saveDraft()}});
 $('fClose').onclick=()=>closeSheet($('betDlg'));
 
-const sig=b=>(isCombo(b)?b.legs.map(l=>l.event):[b.event]).map(x=>String(x||'').trim().toLowerCase()).sort().join('|');
-const findDup=b=>bets.find(x=>x.id!==b.id&&x.date===b.date&&sig(x)===sig(b)&&Math.abs(x.stake-b.stake)<.005&&Math.abs(x.odds-b.odds)<.005&&(x.book||'')===(b.book||''));
+const sig=b=>(isCombo(b)?b.legs.map(l=>l.event):[b.event]).map(evKey).sort().join('|');
+const near=(a,b)=>!a||!b||Math.abs(tms0(a)-tms0(b))<=3*864e5,tms0=d=>Date.parse(d+'T12:00:00');
+/* même ticket : mêmes matchs, même mise, même cote, à trois jours près (la date lue change selon la capture) */
+const sameBet=(x,b)=>x.id!==b.id&&near(x.date,b.date)&&sig(x)===sig(b)&&Math.abs(x.stake-b.stake)<.005&&Math.abs(x.odds-b.odds)<.011&&(!x.book||!b.book||same(x.book,b.book))&&(isCombo(x)||isCombo(b)||!x.pick||!b.pick||evKey(x.pick)===evKey(b.pick));
+const findDup=b=>{const L=bets.filter(x=>sameBet(x,b));return L.find(x=>!settled(x))||L[0]};
 const fail=(m,el)=>{const box=el?.closest?.('details');if(box)box.open=true;toast(m);el?.focus();return null};
 function buildBet(){
  const s=num($('fStake').value),old=bets.find(b=>b.id===editing),date=$('fDate').value;
@@ -2096,7 +2102,7 @@ function addStep(s){ADD.step=s;const d=$('addDlg');d.querySelectorAll('[data-ste
  d.querySelector('.sb').scrollTop=0}
 function openAdd(){
  if(!store)return toast('Chargement en cours…');
- ADD.run++;BROCR.abort();freeOrig();ADD.res=[];ADD.tk=[];ADD.groups=null;ADD.cache=new Map();ADD.saving=0;
+ ADD.run++;BROCR.abort();freeOrig();ADD.res=[];ADD.tk=[];ADD.groups=null;ADD.cache=new Map();ADD.saving=0;ADD.sure=false;
  let dr=null;try{dr=JSON.parse(localStorage.getItem(DK)||'null')}catch{}
  $('addDraft').hidden=!dr;
  $('addDlg').querySelector('.ahint').textContent=aiOn()?'Lecture par IA active : chaque capture est envoyée à Gemini (Google) pour être lue, puis tu vérifies tout avant d’enregistrer. Désactivable dans Réglages ; sans connexion, lecture sur l’appareil.':'Les images sont lues sur ton appareil et ne sont envoyées nulle part. PNG, JPEG, WEBP et HEIC acceptés.';
@@ -2196,7 +2202,7 @@ function toEdit(T,thumbs,blur,ex={}){
  const book=T.book||'';if(!book)q.book='miss';
  let date=T.placed?T.placed.slice(0,10):'';if(date)q.date=q.placed||'ok';else{const d=T.legs.map(l=>l.dt).filter(Boolean).sort()[0];date=d?d.slice(0,10):T.voice?today():'';q.date=d||T.voice?'warn':'miss'}
  const type=T.type==='Simple'&&legs.length>1?'Combiné':T.type||(legs.length>1?'Combiné':'Simple');
- const E={id:uid(),thumbs:thumbs.filter(Boolean),type,book,date,stake:T.stake?dec(T.stake):'',total:T.total>1?dec(T.total):'',gain:T.gain?dec(T.gain):'',free:T.free,boost:T.boost,boostOdds:T.boostOdds||0,status:T.status&&T.status!=='pending'?T.status:'pending',cash:T.cash?dec(T.cash):'',legs,q,notes:[...T.notes],blur,declN:T.declN||0,src:T,origs:(ex.origs||[]).filter(Boolean),raw:ex.raw||'',parser:T.parser||'',kind:T.kind||'',own:!T.kind,zoneAlt:T.zoneAlt||0};
+ const E={id:uid(),thumbs:thumbs.filter(Boolean),type,book,date,stake:T.stake?dec(T.stake):'',total:T.total>1?dec(T.total):'',gain:T.gain?dec(T.gain):'',free:T.free,boost:T.boost,boostOdds:T.boostOdds||0,status:T.status&&T.status!=='pending'?T.status:'pending',cash:T.cash?dec(T.cash):'',legs,q,notes:[...T.notes],blur,declN:T.declN||0,src:T,origs:(ex.origs||[]).filter(Boolean),raw:ex.raw||'',parser:T.parser||'',kind:T.kind||'',own:!T.kind,unsure:!T.kind&&!T.placed&&!T.voice&&!T.ref&&(!T.status||T.status==='pending'),zoneAlt:T.zoneAlt||0};
  if(!T.legs.length)E.notes.unshift(T.notTicket?'Cette image ne ressemble pas à un ticket de pari : aucune cote reconnue. Remplis le pari à la main ou essaie une autre capture.':'Je n’ai pas réussi à lire les sélections. Complète-les en t’aidant de la capture : le reste est conservé.');
  if(blur){E.notes.unshift('Image floue : toutes les valeurs sont à vérifier.');for(const k in E.q)if(E.q[k]==='ok')E.q[k]='warn';E.legs.forEach(l=>{for(const k in l.q)if(l.q[k]==='ok')l.q[k]='warn'})}
  if(!E.total&&E.type!=='Bet Builder'){const p=legsProd(E);if(p>1){E.total=dec(p);E.q.total='warn';E.totalCalc=1}}
@@ -2224,7 +2230,7 @@ function mergeE(A,B){const k=l=>[l.event,l.pick,num(l.odds)].map(x=>BRT.fold(Str
  for(const f of['book','date','stake','total','gain','cash'])if(!String(E[f]||'').trim()&&String(B[f]||'').trim()){E[f]=B[f];E.q[f]=B.q[f]}
  if(num(A.stake)>0&&num(B.stake)>0&&Math.abs(num(A.stake)-num(B.stake))>.004){E.q.stake='warn';E.notes.push(`Deux mises différentes (${A.stake} € et ${B.stake} €) : la mise n’est comptée qu’une fois, vérifie-la.`)}
  for(const n of B.notes)if(!E.notes.includes(n))E.notes.push(n);
- E.free=A.free||B.free;E.boost=A.boost||B.boost;E.kind=A.kind||B.kind;E.own=A.own&&B.own;E.zoneAlt=A.zoneAlt||B.zoneAlt;E.blur=A.blur||B.blur;
+ E.free=A.free||B.free;E.boost=A.boost||B.boost;E.kind=A.kind||B.kind;E.own=A.own&&B.own;E.unsure=A.unsure&&B.unsure;E.zoneAlt=A.zoneAlt||B.zoneAlt;E.blur=A.blur||B.blur;
  if(E.legs.length>1&&E.type==='Simple')E.type='Combiné';if(E.totalCalc){const p=legsProd(E);E.total=p>1?dec(p):''}
  return E}
 const qCls=q=>q==='ok'?'q-ok':q==='warn'?'q-warn':q==='miss'?'q-miss':'';
@@ -2238,7 +2244,7 @@ function checks(E){
  if(E.type==='Bet Builder'&&!(t>1))n.push({w:1,x:'Indique la cote globale du Bet Builder (les cotes des sélections ne se multiplient pas).'});
  if(!String(E.book||'').trim())n.push({w:1,x:'Bookmaker non reconnu sur la capture.',fix:favBook()?`C’est ${esc(favBook())}`:'',set:{book:favBook()}});
  if(!E.date)n.push({w:1,x:'Date du pari absente de la capture.',fix:'Aujourd’hui',set:{date:today()}});
- const b=eToBet(E,1);if(b){const d=findDup(b);if(d)n.push({w:2,x:`Ticket déjà enregistré ? ${esc(d.event)} · ${money(d.stake)} à ${dec(d.odds)} le ${fmtD(d.date)}.`})}
+ const b=eToBet(E,1);if(b){const d=findDup(b);if(d)n.push(!settled(d)&&settled(b)?{w:2,x:`Déjà dans tes paris en cours : son résultat sera mis à jour (${STL[b.status].toLowerCase()}), sans créer de doublon.`}:{w:2,x:`Ticket déjà enregistré ? ${esc(d.event)} · ${money(d.stake)} à ${dec(d.odds)} le ${fmtD(d.date)}.`})}
  return n;
 }
 function renderReview(){
@@ -2247,6 +2253,7 @@ function renderReview(){
  <p class="hint rvg">${nOk} captures · ${ADD.tk.length} ticket${ADD.tk.length>1?'s':''} reconnu${ADD.tk.length>1?'s':''}. Fusionne ou sépare un ticket depuis sa carte.</p>`:''}
  ${errs.map(r=>`<p class="value neg">${esc(r.name||'Capture')} : ${esc(r.err)}</p>`).join('')}
  <div class="rvb"><button type="button" class="btn ghost sm" id="rvChk" hidden>${ic('target')}<span></span></button><button type="button" class="lnk" id="rvCancel">Annuler l’import</button></div>
+ <label class="pzf" id="rvSureL" hidden><b>${ADD.tk.length>1?'Paris déjà placés ?':'Pari déjà placé ?'}</b><span><input type="checkbox" id="rvSure"${ADD.sure?' checked':''}> ${ADD.tk.length>1?'Oui, ils sont validés chez mon bookmaker':'Oui, il est validé chez mon bookmaker'}</span></label>
  ${paused()?`<label class="pzf"><b>Pause en cours</b><span><input type="checkbox" id="rvPlaced"> Ces paris sont déjà placés chez mon bookmaker</span></label>`:''}`;
  $('rvList').innerHTML=ADD.tk.map((E,i)=>tkHTML(E,i)).join('');
  $('rvSave').textContent=ADD.tk.length>1?`Enregistrer les ${ADD.tk.length} tickets`:'Enregistrer le pari';
@@ -2258,7 +2265,7 @@ function errTargets(){const out=[];ADD.tk.forEach((E,i)=>{const bb=E.type==='Bet
  for(const k of['book','date','stake','total']){if(bb&&k==='total'&&num(E.total)>1&&E.q.total!=='warn')continue;const v=String(E[k]||'').trim();if(!v||E.q[k]==='warn'||E.q[k]==='miss')out.push({i,sel:`[data-k=${k}]`})}
  E.legs.forEach((l,j)=>{for(const k of['event','pick','odds']){if(bb&&k==='odds')continue;const v=String(l[k]||'').trim();if((!v&&k!=='pick')||l.q[k]==='warn'||l.q[k]==='miss')out.push({i,sel:`[data-l="${j}"] [data-lk=${k}]`})}})});return out}
 /* bilan de l'import avant validation : rien n'est appliqué au solde avant « Enregistrer » */
-function updSum(){const el=$('rvSum');if(!el||!store)return;
+function updSum(){const el=$('rvSum');if(!el||!store)return;if($('rvSureL'))$('rvSureL').hidden=paused()||!needSure();
  let real=0,fb=0,pot=0,imp=0;const B=ADD.tk.map(E=>{try{return eToBet(E,1)}catch{return null}}).filter(Boolean);
  for(const b of B){if(!(b.stake>0))continue;if(b.freebet)fb+=b.stake;else real+=b.stake;if(settled(b))imp+=profit(b);else{imp-=realStake(b);if(b.odds>1)pot+=potRet(b)}}
  const T=errTargets(),an=ADD.tk.reduce((a,E)=>a+checks(E).length+E.notes.length,0),av=totals().avail;
@@ -2301,7 +2308,7 @@ function tkHTML(E,i){
  </div>
  </article>`;
 }
-const potTxt=E=>{const s=num(E.stake),t=num(E.total);return s>0&&t>1?dec(E.free?s*(t-1):s*t):''};
+const potTxt=E=>{const s=num(E.stake),t=num(E.total);return s>0&&t>1?dec(payout({stake:s,odds:t,freebet:E.free})):''};
 function tkNotes(E){return[...E.notes.map(x=>({w:1,x:esc(x)})),...checks(E)].map((n,k)=>`<p class="nt ${n.w===2?'dup':''}">${ic(n.w===2?'dup':'target')}<span>${n.x}</span>${n.fix?`<button type="button" class="lnk" data-fix="${k}">${n.fix}</button>`:''}</p>`).join('')}
 function legHTML(E,l,j){
  const bb=E.type==='Bet Builder';
@@ -2389,23 +2396,41 @@ function validate(E,i){
 /* un seul enregistrement à la fois : un double appui ne crée jamais deux paris */
 $('rvSave').onclick=async()=>{if(ADD.saving||ADD.step!=='review')return;ADD.saving=1;$('rvSave').disabled=true;
  try{await saveReview()}finally{ADD.saving=0;$('rvSave').disabled=false}};
+/* rien n'est enregistré tant que la capture ne prouve pas, ou que tu ne confirmes pas, que le pari est placé */
+const needSure=()=>ADD.tk.some(E=>E.unsure&&(E.type==='Simple'?(E.status||'pending'):comboCalc({legs:E.legs.map(l=>({...l,odds:num(l.odds)}))}).status)==='pending');
+$('rvTop').addEventListener('change',e=>{if(e.target.id==='rvSure')ADD.sure=e.target.checked});
+function placedOk(){
+ const nc=ADD.tk.findIndex(E=>E.kind&&!E.own);if(nc>=0){const o=$('rvList').querySelector(`[data-t="${nc}"] [data-own]`)?.closest('.pzf');o?.scrollIntoView({block:'center'});o?.classList.add('flash');const m=ADD.tk[nc].kind==='draft'?'Confirme que ce pari a bien été placé':'Confirme que ce pari partagé est le tien';toast(ADD.tk.length>1?`Ticket ${nc+1} : ${m[0].toLowerCase()+m.slice(1)}`:m);return false}
+ if(paused()&&!$('rvPlaced')?.checked){$('rvTop').scrollIntoView({block:'nearest'});toast('Pause en cours : confirme que ces paris sont déjà placés');return false}
+ if(!paused()&&needSure()&&!$('rvSure')?.checked){const o=$('rvSureL');o.scrollIntoView({block:'center'});o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash');toast(ADD.tk.length>1?'Confirme que ces paris sont déjà placés':'Confirme que ce pari est déjà placé');return false}
+ return true;
+}
+/* résultat lu sur une nouvelle capture d'un pari déjà en cours : on met à jour, on ne duplique pas */
+function mergeResult(d,b){
+ const nb=JSON.parse(JSON.stringify(d));
+ if(isCombo(nb)){const L=[...(b.legs||[])];nb.legs.forEach(l=>{const i=L.findIndex(x=>evKey(x.event)===evKey(l.event)&&(!x.pick||!l.pick||evKey(x.pick)===evKey(l.pick)));const j=i>=0?i:L.findIndex(x=>evKey(x.event)===evKey(l.event));if(j>=0){if(['won','lost','void','cancel'].includes(L[j].st))l.st=L[j].st;L.splice(j,1)}});
+  delete nb.manual;normalize(nb);if(nb.status!==b.status){nb.manual=true;nb.status=b.status}}
+ else nb.status=b.status;
+ if(b.status==='cashout')nb.cash=b.cash;
+ return logChanges(d,nb);
+}
 async function saveReview(){
  if(!store)return toast('Chargement en cours…');
  for(const[i,E]of ADD.tk.entries()){let bad=validate(E,i);if(bad.length&&!E.edit){E.edit=1;refreshTk(i);bad=validate(E,i)}if(bad.length){toast((ADD.tk.length>1?`Ticket ${i+1} : `:'')+bad[0].msg);(bad[0].f||$('rvList').querySelector(`[data-t="${i}"]`))?.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});setTimeout(()=>bad[0].f?.focus({preventScroll:true}),300);return}}
- const nc=ADD.tk.findIndex(E=>E.kind&&!E.own);if(nc>=0){const o=$('rvList').querySelector(`[data-t="${nc}"] [data-own]`)?.closest('.pzf');o?.scrollIntoView({block:'center'});o?.classList.add('flash');const m=ADD.tk[nc].kind==='draft'?'Confirme que ce pari a bien été placé':'Confirme que ce pari partagé est le tien';return toast(ADD.tk.length>1?`Ticket ${nc+1} : ${m[0].toLowerCase()+m.slice(1)}`:m)}
- if(paused()&&!$('rvPlaced')?.checked){$('rvTop').scrollIntoView({block:'nearest'});return toast('Pause en cours : confirme que ces paris sont déjà placés')}
- const B=ADD.tk.map(E=>eToBet(E));
+ if(!placedOk())return;
+ const all=ADD.tk.map(E=>eToBet(E)),used=new Set(),up=[],B=[];
+ for(const b of all){const d=settled(b)&&bets.find(x=>!settled(x)&&!used.has(x.id)&&sameBet(x,b));if(d){used.add(d.id);up.push([d,b])}else B.push(b)}
  const li=B.flatMap((b,k)=>limitIssues(b).map(x=>(B.length>1?`Ticket ${k+1} : `:'')+x));
  if(li.length&&!await ask('Limite dépassée',`<p class="hint">Ces paris dépassent tes limites :</p><ul class="hint" style="margin:8px 0 0;padding-left:18px">${li.map(x=>`<li>${x}</li>`).join('')}</ul>`,'Enregistrer quand même',true))return;
- const dups=B.map(b=>[b,findDup(b)]).filter(x=>x[1]);
+ const dups=B.map((b,k)=>[b,findDup(b)||B.slice(0,k).find(x=>sameBet(x,b))]).filter(x=>x[1]);
  if(dups.length&&!await ask('Ticket déjà enregistré ?',`<p class="hint">${dups.map(([b,d])=>`<b>${esc(d.event)}</b> · ${money(d.stake)} à ${dec(d.odds)}, le ${fmtD(d.date)}`).join('<br>')}</p><p class="hint" style="margin-top:8px">L’enregistrer quand même ?</p>`,'Enregistrer quand même'))return;
- B.forEach((b,k)=>{b.ts=Date.now()+k;store.saveBet(b)});hook('saved',{tk:ADD.tk,bets:B});
- addStep('done');$('doneT').textContent=B.length>1?`${B.length} paris enregistrés`:'Pari enregistré';
- $('doneS').textContent=B.length===1?`${B[0].legs?`Combiné · ${B[0].legs.length} sélections`:B[0].event} · ${money(B[0].stake)} à ${dec(B[0].odds)}`:'';
+ B.forEach((b,k)=>{b.ts=Date.now()+k;store.saveBet(b)});up.forEach(([d,b])=>store.saveBet(mergeResult(d,b)));hook('saved',{tk:ADD.tk,bets:B});
+ addStep('done');$('doneT').textContent=[B.length?B.length>1?`${B.length} paris enregistrés`:'Pari enregistré':'',up.length?up.length>1?`${up.length} résultats mis à jour`:'Résultat mis à jour':''].filter(Boolean).join(' · ');
+ $('doneS').textContent=!B.length&&up.length===1?`${up[0][0].event} · ${STL[up[0][1].status].toLowerCase()} · ${smoney(profit(up[0][1]))}`:B.length===1?`${B[0].legs?`Combiné · ${B[0].legs.length} sélections`:B[0].event} · ${money(B[0].stake)} à ${dec(B[0].odds)}`:'';
  M_h(2);setTimeout(()=>{if(ADD.step==='done')closeSheet($('addDlg'))},reduce()?700:1300);
 }
 /* ouvrir dans le formulaire complet */
-$('rvForm').onclick=()=>{const E=ADD.tk[0];if(!E)return;const b=eToBet(E);closeSheet($('addDlg'));
+$('rvForm').onclick=()=>{const E=ADD.tk[0];if(!E||!placedOk())return;const b=eToBet(E);closeSheet($('addDlg'));
  setTimeout(()=>{openForm(b,1,{fresh:1});$('fTitle').textContent='Nouveau pari';if(E.status&&E.type==='Simple')setSeg('statSeg','fStatus',E.status);if(E.type==='Bet Builder')setSeg('typeSeg','fType','Bet Builder');setMode();$('fDate').value=E.date;FL.forEach((l,k)=>{l.st=E.legs[k]?.st||'wait'});renderLegs?.();updateSum();saveDraft()},240)};
 
 /* ---------- fiche détaillée d'un ticket ---------- */
@@ -3159,7 +3184,7 @@ document.addEventListener('pointerdown',e=>{
 });
 
 /* ---------- passerelle vers les modules (js/) ---------- */
-window.BR={isAdj,limBars,alerts,paused,leftTxt,lim,limUse,toggleHide,syncTheme,get locked(){return locked},renderDash,HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
+window.BR={r2,payout,findDup,isAdj,limBars,alerts,paused,leftTxt,lim,limUse,toggleHide,syncTheme,get locked(){return locked},renderDash,HOOK,hook,DEMO,$,esc,eur,sgn,dec,num,iso,today,fmtD,longD,MO,MOL,uid,STL,LEG_ST,cls,reduce,ic,paintIcons,ui,saveUi,money,smoney,toast,applyTheme,countTo,idb,
  get bets(){return bets},get moves(){return moves},get cfg(){return cfg},get store(){return store},get auth(){return auth},get cur(){return cur},get LIVE(){return LIVE},
  profit,realStake,potRet,settled,isCombo,comboCalc,totals,byDate,uniq,render,route,drawChart,hideUI,openSheet,closeSheet,ask,openAdd,addStep,analyse,buildTickets,renderReview,ADD,
  parseTicket:(t,o={})=>hook('ticket',parseTicket(t,{comps:allComps(),...o})),openForm,openDet,openMenu,ROUTES,sameTicket,toEdit,eToBet,errTargets,importFlow,bulk,MK,BOOKS,closeMenu,findDup,logChanges,normalize,sync:()=>auth?sync(true):Promise.resolve(),track:()=>track(),
