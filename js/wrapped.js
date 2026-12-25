@@ -31,7 +31,7 @@ function budget(s){
 }
 function slides(p,mask){
  const s=stats(p),q=stats(prevP(p)),m=n=>mask||B.ui.hide?'•••• €':B.eur(n),sm=n=>mask||B.ui.hide?'••••':B.sgn(n),pl=perLabel(p),S=[];
- if(!s.n)return[{k:'Mizlio Wrapped',h:`Aucun pari sur ${pl}`,sub:'Choisis une autre période.'}];
+ if(!s.n)return[{k:'Mizlio Wrapped',h:`Aucun ticket sur ${pl}`,sub:'Choisis une autre période.'}];
  S.push({k:'Mizlio Wrapped',h:`Ton bilan de ${pl}`,big:String(s.n),u:`ticket${s.n>1?'s':''}`,sub:`${s.n-s.combos} simple${s.n-s.combos>1?'s':''} · ${s.combos} combiné${s.combos>1?'s':''}`});
  S.push({k:'Argent engagé',h:'Total misé sur la période',big:m(s.staked),sub:`Mise moyenne ${m(s.avgS)} · cote moyenne ${s.avgO?B.dec(s.avgO):'–'}`});
  S.push({k:'Résultat',h:s.net>=0?'Résultat net positif':'Résultat net négatif',big:sm(s.net),tone:B.cls(s.net),sub:`${s.W} gagné${s.W>1?'s':''} · ${s.Lo} perdu${s.Lo>1?'s':''}${s.roi==null?'':` · ROI ${(s.roi>0?'+':'')+B.dec(s.roi,1)} %`}`});

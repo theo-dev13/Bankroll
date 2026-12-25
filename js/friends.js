@@ -90,7 +90,7 @@ async function feed(){
  $('frShare').onclick=pickTicket;
  box.onclick=async e=>{
   const x=e.target.closest('[data-rx]');if(x){const s=x.closest('[data-s]').dataset.s,on=x.getAttribute('aria-pressed')==='true';try{on?await api(`bankroll_reactions?share_id=eq.${s}&user_id=eq.${uid()}&kind=eq.${x.dataset.rx}`,{method:'DELETE'}):await api('bankroll_reactions',{method:'POST',body:{share_id:s,kind:x.dataset.rx}});M.haptic();feed()}catch(err){B.toast(err.message)}return}
-  const d=e.target.closest('[data-del]');if(d&&await B.ask('Supprimer ce partage ?','<p class="hint">Le ticket et ses commentaires disparaîtront du groupe. Ton pari reste dans ton historique.</p>','Supprimer',true)){try{await api(`bankroll_shares?id=eq.${d.dataset.del}`,{method:'DELETE'});feed()}catch(err){B.toast(err.message)}return}
+  const d=e.target.closest('[data-del]');if(d&&await B.ask('Supprimer ce partage ?','<p class="hint">Le ticket et ses commentaires disparaîtront du groupe. Ton ticket reste dans ton historique.</p>','Supprimer',true)){try{await api(`bankroll_shares?id=eq.${d.dataset.del}`,{method:'DELETE'});feed()}catch(err){B.toast(err.message)}return}
   const dc=e.target.closest('[data-dc]');if(dc){try{await api(`bankroll_comments?id=eq.${dc.dataset.dc}`,{method:'DELETE'});feed()}catch(err){B.toast(err.message)}return}
   const bk=e.target.closest('[data-blk]');if(bk&&await B.ask(`Bloquer ${esc(nm(bk.dataset.blk))} ?`,'<p class="hint">Tu ne verras plus ses tickets ni ses commentaires. Tu pourras le débloquer depuis l’onglet Membres.</p>','Bloquer',true)){try{await api('bankroll_blocks',{method:'POST',body:{blocked:bk.dataset.blk}});B.toast('Utilisateur bloqué');feed()}catch(err){B.toast(err.message)}}
  };
@@ -106,7 +106,7 @@ function cleanTicket(b,show){
 function pickTicket(){
  const L=[...B.bets].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,40);
  const box=$('frTab');box.innerHTML=`<button type="button" class="lnk2" id="frBk">‹ Retour au fil</button><label class="frShow"><button class="sw" type="button" role="switch" id="frAmt" aria-checked="false" aria-label="Afficher la mise"></button>Afficher la mise de ce ticket</label>
- <div class="list">${L.map(b=>`<a href="#" data-pk="${esc(b.id)}"><div class="grow"><div class="t1">${esc(B.isCombo(b)?`Combiné · ${b.legs.length} sélections`:b.event)}</div><div class="t2">${esc([b.pick,B.dec(b.odds),B.fmtD(b.date)].filter(Boolean).join(' · '))}</div></div><span class="badge ${b.status}">${B.STL[b.status]||'En cours'}</span></a>`).join('')||'<div class="li">Aucun pari enregistré.</div>'}</div>`;
+ <div class="list">${L.map(b=>`<a href="#" data-pk="${esc(b.id)}"><div class="grow"><div class="t1">${esc(B.isCombo(b)?`Combiné · ${b.legs.length} sélections`:b.event)}</div><div class="t2">${esc([b.pick,B.dec(b.odds),B.fmtD(b.date)].filter(Boolean).join(' · '))}</div></div><span class="badge ${b.status}">${B.STL[b.status]||'En cours'}</span></a>`).join('')||'<div class="li">Aucun ticket enregistré.</div>'}</div>`;
  $('frBk').onclick=feed;$('frAmt').onclick=e=>e.currentTarget.setAttribute('aria-checked',e.currentTarget.getAttribute('aria-checked')!=='true');
  box.querySelectorAll('[data-pk]').forEach(a=>a.onclick=async e=>{e.preventDefault();const b=B.bets.find(x=>x.id===a.dataset.pk),show=$('frAmt').getAttribute('aria-checked')==='true';
   try{await api('bankroll_shares',{method:'POST',body:{group_id:S.g,ticket:cleanTicket(b,show),show_amount:show},prefer:'return=minimal'});B.toast('Ticket partagé');feed()}catch(err){B.toast(err.message)}});

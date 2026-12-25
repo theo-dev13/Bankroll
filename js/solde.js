@@ -12,13 +12,13 @@ M.fixBalance=()=>{
  if(B.ui.hide)return B.toast('Affiche d’abord tes montants avec l’œil');
  const t=B.totals(),d=M.sheet('fixDlg','Corriger mon solde',{foot:true});
  d.body.innerHTML=`<div class="stack"><div class="fixD"><span>Solde affiché</span><b class="tnum">${B.money(t.avail)}</b></div>
- ${t.pn?`<p class="hint">${B.money(t.pend)} en jeu sur ${t.pn} pari${t.pn>1?'s':''} en cours, déjà retirés de ce solde.</p>`:''}
+ ${t.pn?`<p class="hint">${B.money(t.pend)} en jeu sur ${t.pn} ticket${t.pn>1?'s':''} en cours, déjà retirés de ce solde.</p>`:''}
  <label class="fld big-in"><span>Vrai montant (€)</span><input id="fixV" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
  <div class="fixD" id="fixG" hidden><span>Écart</span><b class="tnum"></b></div>
  <div class="fixR" id="fixR" role="radiogroup" aria-label="Raison de l’écart" hidden>
-  <label><input type="radio" name="fixK" value="bet"><span><b>J’ai perdu des paris</b><small>Compte dans ton bénéfice et tes statistiques.</small></span></label>
-  <label><input type="radio" name="fixK" value="adj"><span><b>Simple ajustement</b><small>Change le solde, pas tes statistiques de paris.</small></span></label></div>
- <p class="hint" id="fixUp" hidden>Ton solde augmente avec un simple ajustement. Si c’est un pari gagné, ajoute plutôt le pari pour qu’il compte dans tes statistiques.</p></div>`;
+  <label><input type="radio" name="fixK" value="bet"><span><b>J’ai perdu des tickets</b><small>Compte dans ton bénéfice et tes statistiques.</small></span></label>
+  <label><input type="radio" name="fixK" value="adj"><span><b>Simple ajustement</b><small>Change le solde, pas tes statistiques de tickets.</small></span></label></div>
+ <p class="hint" id="fixUp" hidden>Ton solde augmente avec un simple ajustement. Si c’est un ticket gagné, ajoute plutôt le ticket pour qu’il compte dans tes statistiques.</p></div>`;
  d.foot.innerHTML='<button type="button" class="btn pri full" id="fixOk" disabled>Corriger</button>';
  const val=()=>parse($('fixV').value),kind=()=>d.body.querySelector('[name=fixK]:checked')?.value;
  const paint=()=>{const v=val(),g=v==null?0:gap(v),on=v!=null&&Math.abs(g)>=.005;

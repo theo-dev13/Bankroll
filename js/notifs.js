@@ -38,7 +38,7 @@ let busy=false;
 function paint(){
  const sw=$('pushSw');if(!sw)return;const w=why(),k=on();
  sw.setAttribute('aria-checked',k);
- $('pushInfo').textContent=busy?'Activation…':w||(k?'Résultats, dernière sélection d’un combiné et paris à régler':'Reçois le résultat de tes paris, même appli fermée');
+ $('pushInfo').textContent=busy?'Activation…':w||(k?'Résultats, dernière sélection d’un combiné et tickets à régler':'Reçois le résultat de tes tickets, même appli fermée');
  $('quietRow').hidden=!k;$('quietSw').setAttribute('aria-checked',B.cfg.quiet!==false);
 }
 $('pushSw').onclick=async()=>{

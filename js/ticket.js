@@ -228,7 +228,7 @@ function parseTicket(src,opt={}){
   const prodOk=T.type==='Combiné'&&T.legs.length>1&&T.legs.every(l=>l.odds>1)&&Math.abs(T.stake*prod-T.gain)/T.gain<.012;
   if(r>1.015&&prodOk){T.cf.total='warn';T.notes.push('Le gain correspond au produit des cotes des sélections : la cote totale lue est peut-être erronée, vérifie-la sur la capture.')}
   else if(r>1.015){T.boost=true;T.cf.gain=T.cf.gain||'ok';T.boostOdds=+(T.free?T.gain/T.stake+1:T.gain/T.stake).toFixed(3);T.notes.push(`Gain affiché supérieur à mise × cote : cote boostée (cote effective ${String(T.boostOdds).replace('.',',')}).`)}
-  else if(r<.985&&!T.free&&Math.abs(T.gain-T.stake*(T.total-1))/T.gain<.015){T.free=true;T.notes.push('Le gain ne comprend pas la mise : pari en freebet.')}
+  else if(r<.985&&!T.free&&Math.abs(T.gain-T.stake*(T.total-1))/T.gain<.015){T.free=true;T.notes.push('Le gain ne comprend pas la mise : ticket en freebet.')}
   else if(r<.985){T.cf.gain='warn';T.notes.push('Le gain affiché ne correspond pas à mise × cote : vérifie la mise, la cote et le gain.')}}
  if(T.declN&&T.declN>T.legs.length&&T.type!=='Simple')T.notes.push(`${T.declN} sélections annoncées, ${T.legs.length} lue${T.legs.length>1?'s':''} : ajoute une autre capture ou complète à la main.`);
  if(!T.status){const ls=T.legs.map(l=>l.st);T.status=T.legs.length===1&&['won','lost','void'].includes(ls[0])?ls[0]:''}
@@ -237,9 +237,9 @@ function parseTicket(src,opt={}){
  if(T.zoneOnly&&(T.stake>0&&T.gain>0&&!T.free&&Math.abs(T.stake*T.total-T.gain)<=.011||T.type==='Combiné'&&T.legs.length>1&&T.legs.every(l=>l.odds>1)&&Math.abs(prod-T.total)<=.006)){T.cf.total='ok';T.notes=T.notes.filter(n=>n!==T.zoneOnly)}
  cohere(T);
  T.state=T.kind||T.status||'pending';
- if(T.kind==='draft')T.notes.unshift('Coupon non validé (écran avant « Parier ») : ce pari n’est peut-être pas placé. Enregistre-le seulement s’il l’a été.');
- if(T.kind==='share')T.notes.unshift('Carte partagée : enregistre-la seulement si ce pari est le tien. Les gains indiqués sont potentiels.');
- if(T.cashOffer&&T.status!=='cashout')T.notes.push(`Cash out proposé : ${String(T.cashOffer.toFixed(2)).replace('.',',')} € (le pari reste en cours).`);
+ if(T.kind==='draft')T.notes.unshift('Coupon non validé (écran avant « Parier ») : ce ticket n’est peut-être pas placé. Enregistre-le seulement s’il l’a été.');
+ if(T.kind==='share')T.notes.unshift('Carte partagée : enregistre-la seulement si ce ticket est le tien. Les gains indiqués sont potentiels.');
+ if(T.cashOffer&&T.status!=='cashout')T.notes.push(`Cash out proposé : ${String(T.cashOffer.toFixed(2)).replace('.',',')} € (le ticket reste en cours).`);
  return T;
 }
 /* cohérence mathématique : deux lectures indépendantes qui se recoupent (produit des cotes = cote totale, mise × cote = gain)
@@ -274,7 +274,7 @@ function sameTicket(list){if(list.length<2)return false;
  return overlap||partial&&money<=1||money<=1&&list.some(t=>!t.stake&&!(t.total>1))}
 /* captures d'un import regroupées en tickets, dans l'ordre : une capture rejoint le ticket précédent seulement si rien ne les oppose
    (mise, cote totale, bookmaker ou date différents) et qu'un indice les relie (sélection commune, ticket incomplet, capture sans montant).
-   Même match ou même cote ne suffisent pas : deux paris sur le même choix avec des mises différentes restent séparés. */
+   Même match ou même cote ne suffisent pas : deux tickets sur le même choix avec des mises différentes restent séparés. */
 const near=(a,b,e=.006)=>Math.abs(a-b)<e;
 function conflict(a,b){return a.stake>0&&b.stake>0&&!near(a.stake,b.stake,.005)||a.total>1&&b.total>1&&!near(a.total,b.total)||a.book&&b.book&&fold(a.book)!==fold(b.book)||a.placed&&b.placed&&a.placed.slice(0,16)!==b.placed.slice(0,16)||a.free!==b.free&&a.stake>0&&b.stake>0}
 const hasMoney=t=>t.stake>0||t.total>1&&t.legs.length>1;
@@ -338,14 +338,14 @@ function fromAI(a,opt={}){
  // gain affiché : confirme la mise et la cote, ou signale un boost / un freebet ; un gain à 0 (pari perdu) ne dit rien
  if(T.stake>0&&T.total>1&&T.gain>0){const exp=T.free?T.stake*(T.total-1):T.stake*T.total,r=T.gain/exp;
   if(r>1.015){T.boost=true;T.boostOdds=+(T.free?T.gain/T.stake+1:T.gain/T.stake).toFixed(3);T.notes.push(`Gain affiché supérieur à mise × cote : cote boostée (cote effective ${String(T.boostOdds).replace('.',',')}).`)}
-  else if(r<.985&&!T.free&&Math.abs(T.gain-T.stake*(T.total-1))/T.gain<.015){T.free=true;T.notes.push('Le gain ne comprend pas la mise : pari en freebet.')}
+  else if(r<.985&&!T.free&&Math.abs(T.gain-T.stake*(T.total-1))/T.gain<.015){T.free=true;T.notes.push('Le gain ne comprend pas la mise : ticket en freebet.')}
   else if(r<.985){T.cf.gain='warn';T.notes.push('Le gain affiché ne correspond pas à mise × cote : vérifie la mise, la cote et le gain.')}
   else{T.cf.stake='ok';T.cf.total='ok';T.cf.gain='ok'}}
  if(!T.status){const ls=T.legs.map(l=>l.st);if(T.legs.length===1&&['won','lost','void'].includes(ls[0]))T.status=ls[0]}
  T.cf.book=T.book?T.cf.book||'ok':'miss';T.cf.stake=T.stake?T.cf.stake||'ok':'miss';T.cf.total=T.total>1?T.cf.total||'ok':T.type==='Bet Builder'?'miss':'miss';T.cf.gain=T.gain?T.cf.gain||'ok':'miss';T.cf.placed=T.placed?'ok':'';T.cf.status=T.status?'ok':'';
  T.state=T.kind||T.status||'pending';
- if(T.kind==='draft')T.notes.unshift('Coupon non validé (écran avant « Parier ») : ce pari n’est peut-être pas placé. Enregistre-le seulement s’il l’a été.');
- if(T.kind==='share')T.notes.unshift('Carte partagée : enregistre-la seulement si ce pari est le tien.');
+ if(T.kind==='draft')T.notes.unshift('Coupon non validé (écran avant « Parier ») : ce ticket n’est peut-être pas placé. Enregistre-le seulement s’il l’a été.');
+ if(T.kind==='share')T.notes.unshift('Carte partagée : enregistre-la seulement si ce ticket est le tien.');
  return T;
 }
 /* même ticket vu sur deux captures (référence identique, ou mêmes sélections et même mise) */

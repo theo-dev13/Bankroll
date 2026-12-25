@@ -136,7 +136,7 @@ function toReview(Ts,thumbs,raws){
 M.toReview=toReview;
 let rec=null;
 function voiceUI(){
- const d=M.sheet('voiceDlg','Dicter un pari',{foot:1});
+ const d=M.sheet('voiceDlg','Dicter un ticket',{foot:1});
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  d.body.innerHTML=`<div class="vc"><button type="button" class="micb" id="vMic" aria-pressed="false" aria-label="Commencer la dictée"${SR?'':' hidden'}>${SV(P.mic)}</button>
   <p class="hint" id="vState">${SR?'Touche le micro et parle naturellement.':'La dictée intégrée n’est pas disponible dans ce navigateur. Touche le champ ci-dessous puis le micro du clavier pour dicter.'}</p></div>
@@ -154,7 +154,7 @@ function voiceUI(){
    rec.start();mic.setAttribute('aria-pressed','true');mic.classList.add('on');st.textContent='J’écoute… touche à nouveau pour arrêter.';M.haptic()}
   catch{st.textContent='Dictée indisponible. Utilise le micro du clavier.';stop();tx.focus()}
  };
- $('vGo').onclick=()=>{stop();const t=tx.value.trim();if(!t)return B.toast('Dicte ou écris d’abord ton pari');const T=parseVoice(t);if(!T.legs.length)return B.toast('Aucune sélection reconnue : précise le match et la cote');B.closeSheet(d);setTimeout(()=>toReview([T]),220)};
+ $('vGo').onclick=()=>{stop();const t=tx.value.trim();if(!t)return B.toast('Dicte ou écris d’abord ton ticket');const T=parseVoice(t);if(!T.legs.length)return B.toast('Aucune sélection reconnue : précise le match et la cote');B.closeSheet(d);setTimeout(()=>toReview([T]),220)};
  d.addEventListener('close',stop,{once:true});
  M.open(d);if(!SR)setTimeout(()=>tx.focus(),300);
 }
@@ -215,11 +215,11 @@ async function readOne(f,set){
  throw new Error('Format non pris en charge');
 }
 function importUI(files){
- const d=M.sheet('impDlg','Importer des paris',{foot:1});IM.cancel=false;
+ const d=M.sheet('impDlg','Importer des tickets',{foot:1});IM.cancel=false;
  const choose=()=>{IM.rows=[];IM.head=null;d.foot.innerHTML='';
   d.body.innerHTML=`<label class="drop imp" id="impDrop"><input type="file" id="impF" multiple accept=".csv,.tsv,.txt,.xlsx,.xls,.ods,.pdf,.json,image/*,.heic,.heif" hidden>${SV(P.sheet,'i big')}<b>Choisir des fichiers</b><small>CSV, Excel, PDF, captures d’écran · plusieurs à la fois</small></label>
   <div class="list" style="margin-top:14px"><div class="li"><div class="grow"><div class="t1">Historique d’un bookmaker</div><div class="t2">Exporte ton historique en CSV ou Excel depuis le site du bookmaker quand il le propose, puis importe-le ici. Les colonnes sont reconnues automatiquement et tu peux les corriger.</div></div></div></div>
-  ${M.store('lastImport')?.ids?.length?`<button type="button" class="btn ghost full" id="impUndoLast" style="margin-top:12px">Annuler le dernier import (${M.store('lastImport').ids.length} paris)</button>`:''}
+  ${M.store('lastImport')?.ids?.length?`<button type="button" class="btn ghost full" id="impUndoLast" style="margin-top:12px">Annuler le dernier import (${M.store('lastImport').ids.length} tickets)</button>`:''}
   <p class="hint" style="margin-top:12px">Tout est lu sur ton appareil. Les doublons sont détectés et rien n’est enregistré sans ta validation.</p>`;
   $('impF').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)run(f)};
   const dz=$('impDrop');['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,()=>dz.classList.remove('over')));dz.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files];if(f.length)run(f)});
@@ -258,10 +258,10 @@ function importUI(files){
   ${IM.errs.length?`<div class="value"><b>Fichiers non lus</b>${IM.errs.map(x=>`<p class="hint">${esc(x)}</p>`).join('')}</div>`:''}
   <div class="impA"><button type="button" class="lnk2" data-all="1">Tout sélectionner</button><button type="button" class="lnk2" data-all="0">Tout désélectionner</button></div>
   <div class="impL">${IM.rows.slice(0,400).map((r,i)=>`<label class="impR${r.err?' bad':r.dup?' dup':''}"><input type="checkbox" data-r="${i}"${r.on?' checked':''}${r.err?' disabled':''}><div class="grow"><div class="t1">${esc(r.b.event||'Sans match')}</div><div class="t2">${[B.fmtD(r.b.date),r.b.pick,r.b.book,r.b.odds>1?'cote '+B.dec(r.b.odds):'',r.b.stake>0?B.money(r.b.stake):'',B.STL[r.b.status]].filter(Boolean).map(esc).join(' · ')}</div>${r.err?`<div class="t2 neg">${r.err}</div>`:r.dup?'<div class="t2 warnc">Déjà enregistré ou en double</div>':r.warn?`<div class="t2 warnc">${esc(r.warn)}</div>`:''}</div></label>`).join('')}${IM.rows.length>400?`<p class="hint">… et ${IM.rows.length-400} autres lignes (incluses selon ta sélection).</p>`:''}</div>`;
-  d.foot.innerHTML=`<div class="two"><button type="button" class="btn ghost" id="impBack">Retour</button><button type="button" class="btn pri" id="impGo"${ok?'':' disabled'}>Importer ${ok} pari${ok>1?'s':''}</button></div>`;
+  d.foot.innerHTML=`<div class="two"><button type="button" class="btn ghost" id="impBack">Retour</button><button type="button" class="btn pri" id="impGo"${ok?'':' disabled'}>Importer ${ok} ticket${ok>1?'s':''}</button></div>`;
   $('impBack').onclick=()=>{d.querySelector('h2').textContent='Importer des paris';choose()};$('impGo').onclick=doImport;
  }
- d.body.onchange=e=>{const c=e.target.closest('[data-r]');if(c){IM.rows[+c.dataset.r].on=c.checked;const ok=IM.rows.filter(r=>r.on).length;$('impGo').disabled=!ok;$('impGo').textContent=`Importer ${ok} pari${ok>1?'s':''}`;d.body.querySelector('.impS .pos b').textContent=ok;return}
+ d.body.onchange=e=>{const c=e.target.closest('[data-r]');if(c){IM.rows[+c.dataset.r].on=c.checked;const ok=IM.rows.filter(r=>r.on).length;$('impGo').disabled=!ok;$('impGo').textContent=`Importer ${ok} ticket${ok>1?'s':''}`;d.body.querySelector('.impS .pos b').textContent=ok;return}
   const s=e.target.closest('[data-map]');if(s){const t=IM.tables[+s.dataset.t];if(s.value==='')delete t.map[s.dataset.map];else t.map[s.dataset.map]=+s.value;build();preview()}};
  d.body.addEventListener('click',e=>{const a=e.target.closest('[data-all]');if(!a)return;IM.rows.forEach(r=>{if(!r.err)r.on=a.dataset.all==='1'});preview()});
  async function doImport(){
@@ -269,11 +269,11 @@ function importUI(files){
   d.body.innerHTML=`<div class="stack"><b id="impP">Import en cours…</b><div class="bpr big"><i id="impBar" style="width:0"></i></div></div>`;
   d.foot.innerHTML='<button type="button" class="btn ghost full" id="impStop">Arrêter</button>';$('impStop').onclick=()=>{IM.cancel=true};
   for(let i=0;i<list.length;i+=50){if(IM.cancel)break;const chunk=list.slice(i,i+50).map((b,k)=>({...b,ts:Date.now()+i+k}));B.bulk.add(chunk);done.push(...chunk.map(b=>b.id));
-   $('impBar').style.width=Math.round(done.length/list.length*100)+'%';$('impP').textContent=`${done.length} sur ${list.length} paris importés`;await new Promise(r=>setTimeout(r,16))}
+   $('impBar').style.width=Math.round(done.length/list.length*100)+'%';$('impP').textContent=`${done.length} sur ${list.length} tickets importés`;await new Promise(r=>setTimeout(r,16))}
   M.save('lastImport',{ids:done,t:Date.now()});M.haptic(2);
   const skipped=IM.rows.filter(r=>r.dup&&!r.on).length,errs=IM.rows.filter(r=>r.err);
   d.querySelector('h2').textContent='Rapport d’import';
-  d.body.innerHTML=`<div class="done"><div class="ok"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b>${done.length} pari${done.length>1?'s':''} importé${done.length>1?'s':''}${IM.cancel?' (arrêté)':''}</b></div>
+  d.body.innerHTML=`<div class="done"><div class="ok"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b>${done.length} ticket${done.length>1?'s':''} importé${done.length>1?'s':''}${IM.cancel?' (arrêté)':''}</b></div>
    <div class="impS"><span><b>${skipped}</b> doublons ignorés</span><span class="neg"><b>${errs.length}</b> lignes en erreur</span></div>
    ${errs.length||IM.errs.length?`<details class="card"><summary><b>Détail des erreurs</b></summary>${IM.errs.map(x=>`<p class="hint">${esc(x)}</p>`).join('')}${errs.slice(0,200).map(r=>`<p class="hint">${esc(r.from)} · ${esc(r.b.event||'ligne sans match')} : ${r.err}</p>`).join('')}</details>`:''}`;
   d.foot.innerHTML=`<div class="two"><button type="button" class="btn ghost" id="impUndo">Annuler l’import</button><button type="button" class="btn pri" id="impOk">Terminer</button></div>`;
@@ -281,8 +281,8 @@ function importUI(files){
   $('impOk').onclick=()=>{B.closeSheet(d);if(M.pendingImgs){const f=M.pendingImgs;M.pendingImgs=null;setTimeout(()=>{B.openAdd();B.analyse(f)},240)}};
  }
  async function undoImport(){const L=M.store('lastImport');if(!L?.ids?.length)return;
-  if(!await B.ask('Annuler l’import ?',`<p class="hint">Les ${L.ids.length} paris ajoutés par cet import seront supprimés. Les paris saisis autrement ne sont pas touchés.</p>`,'Supprimer ces paris',true))return;
-  const ids=L.ids.filter(id=>B.bets.some(b=>b.id===id));B.bulk.del(ids);M.save('lastImport',null);B.toast(`${ids.length} paris retirés`);choose()}
+  if(!await B.ask('Annuler l’import ?',`<p class="hint">Les ${L.ids.length} tickets ajoutés par cet import seront supprimés. Les tickets saisis autrement ne sont pas touchés.</p>`,'Supprimer ces tickets',true))return;
+  const ids=L.ids.filter(id=>B.bets.some(b=>b.id===id));B.bulk.del(ids);M.save('lastImport',null);B.toast(`${ids.length} tickets retirés`);choose()}
  choose();M.open(d);if(files?.length)run(files);
 }
 M.importUI=importUI;
@@ -407,13 +407,13 @@ const ui=B.ui;
 
 /* ============ points d'entrée ============ */
 const ach=document.querySelector('#addDlg [data-step="choose"] .acs');
-if(ach){const box=document.createElement('div');box.className='two acs';box.innerHTML=`<button type="button" class="ac" id="addVoice">${SV(P.mic)}Dicter un pari</button><button type="button" class="ac" id="addFile">${SV(P.sheet)}Importer un fichier</button>`;ach.after(box);
+if(ach){const box=document.createElement('div');box.className='two acs';box.innerHTML=`<button type="button" class="ac" id="addVoice">${SV(P.mic)}Dicter un ticket</button><button type="button" class="ac" id="addFile">${SV(P.sheet)}Importer un fichier</button>`;ach.after(box);
  $('addVoice').onclick=()=>{B.closeSheet($('addDlg'));setTimeout(voiceUI,220)};
  $('addFile').onclick=()=>{B.closeSheet($('addDlg'));setTimeout(()=>importUI(),220)}}
 const REG=$('setAdv');
 if(REG){const g=document.createElement('div');g.innerHTML=`<div class="grp">Aide à la saisie</div><div class="list" id="autoList">
  ${M.row('xShare','share','b','Partage depuis l’iPhone','Envoyer une capture à Mizlio')}
- ${M.row('xImport','sheet','g','Importer des paris','CSV, Excel, PDF')}
+ ${M.row('xImport','sheet','g','Importer des tickets','CSV, Excel, PDF')}
  ${M.row('xDict','book','w','Dictionnaire personnel','Corrections retenues par l’appli')}
  <div class="li"><span class="ico g">${SV(P.mic)}</span><div class="grow"><div class="t1">Suggestions de matchs</div><div class="t2">Quand tu écris une équipe</div></div><button class="sw" type="button" role="switch" id="ctxSw" aria-checked="${ui.ctx!==false}" aria-label="Suggestions de matchs"></button></div></div>`;
  REG.append(g);

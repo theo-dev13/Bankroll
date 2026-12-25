@@ -20,9 +20,9 @@ function score(q,item){
 const go=h=>{if(location.hash!==h)location.hash=h;else B.route()};
 const filterBets=q=>{go('#paris');setTimeout(()=>{document.querySelector('#segStatus [data-s=""]')?.click();const i=$('q');i.value=q;i.dispatchEvent(new Event('input'))},60)};
 const FEAT=[
- ['Nouveau pari','ajouter ticket saisir pari capture photo','plus',()=>B.openAdd()],
- ['Dicter un pari','voix micro dictee vocale','mic',()=>M.voiceUI?.()],
- ['Importer des paris','csv excel pdf historique import masse fichier','sheet',()=>M.importUI?.()],
+ ['Nouveau ticket','ajouter ticket saisir pari capture photo','plus',()=>B.openAdd()],
+ ['Dicter un ticket','voix micro dictee vocale','mic',()=>M.voiceUI?.()],
+ ['Importer des tickets','csv excel pdf historique import masse fichier','sheet',()=>M.importUI?.()],
  ['Partager depuis l’iPhone','raccourci partage capture ios','share',()=>M.shareHelp?.()],
  ['Dictionnaire personnel','corrections equipes noms ocr','book',()=>M.dictUI?.()],
  ['Statistiques','stats roi analyse rendement','chart',()=>go('#stats')],
@@ -38,7 +38,7 @@ const SET=[
  ['Apparence','theme sombre clair oled couleur accent flou transparence','palette',()=>M.apUI?.()],
  ['Masquer les montants','confidentialite cacher argent','eyeoff',()=>M.togglePriv?M.togglePriv():B.toggleHide()],
  ['Confidentialité','double tap face id masquage','shield',()=>M.privUI?.()],
- ['Capital initial et objectif','capital initial objectif','target',()=>{go('#reglages/bankroll');setTimeout(()=>$('sStart')?.focus(),200)}],
+ ['Capital initial et objectif','capital initial objectif','target',()=>{go('#reglages/bankroll');setTimeout(()=>$('sStart')?.focus(),300)}],
  ['Verrouillage et Face ID','code pin securite face id touch id','lock',()=>go('#reglages/compte')],
  ['Synchronisation','compte connexion supabase appareils cloud','sync',()=>go('#reglages/compte')],
  ['Sauvegarde et export','export json sauvegarde restaurer donnees','file',()=>go('#reglages/donnees')],
@@ -51,10 +51,10 @@ function index(){
   for(const l of legs){(B.splitTeams(l.event||'')||[]).forEach(x=>add(teams,x));add(comps,l.comp||b.comp);if(l.pick&&!/^(victoire|match nul|plus|moins|les deux|oui|non)\b/i.test(l.pick))add(sel,l.pick)}
   add(books,b.book);
  }
- for(const [,o] of teams)out.push({g:'team',t:o.t,s:`${o.n} pari${o.n>1?'s':''}`,run:()=>filterBets(o.t),w:.2});
- for(const [,o] of comps)out.push({g:'comp',t:o.t,s:`${o.n} pari${o.n>1?'s':''}`,run:()=>filterBets(o.t)});
- for(const [,o] of books)out.push({g:'book',t:o.t,s:`${o.n} pari${o.n>1?'s':''}`,run:()=>filterBets(o.t)});
- for(const [f,o] of sel)if(!teams.has(f))out.push({g:'player',t:o.t,s:`Sélection · ${o.n} pari${o.n>1?'s':''}`,run:()=>filterBets(o.t)});
+ for(const [,o] of teams)out.push({g:'team',t:o.t,s:`${o.n} ticket${o.n>1?'s':''}`,run:()=>filterBets(o.t),w:.2});
+ for(const [,o] of comps)out.push({g:'comp',t:o.t,s:`${o.n} ticket${o.n>1?'s':''}`,run:()=>filterBets(o.t)});
+ for(const [,o] of books)out.push({g:'book',t:o.t,s:`${o.n} ticket${o.n>1?'s':''}`,run:()=>filterBets(o.t)});
+ for(const [f,o] of sel)if(!teams.has(f))out.push({g:'player',t:o.t,s:`Sélection · ${o.n} ticket${o.n>1?'s':''}`,run:()=>filterBets(o.t)});
  const ML={dep:'Dépôt',wd:'Retrait',fb:'Freebet'};
  for(const m of B.moves)out.push({g:'move',t:`${ML[m.type]||'Mouvement'}${m.note?' · '+m.note:''}`,k:ML[m.type]+' '+B.dec(m.amt),s:`${B.money(m.amt)} · ${B.fmtD(m.date)}`,date:m.date,run:()=>go('#mouvements')});
  FEAT.forEach(([t,k,i,run])=>out.push({g:'feat',t,k,i,run,w:.5}));

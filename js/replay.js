@@ -45,7 +45,7 @@ function open(){
 }
 function setup(){
  R.S=build(R.per);R.t=0;R.shown=-1;R.play=false;setBtn();
- if(!R.S){$('rpG').innerHTML='';$('rpF').innerHTML='';$('rpV').textContent=B.money(+B.cfg.start||0);$('rpD').textContent='Aucune donnée';$('rpC').textContent='Ajoute des paris ou des mouvements pour rejouer ton historique.';return}
+ if(!R.S){$('rpG').innerHTML='';$('rpF').innerHTML='';$('rpV').textContent=B.money(+B.cfg.start||0);$('rpD').textContent='Aucune donnée';$('rpC').textContent='Ajoute des tickets ou des mouvements pour rejouer ton historique.';return}
  const v=R.S.vals,mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*.08||10;R.y=x=>200-(x-(mn-pad))/((mx+pad)-(mn-pad))*185;R.X=i=>i/Math.max(1,R.S.days)*600;
  const z=+B.cfg.start||0;
  $('rpG').innerHTML=`<defs><linearGradient id="rpGr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--blue)" stop-opacity=".3"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient></defs>

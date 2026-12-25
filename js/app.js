@@ -3,7 +3,7 @@
 const B=window.BR;if(!B)return;
 const $=B.$,esc=B.esc;
 const M=window.BRM={B,_l:{}};
-M.v='29';
+M.v='30';
 M.on=(n,f)=>{(B.HOOK[n]||=[]).push(f)};
 M.load=src=>M._l[src]||(M._l[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src+(src.startsWith('http')?'':'?v='+M.v);s.async=true;s.onload=res;s.onerror=()=>{delete M._l[src];s.remove();rej(new Error(navigator.onLine?'Chargement impossible':'Hors connexion : fonction indisponible pour le moment'))};document.head.append(s)}));
 M.css=href=>{if(document.querySelector(`link[data-css="${href}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href+'?v='+M.v;l.dataset.css=href;document.head.append(l)};
