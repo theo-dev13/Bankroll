@@ -123,6 +123,7 @@ function enhance(art){
  const isC=art.classList.contains('combo'),id=art.dataset.bet||art.dataset.combo,b=findBet(id);if(!b||art.dataset.w)return;
  art.dataset.w='1';art.classList.add('wal','st-'+b.status);
  const live=isC?b.legs.some(l=>B.LIVE.link[b.id+':'+l.id]?.live):B.LIVE.link[b.id]?.live;if(live&&ui.track)art.classList.add('live');
+ if(art.classList.contains('mini'))return;
  const h=art.querySelector('.bet-h');
  if(h&&b.book)h.insertAdjacentHTML('afterbegin',`<span class="bk" style="--bk:${bkCol(b.book)}" title="${esc(b.book)}" aria-hidden="true">${esc(bkMono(b.book))}</span>`);
  const kb=h?.querySelector('[data-menu]');kb?.insertAdjacentHTML('beforebegin',`<button class="ib flipb" type="button" data-flip aria-label="Voir le verso du ticket">${M.ic('flip')}</button>`);
@@ -171,6 +172,7 @@ document.addEventListener('click',e=>{
  if(art.classList.contains('flipped')){e.stopImmediatePropagation();return}
  if(art.classList.contains('swiped')){e.stopImmediatePropagation();closeSwipe();return}
  e.stopImmediatePropagation();
+ if(art.classList.contains('mini')){B.openDet(art.dataset.bet||art.dataset.combo);return}
  if(dblWait&&dblWait.art===art){clearTimeout(dblWait.t);dblWait=null;toggleFlip(art);return}
  const tg=e.target;clearTimeout(dblWait?.t);
  dblWait={art,t:setTimeout(()=>{dblWait=null;if(!tg.isConnected)return;passClick=true;tg.click()},280)};

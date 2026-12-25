@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-YmOwvD3YiB+6cKjAAmZjXKQ8SonzzR/+6MoZRbKJmaE=' 'sha256-NjOIuGbDfBtggAafFELazotFpE1WwYHEl0FH3NmIHRk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://a.espncdn.com; connect-src 'self' blob: data: https://xnywpdxrhglsdbobrkja.supabase.co; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-YmOwvD3YiB+6cKjAAmZjXKQ8SonzzR/+6MoZRbKJmaE=' 'sha256-s8+1zzqWfLHSgXb95s6wdbFQNyLin8g7b8ci0TWdibc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://a.espncdn.com; connect-src 'self' blob: data: https://xnywpdxrhglsdbobrkja.supabase.co; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Bankroll</title>
 <meta name="description" content="Suivi de bankroll et de paris sportifs : tableau de bord, paris, statistiques, calculateur Kelly, dépôts et retraits.">
-<meta name="theme-color" content="#090B0F" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0E17" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F6FA" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -777,6 +777,49 @@ dialog.lightbox[open]{display:block}dialog.lightbox::backdrop{background:rgba(0,
 body,.card,.hero,.kpi,.side,.tabbar,.periods{transition:background-color .24s,color .2s,border-color .2s}
 button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(prefers-reduced-transparency:reduce){.side,.tabbar,.periods,#toast,.sheet[open]{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* ===== Couleurs 60-30-10 : 60 % fond neutre et cartes, 30 % bleu nuit (panneaux, barre du bas, onglet choisi), 10 % bleu vif (actions).
+   Vert, rouge et orange : uniquement un résultat ou une alerte. ===== */
+:root{--bg:#0B0E17;--card:#141826;--card2:#1C2133;--card3:#262C42;--nuit:#1B2658;--nuit2:#26336F;--glass:#1B2658}
+:root[data-theme=light]{--bg:#F5F6FA;--card:#FFFFFF;--card2:#EEF0F6;--card3:#E2E6F0;--ink:#121A35;--mut:#5A6380;--nuit:#17204D;--nuit2:#2A3570}
+:root[data-oled]{--nuit:#10173A}
+.hero,#stTop{--ink:#fff;--mut:#B4BDE0;--mut2:#8F9ACB;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.2);--card:var(--nuit);--card2:rgba(255,255,255,.1);--card3:rgba(255,255,255,.16);--acc:#3DDC9B;--accT:#5BE5AD;--accS:rgba(61,220,155,.16);--loss:#FF8794;--lossS:rgba(255,135,148,.16);--blue:#B9C3FF;--lens:rgba(255,255,255,.16);--warn:#FFC966;color:var(--ink);background:var(--nuit);border:0;box-shadow:none}
+.dash>.hero,.dash .hero{padding:16px 16px 14px;border-radius:24px}
+.hero .periods{background:rgba(255,255,255,.09);border:0;box-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hero .hasLens::before{background:rgba(255,255,255,.18);border:0;box-shadow:none}
+:root .tabbar,:root .side{background:var(--nuit);border-color:transparent;box-shadow:0 8px 24px rgba(12,18,48,.28);-webkit-backdrop-filter:none!important;backdrop-filter:none!important;--ink:#D5DAF2;--blue:#fff;--lens:rgba(255,255,255,.15);--mut:#B4BDE0;--gleam:transparent;--depth:none;color:var(--ink)}
+.side .brand{color:#fff}
+.btn.pri,.fab span.b,:root[data-accent] .btn.pri,:root[data-accent] .fab span.b{background:var(--blueFill);border:0;box-shadow:none}
+.btn.pri:active{filter:brightness(.92)}
+.lnk{color:var(--blue)}.sw[aria-checked=true]{background:var(--blueFill)}.spin{border-top-color:var(--blueFill)}
+.list .ico.g,.list .ico.b,.list .ico.w,.list .ico.n{background:var(--card2);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--nuit);color:#fff;box-shadow:none}
+[data-theme=dark] .seg button[aria-pressed=true]{background:var(--nuit2);color:#fff}
+#stTop .seg button[aria-pressed=true]{background:rgba(255,255,255,.2)}
+.ac.big{background:var(--card);border-color:var(--line2)}
+#addDlg[open]:has([data-step=review]:not([hidden])){display:flex;flex-direction:column}#addDlg [data-step=review]{flex:none}#addDlg:has([data-step=review]:not([hidden]))>.sb{flex:1}#addDlg>.sf{margin-top:auto}
+input:focus,select:focus,textarea:focus{border-color:var(--blueFill);outline-color:var(--blueFill);box-shadow:0 0 0 1px var(--blueFill)}
+.hero .periods button[aria-pressed=true]{color:#fff}
+/* liste des paris : une ligne par pari réglé, rangée par jour */
+.dayh{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:10px 4px 0;font-size:13.5px;font-weight:650;color:var(--mut)}
+.dayh:first-child{margin-top:0}.dayh b{font-size:14px}
+#list .bet.mini{padding:9px 14px 9px 16px;border-radius:16px;box-shadow:none;background:var(--card)!important;border-color:var(--line)}
+#list .bet.mini::before{top:10px;bottom:10px}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;align-items:baseline}
+.mr .a{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr .b{font-size:15px;font-weight:650;text-align:right}
+.mr .c,.mr .d{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr .d{text-align:right}
+.mini [data-menu]{position:absolute;right:8px;top:50%;width:1px;height:1px;min-width:0;min-height:0;padding:0;opacity:0;pointer-events:none}
+.mini>.hist{display:none}
+/* vérification d'un ticket : seulement ce qui manque */
+.tkq{display:grid;gap:10px;padding:12px;border-radius:14px;background:var(--card)}.tkq>p{margin:0;font-size:13.5px;font-weight:650}
+.tkq .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tkq .g>[data-l]{display:contents}.tkq .g .w{grid-column:1/-1}
+.tkline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;width:100%;min-height:48px;padding:0;border:0;background:none;text-align:left;align-items:center}
+.tkline b,.tkline small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tkline small{color:var(--mut);font-size:13px}.tkline .r{text-align:right}.tkline small.ok{color:var(--accT)}.tkline small.ko{color:var(--warn)}
+#addFoot .one{display:grid;gap:4px}#addFoot .one .btn.pri{min-height:52px;font-size:16px}#addFoot #rvForm{border:0;background:none;box-shadow:none;color:var(--blue);min-height:44px}
+/* repère avant de miser */
+.adv{display:grid;gap:6px;margin:0 0 10px}.adv:empty{display:none}
+.adv p{margin:0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.4;background:var(--card2);color:var(--ink)}
+.adv p.warn{background:var(--warnS)}.adv p.danger{background:var(--lossS)}.adv p b{font-weight:650}
+.al-mini span{white-space:normal!important}
 </style>
 </head>
 <body>
@@ -1147,7 +1190,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
   <details class="hist" id="fHist" hidden><summary>Historique des résultats</summary><div></div></details>
   <datalist id="compList"></datalist><datalist id="sportList"></datalist>
  </div>
- <div class="sf"><button type="submit" class="btn pri full" id="fSubmit">Ajouter le pari</button></div>
+ <div class="sf"><div class="adv" id="fAdv"></div><button type="submit" class="btn pri full" id="fSubmit">Ajouter le pari</button></div>
  </form>
 </dialog>
 
@@ -1182,7 +1225,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
   <section data-step="review" class="stack" hidden><div id="rvTop" class="stack"></div><div id="rvList" class="stack"></div></section>
   <section data-step="done" class="done" hidden><div class="ok"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b id="doneT"></b><span class="hint" id="doneS"></span></section>
  </div>
- <div class="sf" id="addFoot" hidden><div class="rvsum" id="rvSum" aria-live="polite"></div><div class="two"><button type="button" class="btn ghost" id="rvForm">Formulaire complet</button><button type="button" class="btn pri" id="rvSave">Enregistrer le pari</button></div></div>
+ <div class="sf" id="addFoot" hidden><div class="rvsum" id="rvSum" aria-live="polite"></div><div class="adv" id="rvAdv"></div><div class="one"><button type="button" class="btn pri full" id="rvSave">Enregistrer le pari</button><button type="button" class="btn ghost full" id="rvForm">Ouvrir le formulaire complet</button></div></div>
 </dialog>
 <dialog id="detDlg" class="sheet" aria-labelledby="detT">
  <div class="grab"></div>
@@ -1507,7 +1550,7 @@ function route(){
  document.querySelectorAll('[data-tab]').forEach(a=>{a.removeAttribute('aria-current');if(a.dataset.tab===tb)a.setAttribute('aria-current','page')});
  document.title=(h==='accueil'?'':ROUTES[h]+' · ')+'Bankroll';
  closeMenu();
- if(h==='paris'&&changed){fStat='pending';renderList()}
+ if(h==='paris'&&changed){fStat=bets.length&&!bets.some(b=>!settled(b))?'':'pending';renderList()}
  if(h==='accueil')drawChart(changed);
  if(h==='stats')renderStats();
  if(h==='budget')renderBudget();
@@ -1653,6 +1696,16 @@ function comboCard(b){
  <div class="prog"><span><b>${c.won}/${c.n}</b> validée${c.won>1?'s':''}</span><span class="tr" role="img" aria-label="${c.won} gagnées, ${c.lost} perdues, ${c.voided} annulées sur ${c.n}"><i style="width:${c.won/c.n*100}%;background:var(--acc)"></i><i style="width:${c.voided/c.n*100}%;background:var(--mut2)"></i><i style="width:${c.lost/c.n*100}%;background:var(--loss)"></i></span>${pend?'<span class="badge pending">En cours</span>':''}</div>
  <button type="button" class="xp" data-xp="${id}" aria-expanded="${op}">${op?'Masquer les sélections':'Voir les sélections'}${ic('chev')}</button>
  ${op?`<div class="cl">${b.legs.map((l,i)=>legRow(b,l,i)).join('')}${b.manual?'<p class="hint" style="margin-top:8px">Résultat corrigé manuellement.</p>':''}${histHTML(b)}</div>`:''}</article>`}
+/* pari réglé : une ligne ; toucher ouvre le détail, glisser ou appui long gardent les actions */
+function miniCard(b){const c=isCombo(b),p=profit(b),id=esc(b.id),n=b.legs?.length||0;
+ const a=c?`${b.bb?'Bet Builder':'Combiné'} · ${n} sélections`:b.pick||(b.market?mkLabel(b):'')||b.event,s=c?b.legs.map(l=>l.event).filter(Boolean).join(' · '):a===b.event?[b.sport,b.comp].filter(Boolean).join(' · '):b.event;
+ return `<article class="bet mini${c?' combo':''}" data-${c?'combo':'bet'}="${id}"><div class="mr"><span class="a">${esc(a)}</span><b class="b tnum ${cls(p)}">${smoney(p)}</b><span class="c">${esc(s||'')}</span><span class="d tnum">${isAdj(b)?'':`${money(b.stake)} à ${dec(b.odds)}`}${b.status==='void'?' · remboursé':b.status==='cashout'?' · cash out':''}</span></div><button type="button" data-menu="${id}" tabindex="-1" aria-label="Actions"></button></article>`}
+const dayLbl=d=>d===today()?'Aujourd’hui':d===addDays(today(),-1)?'Hier':(x=>x[0].toUpperCase()+x.slice(1))(new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',...(d.slice(0,4)!==today().slice(0,4)?{year:'numeric'}:{})}));
+/* paris en cours en premier, puis un groupe par jour ; le total du jour porte sur tous les paris réglés ce jour-là */
+function dayList(rows,all){let k='',h='';for(const b of rows){const g=settled(b)?b.date:'p';
+  if(g!==k){k=g;const D=g==='p'?0:bets.filter(x=>settled(x)&&x.date===g).reduce((a,x)=>a+profit(x),0);h+=`<div class="dayh"><span>${g==='p'?'En cours':dayLbl(g)}</span>${g!=='p'&&all?`<b class="tnum ${cls(D)}">${smoney(D)}</b>`:''}</div>`}
+  h+=settled(b)?miniCard(b):betCard(b)}return h}
+document.addEventListener('click',e=>{const a=e.target.closest('#list .bet.mini');if(!a||e.target.closest('button,a'))return;e.stopImmediatePropagation();openDet(a.dataset.bet||a.dataset.combo)});
 function betCard(b){if(isCombo(b))return comboCard(b);const p=profit(b),pend=b.status==='pending',id=esc(b.id);
  const meta=[b.sport,b.book,b.type&&b.type!=='Simple'?b.type:'',b.freebet?'Freebet':'',b.boost?'Cote boostée':''].filter(Boolean).map(esc).join(' · ');
  return `<article class="bet tapc" data-bet="${id}"><div class="bet-h"><span class="m">${meta}</span>${pend?'':`<span class="badge ${b.status}">${STL[b.status]}</span>`}<span>${fmtD(b.date)}</span><button class="ib" type="button" data-menu="${id}" aria-label="Actions" aria-haspopup="menu">${ic('kebab')}</button></div>
@@ -1678,8 +1731,8 @@ function renderList(){
  $('parisSub').textContent=bets.length?`${bets.length} pari${bets.length>1?'s':''} enregistré${bets.length>1?'s':''}`:'';
  $('sum').innerHTML=!bets.length||lastOnly?'':fStat==='pending'?`<span><b class="tnum">${money(eng)}</b> en jeu sur <b>${rows.length}</b> pari${rows.length>1?'s':''}</span>`:`<span><b>${rows.length}</b> pari${rows.length>1?'s':''}</span><span>Bénéfice <b class="${cls(pr)}">${smoney(pr)}</b></span><span>ROI <b class="${cls(pr)}">${st?dec(pr/st*100,1):'0'} %</b></span>`;
  $('list').innerHTML=!bets.length?`<div class="card" style="grid-column:1/-1">${emptyState('ticket','Aucun pari pour l’instant','Chaque pari ajouté ici alimente ton tableau de bord et tes statistiques.',true)}</div>`
- :lastOnly?`<div class="lasth" style="grid-column:1/-1"><p class="hint">Aucun pari en cours.</p><h3>Derniers paris</h3></div>${[...bets].sort(byDate).slice(0,10).map(betCard).join('')}<button type="button" class="btn ghost more" data-goto-all style="grid-column:1/-1">Voir tous mes paris</button>`
- :rows.length?rows.slice(0,listN).map(betCard).join('')+(rows.length>listN?`<button type="button" class="btn more" id="listMore" style="grid-column:1/-1">Afficher ${Math.min(PAGE_N,rows.length-listN)} paris de plus<small>&nbsp;· ${rows.length-listN} restants</small></button>`:''):`<div class="card" style="grid-column:1/-1">${emptyState('search','Aucun résultat',F.length?'Aucun pari ne correspond à ces filtres.':'Aucun pari dans cette liste.')}</div>`;
+ :lastOnly?`<div class="lasth" style="grid-column:1/-1"><p class="hint">Aucun pari en cours. Voici les derniers.</p></div>${dayList([...bets].sort(byDate).slice(0,10),1)}<button type="button" class="btn ghost more" data-goto-all style="grid-column:1/-1">Voir tous mes paris</button>`
+ :rows.length?(fStat==='pending'?rows.slice(0,listN).map(betCard).join(''):dayList(rows.slice(0,listN),!fStat&&!F.length))+(rows.length>listN?`<button type="button" class="btn more" id="listMore" style="grid-column:1/-1">Afficher ${Math.min(PAGE_N,rows.length-listN)} paris de plus<small>&nbsp;· ${rows.length-listN} restants</small></button>`:''):`<div class="card" style="grid-column:1/-1">${emptyState('search','Aucun résultat',F.length?'Aucun pari ne correspond à ces filtres.':'Aucun pari dans cette liste.')}</div>`;
 }
 $('pfBtn').onclick=()=>openSheet($('pfDlg'));
 $('pfClose').onclick=$('pfDone').onclick=()=>closeSheet($('pfDlg'));
@@ -1934,6 +1987,7 @@ $('fMore').addEventListener('input',()=>moreSum());$('fMore').addEventListener('
 /* récapitulatif permanent */
 function updateSum(){
  const s=num($('fStake').value),free=sw('fFree');
+ $('fAdv').innerHTML=editing?'':advHTML([{stake:s,freebet:free,status:$('fStatus').value}]);
  let odds,n=1,raw=0,c=null;
  if(legMode){c=comboCalc({legs:legsNum(),oddsManual:num($('fManual').value),bb:$('fType').value==='Bet Builder'});odds=c.eff;n=c.n;raw=c.raw}
  else odds=num($('fOdds').value);
@@ -2303,24 +2357,28 @@ function renderReview(){
  ${errs.map(r=>`<p class="value neg">${esc(r.name||'Capture')} : ${esc(r.err)}</p>`).join('')}
  <div class="rvb"><button type="button" class="btn ghost sm" id="rvChk" hidden>${ic('target')}<span></span></button><button type="button" class="lnk" id="rvCancel">Annuler l’import</button></div>
  <label class="pzf" id="rvSureL" hidden><b>${ADD.tk.length>1?'Paris déjà placés ?':'Pari déjà placé ?'}</b><span><input type="checkbox" id="rvSure"${ADD.sure?' checked':''}> ${ADD.tk.length>1?'Oui, ils sont validés chez mon bookmaker':'Oui, il est validé chez mon bookmaker'}</span></label>
+ ${ADD.tk.length>1&&ADD.tk.some(E=>E.kind)?`<label class="pzf"><b>Ces paris sont bien les tiens ?</b><span><input type="checkbox" id="rvAll"${ADD.tk.every(x=>!x.kind||x.own)?' checked':''}> Oui, je les ai tous placés</span></label>`:''}
  ${paused()?`<label class="pzf"><b>Pause en cours</b><span><input type="checkbox" id="rvPlaced"> Ces paris sont déjà placés chez mon bookmaker</span></label>`:''}`;
  $('rvList').innerHTML=ADD.tk.map((E,i)=>tkHTML(E,i)).join('');
- $('rvSave').textContent=ADD.tk.length>1?`Enregistrer les ${ADD.tk.length} tickets`:'Enregistrer le pari';
+ $('rvSave').textContent=ADD.tk.length>1?`Enregistrer les ${ADD.tk.length} tickets`:oneTap()?'Je l’ai bien placé, enregistrer':'Enregistrer le pari';
  $('rvForm').hidden=ADD.tk.length!==1;paintIcons($('rvList'));paintIcons($('rvTop'));updSum();
 }
 /* points à vérifier, dans l'ordre de lecture : champs incertains ou manquants, confirmation demandée */
+/* texte peu net mais recoupé : choix reconnu dans la liste des paris possibles, ou match déjà vu dans le même import ou dans tes paris */
+const sureLeg=(l,k)=>k==='pick'?!!(l.market&&l.market!=='other'&&(l.mx||l.my)):k==='event'?(e=>bets.some(b=>evKey(b.event)===e||(b.legs||[]).some(x=>evKey(x.event)===e)))(evKey(l.event)):false;
 function errTargets(){const out=[];ADD.tk.forEach((E,i)=>{const bb=E.type==='Bet Builder';
- if(E.kind&&!E.own)out.push({i,sel:'[data-own]',sum:1});
- for(const k of['book','date','stake','total']){if(bb&&k==='total'&&num(E.total)>1&&E.q.total!=='warn')continue;const v=String(E[k]||'').trim();if(!v||E.q[k]==='warn'||E.q[k]==='miss')out.push({i,sel:`[data-k=${k}]`})}
- E.legs.forEach((l,j)=>{for(const k of['event','pick','odds']){if(bb&&k==='odds')continue;const v=String(l[k]||'').trim();if((!v&&k!=='pick')||l.q[k]==='warn'||l.q[k]==='miss')out.push({i,sel:`[data-l="${j}"] [data-lk=${k}]`})}})});return out}
+ for(const k of['book','date','stake','total']){if(bb&&k==='total'&&num(E.total)>1&&E.q.total!=='warn')continue;const v=String(E[k]||'').trim();if(k==='book'&&v&&E.q.book==='warn'&&bets.some(b=>same(b.book,v)))continue;if(!v||E.q[k]==='warn'||E.q[k]==='miss')out.push({i,sel:`[data-k=${k}]`})}
+ E.legs.forEach((l,j)=>{for(const k of['event','pick','odds']){if(bb&&k==='odds')continue;const v=String(l[k]||'').trim();if(v&&l.q[k]==='warn'&&sureLeg(l,k))continue;if((!v&&k!=='pick')||l.q[k]==='warn'||l.q[k]==='miss')out.push({i,sel:`[data-l="${j}"] [data-lk=${k}]`})}})});return out}
 /* bilan de l'import avant validation : rien n'est appliqué au solde avant « Enregistrer » */
-function updSum(){const el=$('rvSum');if(!el||!store)return;if($('rvSureL'))$('rvSureL').hidden=paused()||!needSure();
+function updSum(){const el=$('rvSum');if(!el||!store)return;if($('rvSureL'))$('rvSureL').hidden=paused()||!needSure()||ADD.tk.length===1||ADD.tk.some(E=>E.kind);
  let real=0,fb=0,pot=0,imp=0;const B=ADD.tk.map(E=>{try{return eToBet(E,1)}catch{return null}}).filter(Boolean);
  for(const b of B){if(!(b.stake>0))continue;if(b.freebet)fb+=b.stake;else real+=b.stake;if(settled(b))imp+=profit(b);else{imp-=realStake(b);if(b.odds>1)pot+=potRet(b)}}
- const T=errTargets(),an=ADD.tk.reduce((a,E)=>a+checks(E).length+E.notes.length,0),av=totals().avail;
- el.innerHTML=`<div><span>${ADD.tk.length>1?`Mises · ${ADD.tk.length} tickets`:'Mise'}</span><b class="tnum">${money(real)}</b></div>${fb?`<div><span>Freebets</span><b class="tnum">${money(fb)}</b></div>`:''}<div><span>Gains potentiels</span><b class="tnum">${pot?money(pot):'–'}</b></div><div><span>Solde après validation</span><b class="tnum ${imp<0?'neg':imp>0?'pos':''}">${money(av+imp)}</b></div>`+
-  (T.length||an?`<p class="rvw">${[T.length?`${T.length} point${T.length>1?'s':''} à vérifier`:'',an?`${an} remarque${an>1?'s':''}`:''].filter(Boolean).join(' · ')}</p>`:`<p class="rvw ok">Tout est cohérent. Ton solde ne change qu’à l’enregistrement.</p>`);
- const c=$('rvChk');if(c){c.hidden=!T.length;c.querySelector('span').textContent=`Vérifier les erreurs · ${T.length}`}}
+ if($('rvAdv'))$('rvAdv').innerHTML=advHTML(B);
+ if(ADD.tk.length===1)$('rvSave').textContent=oneTap()?'Je l’ai bien placé, enregistrer':'Enregistrer le pari';
+ const one=ADD.tk.length===1,T=errTargets(),an=ADD.tk.reduce((a,E)=>a+checks(E).length+E.notes.filter(x=>!/^(Carte partagée|Coupon non validé)/.test(x)).length,0),av=totals().avail;
+ el.innerHTML=one?`<div><span>Solde après</span><b class="tnum ${av+imp<0?'neg':''}">${money(av+imp)}</b></div>`:`<div><span>${ADD.tk.length>1?`Mises · ${ADD.tk.length} tickets`:'Mise'}</span><b class="tnum">${money(real)}</b></div>${fb?`<div><span>Freebets</span><b class="tnum">${money(fb)}</b></div>`:''}<div><span>Gains potentiels</span><b class="tnum">${pot?money(pot):'–'}</b></div><div><span>Solde après validation</span><b class="tnum ${imp<0?'neg':imp>0?'pos':''}">${money(av+imp)}</b></div>`;
+ el.innerHTML+=one?'':(T.length||an?`<p class="rvw">${[T.length?`${T.length} point${T.length>1?'s':''} à vérifier`:'',an?`${an} remarque${an>1?'s':''}`:''].filter(Boolean).join(' · ')}</p>`:`<p class="rvw ok">Tout est cohérent. Ton solde ne change qu’à l’enregistrement.</p>`);
+ const c=$('rvChk');if(c){c.hidden=one||!T.length;c.querySelector('span').textContent=`À vérifier · ${T.length}`}}
 function tkSum(E,i){
  const st=E.type==='Simple'?E.status||'pending':comboCalc({legs:E.legs.map(l=>({...l,odds:num(l.odds)}))}).status,n=E.legs.length;
  const qv=k=>!String(E[k]||'').trim()||E.q[k]==='miss'?' q-miss':E.q[k]==='warn'?' q-warn':'';
@@ -2329,15 +2387,25 @@ function tkSum(E,i){
  return `<div class="tkh">${window.BRM?.bkTag?.(E.book)||`<span class="bk" style="--bk:var(--mut2)" aria-hidden="true">?</span>`}<div class="grow"><b>${esc(title)}</b><small class="${qv('book')||qv('date')}">${esc([E.book||'Bookmaker ?',E.date?fmtD(E.date):'date ?'].join(' · '))}</small></div><span class="badge ${st}">${STL[st]||st}</span>${E.thumbs[0]?`<button type="button" class="th" data-zoom="${i}:0" aria-label="Voir la capture d’origine"><img src="${E.thumbs[0]}" alt=""></button>`:''}</div>
  <ul class="tsl">${E.legs.map(l=>`<li class="${lq(l)}"><i class="ld ${l.st==='live'?'wait':l.st}"></i><div class="grow"><b>${esc(l.pick||mkLabel(l)||'Sélection à compléter')}</b><small>${esc([E.type==='Simple'&&ADD.tk.length<2?'':l.event,l.mkText||mkLabel(l)].filter(Boolean).join(' · ')||l.event||'match ?')}</small></div><b class="od tnum">${num(l.odds)>1?dec(num(l.odds)):'–'}</b></li>`).join('')}</ul>
  <div class="tsf"><div class="${qv('stake')}"><span>Mise${E.free?' freebet':''}</span><b class="tnum">${num(E.stake)>0?money(num(E.stake)):'–'}</b></div><div class="${qv('total')}"><span>Cote${E.boost?' boostée':''}</span><b class="tnum">${num(E.total)>1?dec(num(E.total)):'–'}</b></div><div><span>${st==='pending'?'Gain potentiel':'Retour'}</span><b class="tnum">${g>0?money(g):'–'}</b></div></div>`}
+/* champs manquants ou douteux d'un ticket, à remplir sans ouvrir la correction complète */
+const issuesOf=i=>errTargets().filter(t=>t.i===i&&!t.sum);
+function askHTML(E,i){const T=issuesOf(i);if(!T.length)return'';const top=T.filter(t=>!/data-l=/.test(t.sel)),L={};T.forEach(t=>{const m=t.sel.match(/data-l="(\d+)"\] \[data-lk=(\w+)/);if(m)(L[m[1]]??=[]).push(m[2])});
+ const F={book:['Bookmaker',{list:'bookList',ph:'Betclic'}],date:['Date',{type:'date'}],stake:['Mise (€)',{dec:1,ph:'10'}],total:['Cote totale',{dec:1,ph:'2,50'}],event:['Match',{ph:'Équipe A – Équipe B',list:'evList',cls:'w'}],pick:['Ton choix',{ph:'Victoire PSG',cls:'w'}],odds:['Cote',{dec:1,ph:'1,85'}]};
+ return `<div class="tkq"><p>${T.length>1?`${T.length} points à vérifier`:'Un point à vérifier'}</p><div class="g">${top.map(t=>{const k=t.sel.match(/data-k=(\w+)/)[1];return qf(E,k,F[k][0],E[k],F[k][1])}).join('')}${Object.entries(L).map(([j,ks])=>`<div data-l="${j}">${ks.map(k=>qf(E.legs[j],k,F[k][0]+(E.legs.length>1?` · sélection ${+j+1}`:''),E.legs[j][k],F[k][1]).replace('data-k=','data-lk=')).join('')}</div>`).join('')}</div></div>`}
+/* import de plusieurs captures : un ticket bien lu tient sur une ligne */
+function lineHTML(E,i){const st=E.type==='Simple'?E.status||'pending':comboCalc({legs:E.legs.map(l=>({...l,odds:num(l.odds)}))}).status,t=E.type==='Simple'?E.legs[0]?.pick||E.legs[0]?.event:`${E.type} · ${E.legs.length} sélections`;
+ return `<article class="tk" data-t="${i}"><button type="button" class="tkline" data-open aria-expanded="false"><b>${esc(t||'Pari')}</b><b class="r tnum">${money(num(E.stake))} à ${dec(num(E.total))}</b><small>${esc(E.legs.map(l=>l.event).filter(Boolean).join(' · '))}</small><small class="r ok">${st==='pending'?'Bien lu':STL[st]}</small></button></article>`}
 function tkHTML(E,i){
- const bb=E.type==='Bet Builder',simple=E.type==='Simple',nm=(E.key||'').split(',').length,many=ADD.tk.length>1;
+ const bb=E.type==='Bet Builder',simple=E.type==='Simple',nm=(E.key||'').split(',').length,many=ADD.tk.length>1,iss=issuesOf(i);
+ if(many&&!E.edit&&!E.open&&!iss.length&&!checks(E).length)return lineHTML(E,i);
  return `<article class="tk${E.edit?' ed':''}" data-t="${i}">
  ${many?`<div class="tkn0">Ticket ${i+1}${nm>1?` · ${nm} captures`:''}</div>`:''}
  <div class="tks">${tkSum(E,i)}</div>
- ${E.kind?`<label class="pzf"><b>${E.kind==='draft'?'Coupon non validé':'Carte partagée'}</b><span><input type="checkbox" data-own${E.own?' checked':''}> ${E.kind==='draft'?'Ce pari a bien été placé':'Ce pari est le mien'}</span></label>`:''}
+ ${E.edit?'':askHTML(E,i)}
+ ${E.kind&&many?`<label class="pzf"><b>${E.kind==='draft'?'Coupon non validé':'Carte partagée'}</b><span><input type="checkbox" data-own${E.own?' checked':''}> ${E.kind==='draft'?'Ce pari a bien été placé':'Ce pari est le mien'}</span></label>`:''}
  <div class="tkn">${tkNotes(E)}</div>
  <div class="tkb"><button type="button" class="btn ghost sm" data-edit aria-expanded="${!!E.edit}">${ic(E.edit?'check':'edit')}${E.edit?'Terminer':'Corriger'}</button>${many&&i<ADD.tk.length-1?`<button type="button" class="btn ghost sm" data-mnext>${ic('down')}Fusionner avec le suivant</button>`:''}${nm>1?`<button type="button" class="btn ghost sm" data-split>${ic('dup')}Séparer</button>`:''}${many?`<button type="button" class="ib" data-rmtk aria-label="Retirer le ticket ${i+1} de l’import">${ic('trash')}</button>`:''}</div>
- <div class="tke"${E.edit?'':' hidden'}>
+ ${E.edit?`<div class="tke">
  ${E.thumbs.length?`<div class="tkimg">${E.thumbs.map((u,j)=>`<button type="button" class="th" data-zoom="${i}:${j}" aria-label="Agrandir la capture ${j+1}"><img src="${u}" alt=""></button>`).join('')}<span class="hint">Touche pour comparer</span></div>`:''}
  <div class="qlg"><span><i class="qd ok"></i>sûr</span><span><i class="qd warn"></i>à vérifier</span><span><i class="qd miss"></i>manquant</span></div>
  <div class="seg tkty" role="group" aria-label="Type de ticket">${['Simple','Combiné','Bet Builder'].map(v=>`<button type="button" data-ty="${v}" aria-pressed="${E.type===v}">${v}</button>`).join('')}</div>
@@ -2354,11 +2422,11 @@ function tkHTML(E,i){
  <div class="tkl">${E.legs.map((l,j)=>legHTML(E,l,j)).join('')}</div>
  <div class="tka"><button type="button" class="btn ghost sm" data-addleg>${ic('plus')}${simple?'Ajouter une sélection (combiné)':'Ajouter une sélection'}</button>${E.legs.length>1?`<button type="button" class="btn ghost sm" data-shift="-1">${ic('up')}Décaler les matchs</button>`:''}</div>
  ${E.raw?`<details class="tkraw"><summary>Texte reconnu${E.parser?` · analyseur ${esc(E.parser)}`:''}</summary><pre>${esc(E.raw)}</pre></details>`:''}
- </div>
+ </div>`:''}
  </article>`;
 }
 const potTxt=E=>{const s=num(E.stake),t=num(E.total);return s>0&&t>1?dec(payout({stake:s,odds:t,freebet:E.free})):''};
-function tkNotes(E){return[...E.notes.map(x=>({w:1,x:esc(x)})),...checks(E)].map((n,k)=>`<p class="nt ${n.w===2?'dup':''}">${ic(n.w===2?'dup':'target')}<span>${n.x}</span>${n.fix?`<button type="button" class="lnk" data-fix="${k}">${n.fix}</button>`:''}</p>`).join('')}
+function tkNotes(E){return[...E.notes.map(x=>({w:1,x:esc(x),hid:/^(Carte partagée|Coupon non validé)/.test(x)})),...checks(E)].map((n,k)=>n.hid?'':`<p class="nt ${n.w===2?'dup':''}">${ic(n.w===2?'dup':'target')}<span>${n.x}</span>${n.fix?`<button type="button" class="lnk" data-fix="${k}">${n.fix}</button>`:''}</p>`).join('')}
 function legHTML(E,l,j){
  const bb=E.type==='Bet Builder';
  return `<div class="rl" data-l="${j}">
@@ -2382,7 +2450,7 @@ $('rvList').addEventListener('input',e=>{const el=e.target,E=tkOf(el);if(!E)retu
  else if(el.dataset.lk){const l=E.legs[+el.closest('[data-l]').dataset.l];l[el.dataset.lk]=el.value;l.q[el.dataset.lk]='ok';
   if(el.dataset.lk==='odds'&&E.totalCalc){const p=legsProd(E);E.total=p>1?dec(p):'';const t=$('rvList').querySelector(`[data-t="${i}"] [data-k=total]`);if(t)t.value=E.total}}
  refreshNotes(i)});
-$('rvList').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-own]')){const E=tkOf(el);if(E)E.own=el.checked;updSum();return}if(el.tagName!=='SELECT')return;const E=tkOf(el);if(!E)return;const i=ADD.tk.indexOf(E);
+$('rvList').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-own]')){const E=tkOf(el);if(E)E.own=el.checked;const a=$('rvAll');if(a)a.checked=ADD.tk.every(x=>!x.kind||x.own);updSum();return}if(el.tagName!=='SELECT')return;const E=tkOf(el);if(!E)return;const i=ADD.tk.indexOf(E);
  if(el.dataset.k==='status')E.status=el.value;
  else if(el.dataset.lk){const l=E.legs[+el.closest('[data-l]').dataset.l];if(el.dataset.lk==='market'){l.market=el.value;l.mx=l.my=l.mz=l.mo='';l.mkText=''}else l[el.dataset.lk]=el.value}
  refreshTk(i)});
@@ -2399,6 +2467,7 @@ function nextErr(){const T=errTargets();if(!T.length){updSum();return toast('Plu
  f.closest('details')?.setAttribute('open','');w.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});
  setTimeout(()=>{f.focus({preventScroll:true});w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash')},reduce()?0:260);M_h()}
 $('rvList').addEventListener('click',e=>{const E=tkOf(e.target);if(!E)return;const i=ADD.tk.indexOf(E);let b;
+ if(e.target.closest('[data-open]')){E.open=1;return refreshTk(i)}
  if(b=e.target.closest('[data-zoom]')){const[t,j]=b.dataset.zoom.split(':'),T=ADD.tk[+t];$('lightImg').src=T.origs?.[+j]||T.thumbs[+j];$('lightDlg').showModal();return}
  if(b=e.target.closest('[data-ty]')){E.type=b.dataset.ty;if(E.type==='Simple'&&E.legs.length>1)E.type='Combiné',toast('Plusieurs sélections : c’est un combiné');if(E.type==='Bet Builder'){const f=E.legs[0];E.legs.forEach(l=>{if(!l.event)l.event=f.event});E.totalCalc=0}return refreshTk(i)}
  if(b=e.target.closest('[data-tg]')){E[b.dataset.tg]=!E[b.dataset.tg];return refreshTk(i)}
@@ -2411,7 +2480,7 @@ $('rvList').addEventListener('click',e=>{const E=tkOf(e.target);if(!E)return;con
  if(b=e.target.closest('[data-addleg]')){const p=E.legs.at(-1)||{};E.legs.push({id:uid(),event:E.type==='Bet Builder'?p.event||'':'',pick:'',odds:'',st:'wait',sport:p.sport||'',comp:E.type==='Bet Builder'?p.comp||'':'',dt:'',market:'',mx:'',my:'',mz:'',mo:'',mkText:'',q:{event:'',pick:'',odds:''}});if(E.type==='Simple')E.type='Combiné';refreshTk(i);$('rvList').querySelector(`[data-t="${i}"] [data-l="${E.legs.length-1}"] [data-lk=event]`)?.focus();return}
  if(b=e.target.closest('[data-rml]')){const l=E.legs[+b.dataset.rml];E.legs.splice(+b.dataset.rml,1);if(E.legs.length===1&&E.type==='Combiné')E.type='Simple';if(E.totalCalc){const p=legsProd(E);E.total=p>1?dec(p):''}refreshTk(i);toast(`Sélection retirée${l.event?' : '+l.event:''}`);return}
  if(b=e.target.closest('[data-shift]')){const L=E.legs,n=L.length,ev=L.map(l=>({event:l.event,dt:l.dt,comp:l.comp,q:l.q.event}));L.forEach((l,k)=>{const s=ev[(k+1)%n];l.event=s.event;l.dt=s.dt;l.comp=s.comp;l.q.event=s.q});refreshTk(i);toast('Matchs décalés d’un cran vers le haut');return}
- if(b=e.target.closest('[data-fix]')){const n=[...E.notes.map(x=>({})),...checks(E)][+b.dataset.fix];if(n?.set){Object.assign(E,n.set);for(const k in n.set)if(k in E.q||['book','date','total'].includes(k))E.q[k]='ok';if('total'in n.set)E.totalCalc=0}refreshTk(i)}
+ if(b=e.target.closest('[data-fix]')){const n=[...E.notes.map(()=>({})),...checks(E)][+b.dataset.fix];if(n?.set){Object.assign(E,n.set);for(const k in n.set)if(k in E.q||['book','date','total'].includes(k))E.q[k]='ok';if('total'in n.set)E.totalCalc=0}refreshTk(i)}
 });
 $('lightDlg').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target===$('lightDlg'))$('lightDlg').close()});
 /* passage au modèle de données */
@@ -2447,11 +2516,14 @@ $('rvSave').onclick=async()=>{if(ADD.saving||ADD.step!=='review')return;ADD.savi
  try{await saveReview()}finally{ADD.saving=0;$('rvSave').disabled=false}};
 /* rien n'est enregistré tant que la capture ne prouve pas, ou que tu ne confirmes pas, que le pari est placé */
 const needSure=()=>ADD.tk.some(E=>E.unsure&&(E.type==='Simple'?(E.status||'pending'):comboCalc({legs:E.legs.map(l=>({...l,odds:num(l.odds)}))}).status)==='pending');
-$('rvTop').addEventListener('change',e=>{if(e.target.id==='rvSure')ADD.sure=e.target.checked});
+$('rvTop').addEventListener('change',e=>{if(e.target.id==='rvSure')ADD.sure=e.target.checked;
+ if(e.target.id==='rvAll'){ADD.tk.forEach(E=>{if(E.kind)E.own=e.target.checked});if(e.target.checked)ADD.sure=true;const s=$('rvSure');if(s)s.checked=!!ADD.sure;$('rvList').querySelectorAll('[data-own]').forEach(x=>{x.checked=e.target.checked});updSum()}});
+/* un seul ticket : le bouton dit lui-même « Je l'ai bien placé », il vaut confirmation */
+function oneTap(){return ADD.tk.length===1&&!paused()&&(!!ADD.tk[0].kind&&!ADD.tk[0].own||needSure()&&!ADD.sure)}
 function placedOk(){
  const nc=ADD.tk.findIndex(E=>E.kind&&!E.own);if(nc>=0){const o=$('rvList').querySelector(`[data-t="${nc}"] [data-own]`)?.closest('.pzf');o?.scrollIntoView({block:'center'});o?.classList.add('flash');const m=ADD.tk[nc].kind==='draft'?'Confirme que ce pari a bien été placé':'Confirme que ce pari partagé est le tien';toast(ADD.tk.length>1?`Ticket ${nc+1} : ${m[0].toLowerCase()+m.slice(1)}`:m);return false}
  if(paused()&&!$('rvPlaced')?.checked){$('rvTop').scrollIntoView({block:'nearest'});toast('Pause en cours : confirme que ces paris sont déjà placés');return false}
- if(!paused()&&needSure()&&!$('rvSure')?.checked){const o=$('rvSureL');o.scrollIntoView({block:'center'});o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash');toast(ADD.tk.length>1?'Confirme que ces paris sont déjà placés':'Confirme que ce pari est déjà placé');return false}
+ if(!paused()&&needSure()&&!ADD.sure){const o=$('rvSureL');o.scrollIntoView({block:'center'});o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash');toast(ADD.tk.length>1?'Confirme que ces paris sont déjà placés':'Confirme que ce pari est déjà placé');return false}
  return true;
 }
 /* résultat lu sur une nouvelle capture d'un pari déjà en cours : on met à jour, on ne duplique pas */
@@ -2465,7 +2537,8 @@ function mergeResult(d,b){
 }
 async function saveReview(){
  if(!store)return toast('Chargement en cours…');
- for(const[i,E]of ADD.tk.entries()){let bad=validate(E,i);if(bad.length&&!E.edit){E.edit=1;refreshTk(i);bad=validate(E,i)}if(bad.length){toast((ADD.tk.length>1?`Ticket ${i+1} : `:'')+bad[0].msg);(bad[0].f||$('rvList').querySelector(`[data-t="${i}"]`))?.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});setTimeout(()=>bad[0].f?.focus({preventScroll:true}),300);return}}
+ for(const[i,E]of ADD.tk.entries()){let bad=validate(E,i);if(bad.length&&!E.edit&&!bad[0].f){E.edit=1;refreshTk(i);bad=validate(E,i)}if(bad.length){toast((ADD.tk.length>1?`Ticket ${i+1} : `:'')+bad[0].msg);(bad[0].f||$('rvList').querySelector(`[data-t="${i}"]`))?.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'});setTimeout(()=>bad[0].f?.focus({preventScroll:true}),300);return}}
+ if(oneTap()){ADD.tk[0].own=true;ADD.sure=true}
  if(!placedOk())return;
  const all=ADD.tk.map(E=>eToBet(E)),used=new Set(),up=[],B=[];
  for(const b of all){const d=settled(b)&&bets.find(x=>!settled(x)&&!used.has(x.id)&&sameBet(x,b));if(d){used.add(d.id);up.push([d,b])}else B.push(b)}
@@ -2479,8 +2552,8 @@ async function saveReview(){
  M_h(2);setTimeout(()=>{if(ADD.step==='done')closeSheet($('addDlg'))},reduce()?700:1300);
 }
 /* ouvrir dans le formulaire complet */
-$('rvForm').onclick=()=>{const E=ADD.tk[0];if(!E||!placedOk())return;const b=eToBet(E);closeSheet($('addDlg'));
- setTimeout(()=>{openForm(b,1,{fresh:1});$('fTitle').textContent='Nouveau pari';if(E.status&&E.type==='Simple')setSeg('statSeg','fStatus',E.status);if(E.type==='Bet Builder')setSeg('typeSeg','fType','Bet Builder');setMode();$('fDate').value=E.date;FL.forEach((l,k)=>{l.st=E.legs[k]?.st||'wait'});renderLegs?.();updateSum();saveDraft()},240)};
+$('rvForm').onclick=()=>{const E=ADD.tk[0],cf=oneTap();if(!E||!cf&&!placedOk())return;const b=eToBet(E);closeSheet($('addDlg'));
+ setTimeout(()=>{openForm(b,1,{fresh:1});$('fTitle').textContent='Nouveau pari';if(cf)$('fSubmit').textContent='Je l’ai bien placé, ajouter';if(E.status&&E.type==='Simple')setSeg('statSeg','fStatus',E.status);if(E.type==='Bet Builder')setSeg('typeSeg','fType','Bet Builder');setMode();$('fDate').value=E.date;FL.forEach((l,k)=>{l.st=E.legs[k]?.st||'wait'});renderLegs?.();updateSum();saveDraft()},240)};
 
 /* ---------- fiche détaillée d'un ticket ---------- */
 let detId=null;
@@ -2592,6 +2665,17 @@ $('pzOff').addEventListener('click',async e=>{const b=e.target.closest('[data-pz
  renderBudget._done=0;store.saveCfg({...cfg,pause:until});toast('Pause démarrée')});
 $('pzExt').onclick=async()=>{if(!store)return;const until=+cfg.pause+24*36e5;if(await ask('Prolonger de 24 heures ?',`<p class="hint">La pause durera jusqu’au <b>${untilTxt(until)}</b>.</p>`,'Prolonger'))store.saveCfg({...cfg,pause:until})};
 /* contrôle à l'enregistrement d'un pari */
+/* repère affiché avant d'enregistrer un pari en cours : limite de la semaine, solde, mise inhabituelle. Informe, ne bloque pas. */
+function advice(L){const N=L.filter(b=>b&&b.status==='pending'&&!b.freebet&&b.stake>0);if(!N.length)return[];const s=N.reduce((a,b)=>a+b.stake,0),mx=Math.max(...N.map(b=>b.stake)),t=totals(),out=[],W=limUse().find(x=>x.k==='week');
+ if(W){const left=W.max-W.used,all=s+t.pend;if(left<=0)out.push({l:'danger',x:`Ta limite de la semaine est déjà atteinte (${money(W.used)} perdus sur ${money(W.max)}).`});
+  else if(all>left)out.push({l:'danger',x:`Il te reste <b>${money(left)}</b> avant ta limite de la semaine. Si ${t.pend>0?'tes paris en cours et celui-ci sont perdus':'c’est perdu'}, tu la dépasses.`});
+  else out.push({l:'',x:`Il te reste <b>${money(left)}</b> cette semaine, <b>${money(left-all)}</b> si c’est perdu.`})}
+ if(s>t.avail+.004)out.push({l:'warn',x:`Ton solde est de <b>${money(t.avail)}</b>. Si tu as fait un dépôt, ajoute-le d’abord.`});
+ const R=bets.filter(b=>!b.freebet&&!isAdj(b)&&b.stake>0).sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0)),P=R.slice(-20).map(b=>b.stake).sort((a,b)=>a-b),med=P[Math.floor(P.length/2)],last=R.filter(settled).at(-1);
+ if(last?.status==='lost'&&mx>=1.5*last.stake&&(!(med>0)||mx>med))out.push({l:'warn',x:`Ton dernier pari est perdu et tu mises plus (<b>${money(mx)}</b> contre ${money(last.stake)}). Prends une minute avant de valider.`});
+ else if(P.length>=8&&mx>=2*med)out.push({l:'warn',x:`Mise plus haute que d’habitude : <b>${money(mx)}</b> contre ${money(med)} en général.`});
+ const o={danger:0,warn:1,'':2};return out.sort((a,b)=>o[a.l]-o[b.l]).slice(0,2)}
+const advHTML=L=>advice(L).map(a=>`<p class="${a.l}">${a.x}</p>`).join('');
 function limitIssues(b,old){
  if(b.freebet||(old&&old.stake===b.stake))return[];
  const L=lim(),t=totals(),out=[],pendOther=t.pend-(old&&!settled(old)?realStake(old):0);

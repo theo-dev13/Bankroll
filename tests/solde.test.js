@@ -27,19 +27,20 @@ let bad=0,n=0;const ok=(c,m,x)=>{n++;if(!c){bad++;console.log('ÉCHEC',m,x??'')}
  const TK=(st,extra='')=>`Betclic\nSimple\n${st}\nMarseille   2,15\nRésultat (T.Rég)\nMarseille - Lyon\ndim. 20 déc. • 20:45\nMise 10,00 €\nGains potentiels 21,50 €\n${extra}`;
  const imp=(txt,o={})=>E(([txt,o])=>{BR.openAdd();const A=BR.ADD;A.res=txt.map(x=>({T:Object.assign(BR.parseTicket(x),o),thumb:'',sharp:999,text:1,raw:x}));A.merge=false;BR.buildTickets();A.tk.forEach(E=>{if(!E.date)E.date=BR.today()});BR.addStep('review');BR.renderReview()},[txt,o]);
  const save=()=>g.click('#rvSave').then(()=>w());const N=()=>E(()=>BR.bets.length),dlg=()=>E(()=>document.querySelector('#dlg[open] h2')?.textContent||'');const shut=()=>E(()=>{BR.ADD.run++;document.querySelectorAll('dialog[open]').forEach(d=>d.close())});
- await set([],{start:100});await imp([TK('En cours')]);const s0=(await T()).avail;await save();ok(await N()===0&&(await T()).avail===s0,'sans confirmation : rien d’enregistré');
- await g.click('#rvForm');await w();ok(!await E(()=>BR.$('betDlg').open),'« Formulaire complet » demande aussi la confirmation');
- await g.check('#rvSure');await save();ok(await N()===1&&(await T()).avail===90,'confirmé : un pari, −10 €',await T());await shut();
+ await set([],{start:100});await imp([TK('En cours')]);const s0=(await T()).avail,lbl=()=>E(()=>BR.$('rvSave').textContent);ok(await N()===0&&(await T()).avail===s0&&/bien placé/.test(await lbl()),'rien d’enregistré avant le bouton « Je l’ai bien placé »',await lbl());
+ await g.click('#rvForm');await w(900);ok(await N()===0&&/bien placé/.test(await E(()=>BR.$('fSubmit').textContent)),'« Formulaire complet » demande aussi la confirmation');await shut();await imp([TK('En cours')]);
+ await save();ok(await N()===1&&(await T()).avail===90,'confirmé : un pari, −10 €',await T());await shut();
  // même ticket importé une deuxième fois, avec une autre écriture du match
- await imp([TK('En cours').replace('Marseille - Lyon','MARSEILLE – LYON')]);await g.check('#rvSure');await save();ok(/déjà enregistré/.test(await dlg()),'deuxième import : doublon signalé',await dlg());await E(()=>BR.$('dlgNo').click());await w(300);ok(await N()===1,'refus : aucun doublon');await shut();
+ await imp([TK('En cours').replace('Marseille - Lyon','MARSEILLE – LYON')]);await save();ok(/déjà enregistré/.test(await dlg()),'deuxième import : doublon signalé',await dlg());await E(()=>BR.$('dlgNo').click());await w(300);ok(await N()===1,'refus : aucun doublon');await shut();
  // deux fois le même ticket dans un seul import
- await set([]);await imp([TK('En cours'),TK('En cours')]);await g.check('#rvSure');await save();ok(/déjà enregistré/.test(await dlg()),'doublon dans le même import');await E(()=>BR.$('dlgNo').click());await w(300);await shut();
+ await set([]);await imp([TK('En cours'),TK('En cours')]);await save();ok(await N()===0&&!await dlg(),'plusieurs tickets : case à cocher exigée');await g.check('#rvSure');await save();ok(/déjà enregistré/.test(await dlg()),'doublon dans le même import');await E(()=>BR.$('dlgNo').click());await w(300);await shut();
  // capture du résultat d'un pari en cours : mise à jour, pas de nouveau pari
- await set([]);await imp([TK('En cours')]);await g.check('#rvSure');await save();await shut();await imp([TK('Gagné')],{status:'won',kind:''});await save();await w();ok(await N()===1&&await E(()=>BR.bets[0].status)==='won'&&(await T()).pr===11.5,'résultat importé : pari mis à jour',await E(()=>BR.bets));await shut();
+ await set([]);await imp([TK('En cours')]);await save();await shut();await imp([TK('Gagné')],{status:'won',kind:''});await save();await w();ok(await N()===1&&await E(()=>BR.bets[0].status)==='won'&&(await T()).pr===11.5,'résultat importé : pari mis à jour',await E(()=>BR.bets));await shut();
  // coupon non validé et carte partagée : confirmation propre au ticket
- for(const k of['draft','share']){await set([]);await imp([TK('')],{kind:k});await save();ok(await N()===0,k+' : confirmation exigée');await g.check('#rvList [data-own]');await save();ok(await N()===1,k+' : enregistré après confirmation');await shut()}
+ for(const k of['draft','share']){await set([]);await imp([TK('')],{kind:k});ok(/bien placé/.test(await lbl()),k+' : le bouton demande la confirmation');await save();ok(await N()===1,k+' : enregistré après confirmation');await shut();
+  await set([]);await imp([TK(''),TK('').replace('Marseille - Lyon','Lens - Nice')],{kind:k});await save();ok(await N()===0,k+' ×2 : confirmation exigée');await g.check('#rvAll');await save();ok(await N()===2,k+' ×2 : enregistrés après confirmation');await shut()}
  // double appui sur Enregistrer
- await set([]);await imp([TK('En cours')]);await g.check('#rvSure');await E(()=>{BR.$('rvSave').click();BR.$('rvSave').click()});await w(300);ok(await N()===1,'double appui : un seul pari');await shut();
+ await set([]);await imp([TK('En cours')]);await E(()=>{BR.$('rvSave').click();BR.$('rvSave').click()});await w(300);ok(await N()===1,'double appui : un seul pari');await shut();
 
  // sauvegarde puis restauration : mêmes montants
  await set([{stake:8.05,odds:3.5,status:'won'},{stake:5,odds:2,status:'pending'}],{start:50,lim:{week:20}},[{type:'dep',amt:12.34}]);const A=await T();const d=await E(()=>({bets:BR.bets,moves:BR.moves,cfg:BR.cfg}));await set([]);await E(d=>BR.replaceAll(JSON.parse(JSON.stringify(d))),d);ok(JSON.stringify(await T())===JSON.stringify(A)&&await E(()=>BR.lim().week)===20,'sauvegarde restaurée à l’identique');
