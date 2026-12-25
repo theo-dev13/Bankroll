@@ -1,4 +1,4 @@
-/* Bankroll : interprétation du texte d'un ticket (sans DOM, testable dans Node). Ne devine jamais une valeur absente. */
+/* Mizlio : interprétation du texte d'un ticket (sans DOM, testable dans Node). Ne devine jamais une valeur absente. */
 (function(root){'use strict';
 const pNum=v=>{const s=String(v??'').replace(/\s/g,'').replace(/[^\d,.-]/g,'');if(!s)return 0;const t=/,\d{1,2}$/.test(s)?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');const n=parseFloat(t);return isFinite(n)?n:0};
 const MK_RULES=[[/buteur et (?:son )?passeur/i,'duo'],[/joueur d[ée]cisif|buteur ou passeur/i,'decisive'],[/(2|deux) [ée]quipes? marquent/i,'btts'],[/double chance/i,'dc'],[/r[ée]sultat|vainqueur du match|\b1\s*n\s*2\b/i,'1n2'],[/buteur/i,'scorer'],[/passeur/i,'assist'],[/corner/i,'corners'],[/carton/i,'cards'],[/handicap/i,'hcp'],[/score exact/i,'cs'],[/mi-?\s?temps\s*\/\s*fin|mi-temps.*fin de match/i,'htft'],[/p[ée]nalty/i,'pen'],[/de la t[êe]te/i,'head'],[/tirs/i,'shots'],[/(plus|moins).*(buts?)|nombre de buts|total de buts|nombre total/i,'ou']];

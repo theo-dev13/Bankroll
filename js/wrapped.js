@@ -1,4 +1,4 @@
-/* Bankroll Wrapped : bilan mensuel ou annuel en « stories » (chargé à la demande). */
+/* Mizlio Wrapped : bilan mensuel ou annuel en « stories » (chargé à la demande). */
 (()=>{
 const M=window.BRM,B=M.B,$=B.$,esc=B.esc;
 const W={per:'',mask:false,i:0,t:null,paused:false,S:[]};
@@ -31,8 +31,8 @@ function budget(s){
 }
 function slides(p,mask){
  const s=stats(p),q=stats(prevP(p)),m=n=>mask||B.ui.hide?'•••• €':B.eur(n),sm=n=>mask||B.ui.hide?'••••':B.sgn(n),pl=perLabel(p),S=[];
- if(!s.n)return[{k:'Bankroll Wrapped',h:`Aucun pari sur ${pl}`,sub:'Choisis une autre période.'}];
- S.push({k:'Bankroll Wrapped',h:`Ton bilan de ${pl}`,big:String(s.n),u:`ticket${s.n>1?'s':''}`,sub:`${s.n-s.combos} simple${s.n-s.combos>1?'s':''} · ${s.combos} combiné${s.combos>1?'s':''}`});
+ if(!s.n)return[{k:'Mizlio Wrapped',h:`Aucun pari sur ${pl}`,sub:'Choisis une autre période.'}];
+ S.push({k:'Mizlio Wrapped',h:`Ton bilan de ${pl}`,big:String(s.n),u:`ticket${s.n>1?'s':''}`,sub:`${s.n-s.combos} simple${s.n-s.combos>1?'s':''} · ${s.combos} combiné${s.combos>1?'s':''}`});
  S.push({k:'Argent engagé',h:'Total misé sur la période',big:m(s.staked),sub:`Mise moyenne ${m(s.avgS)} · cote moyenne ${s.avgO?B.dec(s.avgO):'–'}`});
  S.push({k:'Résultat',h:s.net>=0?'Résultat net positif':'Résultat net négatif',big:sm(s.net),tone:B.cls(s.net),sub:`${s.W} gagné${s.W>1?'s':''} · ${s.Lo} perdu${s.Lo>1?'s':''}${s.roi==null?'':` · ROI ${(s.roi>0?'+':'')+B.dec(s.roi,1)} %`}`});
  S.push({k:'Capital',h:'Évolution de ta bankroll',big:m(s.v1),sub:`Début : ${m(s.v0)} · variation ${sm(s.v1-s.v0)}`,spark:s.days});
@@ -56,7 +56,7 @@ function show(i){
 }
 function load(){W.S=slides(W.per,W.mask);show(0)}
 function open(){
- const P=periods(),d=M.sheet('wrDlg','Bankroll Wrapped',{cls:'wrS'});
+ const P=periods(),d=M.sheet('wrDlg','Mizlio Wrapped',{cls:'wrS'});
  if(!W.per||!P.includes(W.per))W.per=P.find(p=>p.length===7)||B.today().slice(0,7);
  d.body.innerHTML=`<div class="wrT"><select id="wrP" aria-label="Période">${(P.length?P:[W.per]).map(p=>`<option value="${p}" ${p===W.per?'selected':''}>${p.length===4?'Année '+p:MOL[+p.slice(5)-1].replace(/^./,c=>c.toUpperCase())+' '+p.slice(0,4)}</option>`).join('')}</select><span id="wrN" class="label"></span></div>
  <div class="wrStory" id="wrStory"><div class="wrBars" id="wrBars"></div><div id="wrC" class="wrC" aria-live="polite"></div><button type="button" class="wrZ l" aria-label="Précédent"></button><button type="button" class="wrZ r" aria-label="Suivant"></button></div>
@@ -84,10 +84,10 @@ async function exportImg(){
  if(s.spark){const p=new Path2D(sparkPath(s.spark,840,260));x.save();x.translate(120,y+20);x.strokeStyle='#a6afff';x.lineWidth=6;x.lineJoin='round';x.stroke(p);x.restore();y+=330}
  if(s.list)for(const [a,b] of s.list){x.fillStyle='#8b94a3';x.font=`500 38px ${F}`;x.fillText(a,120,y+40);x.fillStyle='#f4f6f8';x.font=`600 46px ${F}`;y=wrap(x,b,120,y+100,840,56,3)+30}
  if(s.sub){x.fillStyle='#c3c9d4';x.font=`500 40px ${F}`;wrap(x,s.sub,120,Math.max(y+40,1300),840,54,6)}
- x.fillStyle='#8b94a3';x.font=`600 34px ${F}`;x.fillText('Bankroll · '+perLabel(W.per),120,1800);
+ x.fillStyle='#8b94a3';x.font=`600 34px ${F}`;x.fillText('Mizlio · '+perLabel(W.per),120,1800);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return B.toast('Export impossible');
  const f=new File([blob],`bankroll-wrapped-${W.per}-${W.i+1}.png`,{type:'image/png'});
- try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'Bankroll Wrapped'});return}}catch(e){if(e.name==='AbortError')return}
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'Mizlio Wrapped'});return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);B.toast('Image enregistrée');
 }
 M._wrapped=open;M._wrappedSlides=slides;

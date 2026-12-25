@@ -1,4 +1,4 @@
-/* Bankroll : recherche universelle (⌘K / Ctrl+K). */
+/* Mizlio : recherche universelle (⌘K / Ctrl+K). */
 (()=>{
 const M=window.BRM;if(!M)return;
 const B=M.B,$=B.$,esc=B.esc;
@@ -29,8 +29,8 @@ const FEAT=[
  ['Calculateur','calcul cote mise surebet','calc',()=>go('#calculateur')],
  ['Mouvements','depots retraits freebets transactions','swap',()=>go('#mouvements')],
  ['Budget et limites','limites pertes pause jeu responsable','target',()=>go('#budget')],
- ['Bankroll Replay','rejouer historique animation evolution','film',()=>M.replay?.()],
- ['Bankroll Wrapped','bilan mensuel annuel story recap','spark',()=>M.wrapped?.()],
+ ['Mizlio Replay','rejouer historique animation evolution','film',()=>M.replay?.()],
+ ['Mizlio Wrapped','bilan mensuel annuel story recap','spark',()=>M.wrapped?.()],
  ['Mode démo','demonstration donnees fictives essai visite','flask',()=>M.demo?.()],
  ['Espace amis','groupe prive amis partage tickets','users',()=>M.friends?.()],
  ['Personnaliser le tableau de bord','widgets disposition dashboard','grid',()=>{go('#accueil');setTimeout(()=>M.enterEdit?.(),250)}]];
@@ -38,7 +38,7 @@ const SET=[
  ['Apparence','theme sombre clair oled couleur accent flou transparence','palette',()=>M.apUI?.()],
  ['Masquer les montants','confidentialite cacher argent','eyeoff',()=>M.togglePriv?M.togglePriv():B.toggleHide()],
  ['Confidentialité','double tap face id masquage','shield',()=>M.privUI?.()],
- ['Bankroll de départ et objectif','capital initial objectif','target',()=>{go('#reglages/bankroll');setTimeout(()=>$('sStart')?.focus(),200)}],
+ ['Capital initial et objectif','capital initial objectif','target',()=>{go('#reglages/bankroll');setTimeout(()=>$('sStart')?.focus(),200)}],
  ['Verrouillage et Face ID','code pin securite face id touch id','lock',()=>go('#reglages/compte')],
  ['Synchronisation','compte connexion supabase appareils cloud','sync',()=>go('#reglages/compte')],
  ['Sauvegarde et export','export json sauvegarde restaurer donnees','file',()=>go('#reglages/donnees')],
@@ -115,7 +115,7 @@ M.search=open;
 addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if($('srch')?.open)B.closeSheet($('srch'));else if(!document.querySelector('dialog[open]'))open()}});
 /* boutons d'accès */
 /* un seul accès, sur l'accueil : la page Paris a sa recherche dans « Filtres » */
-document.querySelectorAll('.page[data-p="accueil"] .ph').forEach(h=>{const t=h.querySelector('.t:last-child')||h;if(h.querySelector('[data-srch]'))return;
+document.querySelectorAll('.page[data-p="paris"] .ph').forEach(h=>{const t=h.querySelector('.t')||h;if(h.querySelector('[data-srch]'))return;
  const b=document.createElement('button');b.type='button';b.className='ib srb';b.dataset.srch='';b.setAttribute('aria-label','Rechercher (⌘K)');b.innerHTML=M.ic('search');
  if(h.querySelector('.t:last-child'))t.prepend(b);else h.append(b)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-srch]'))open()});

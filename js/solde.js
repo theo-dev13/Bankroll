@@ -1,4 +1,4 @@
-/* Bankroll : « Corriger mon solde » et limite de pertes de la semaine sur l'accueil. */
+/* Mizlio : « Corriger mon solde » et limite de pertes de la semaine sur l'accueil. */
 (()=>{
 const M=window.BRM;if(!M)return;
 const B=M.B,$=B.$;
@@ -40,7 +40,7 @@ function setLim(){
  const cur=+B.lim().week||0,d=M.sheet('limDlg','Limite de la semaine',{foot:true});
  d.body.innerHTML=`<div class="stack"><p class="hint">Combien acceptes-tu de perdre au maximum du lundi au dimanche ? L’accueil te montrera ce qu’il reste.</p>
  <label class="fld big-in"><span>Pertes maximum par semaine (€)</span><input id="lwV" type="text" inputmode="decimal" placeholder="Montant" autocomplete="off" value="${cur?B.dec(cur).replace(',00',''):''}"></label>
- <p class="hint">Bankroll te prévient, mais ne bloque pas ton bookmaker. Tu peux aussi fixer une limite de dépôt directement sur ton compte Betclic.</p></div>`;
+ <p class="hint">Mizlio te prévient, mais ne bloque pas ton bookmaker. Tu peux aussi fixer une limite de dépôt directement sur ton compte Betclic.</p></div>`;
  d.foot.innerHTML='<button type="button" class="btn pri full" id="lwOk">Enregistrer</button>';
  $('lwOk').onclick=()=>{const v=parse($('lwV').value);if(!(v>0)){$('lwV').focus();return B.toast('Indique un montant')}B.store.saveCfg({...B.cfg,lim:{...B.lim(),week:v}});B.closeSheet(d);B.toast('Limite enregistrée')};
  M.open(d);setTimeout(()=>$('lwV')?.focus(),80);

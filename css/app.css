@@ -5,7 +5,7 @@
 #undoT button{border:0;background:var(--lens);color:var(--blue);font-weight:650;border-radius:16px;padding:8px 14px;min-height:36px}
 @media(min-width:768px){#undoT{bottom:28px;left:calc(50% + var(--side)/2)}}
 .vc{display:grid;justify-items:center;gap:12px;padding:10px 0 18px;text-align:center}
-.micb{width:84px;height:84px;border-radius:50%;border:1px solid var(--rim);background:linear-gradient(165deg,#6576ff,var(--blueFill) 55%,#3845c8);color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 2px #ffffffa6,0 8px 24px #4955dc40}
+.micb{width:84px;height:84px;border-radius:50%;border:1px solid var(--rim);background:var(--brand);color:var(--onBrand);display:grid;place-items:center;box-shadow:inset 0 1px 2px #ffffffa6,0 8px 24px #4955dc40}
 .micb svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .micb.on{background:var(--loss);box-shadow:0 0 0 0 color-mix(in srgb,var(--loss) 60%,transparent);animation:micp 1.4s infinite}
 @keyframes micp{70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent}}
@@ -38,18 +38,7 @@ svg.i.big{width:34px;height:34px;color:var(--blue)}
 .li.dict input{flex:1;min-width:120px;border:1px solid var(--line2);background:var(--card2);border-radius:10px;padding:6px 10px;font-weight:600}
 .lnk2{border:0;background:none;color:var(--blue);font-weight:600;padding:6px 0;min-height:36px}
 /* ===== Phase 2 : apparence ===== */
-:root{--gO:84%;--gB:22px;--dg:14px}
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- :root{--glass:color-mix(in srgb,#202230 var(--gO),transparent)}
- :root[data-theme=light]{--glass:color-mix(in srgb,#f5f7ff var(--gO),transparent)}
- :root[data-oled]{--glass:color-mix(in srgb,#0b0b10 var(--gO),transparent)}
- .side,.tabbar,.periods,#toast,.sheet[open],#undoT,#dzBar,#ptr{-webkit-backdrop-filter:blur(var(--gB)) saturate(145%);backdrop-filter:blur(var(--gB)) saturate(145%)}
-}
-:root[data-oled]{--bg:#000;--card:#0b0b0d;--card2:#141418;--card3:#1c1c21;--line:rgba(255,255,255,.08);--shadow:none}
-:root[data-accent]{--blueFill:var(--ac);--blue:color-mix(in srgb,var(--ac) 52%,#fff);--lens:color-mix(in srgb,var(--ac) 26%,transparent)}
-:root[data-accent][data-theme=light]{--blue:color-mix(in srgb,var(--ac) 88%,#000)}
-:root[data-accent] .btn.pri,:root[data-accent] .fab span.b{background:linear-gradient(165deg,color-mix(in srgb,var(--ac) 78%,#fff) 0%,var(--ac) 52%,color-mix(in srgb,var(--ac) 82%,#000));box-shadow:inset 0 1px 2px #ffffff8c,0 4px 13px color-mix(in srgb,var(--ac) 25%,transparent)}
-:root[data-accent] .side{background-image:radial-gradient(135% 45% at 0% 112%,color-mix(in srgb,var(--ac) 45%,transparent),transparent 95%)}
+:root{--dg:16px}
 :root[data-chart=line] #chart .ar,:root[data-chart=line] .lc path[fill^=url]{opacity:0}
 :root[data-chart=bold] #chart path[fill=none],:root[data-chart=bold] .lc path[fill=none]{stroke-width:3.4}
 :root[data-chart=bold] #chart .ar{opacity:.24}
@@ -79,7 +68,7 @@ svg.i.big{width:34px;height:34px;color:var(--blue)}
 #privCover.on{display:grid}
 #privCover div{display:flex;flex-direction:column;align-items:center;gap:10px}#privCover svg{width:40px;height:40px;stroke:var(--blue)}
 /* ===== tickets façon Wallet ===== */
-#list .bet.wal{position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,var(--blueFill)) 0%,var(--card) 42%);border-color:var(--rim)}
+#list .bet.wal{position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--card);border-color:var(--rim)}
 .bet.wal::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--mut2)}
 .bet.wal.st-won::before{background:var(--acc)}.bet.wal.st-lost::before{background:var(--loss)}.bet.wal.st-pending::before{background:var(--warn)}.bet.wal.st-cashout::before,.bet.wal.st-void::before{background:var(--info)}
 .bet.wal.live::before{background:var(--acc);animation:livep 1.6s ease-in-out infinite}
@@ -207,7 +196,7 @@ ol.legs .more{display:block;color:var(--mut);font-size:12.5px;padding-left:18px}
 .rpF li.nw{animation:rpIn .35s var(--ease)}@keyframes rpIn{from{opacity:0;transform:translateY(-8px) scale(.98)}}
 /* ===== Wrapped ===== */
 .wrT{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.wrT select{width:auto;min-height:38px}
-.wrStory{position:relative;aspect-ratio:9/14;max-height:62vh;margin:0 auto;border-radius:26px;overflow:hidden;background:linear-gradient(170deg,#1b2350,#0b0d16 70%);color:#f4f6f8;border:1px solid var(--rim);-webkit-user-select:none;user-select:none}
+.wrStory{position:relative;aspect-ratio:9/14;max-height:62vh;margin:0 auto;border-radius:26px;overflow:hidden;background:#15161E;color:#f4f6f8;border:1px solid var(--rim);-webkit-user-select:none;user-select:none}
 :root[data-accent] .wrStory{background:linear-gradient(170deg,color-mix(in srgb,var(--ac) 45%,#0b0d16),#0b0d16 70%)}
 .wrBars{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:2}
 .wrBars i{flex:1;height:3px;border-radius:2px;background:#ffffff33;overflow:hidden}.wrBars i b{display:block;height:100%;width:0;background:#fff}
@@ -252,7 +241,7 @@ html.demo .main{padding-top:calc(var(--sat) + 54px)}
 #listMore{justify-content:center;margin-top:4px;min-height:44px}#listMore small{color:var(--mut);font-weight:500}
 /* zones sûres latérales (iPhone en paysage, encoche / Dynamic Island) */
 :root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
-@media(max-width:767px){.main{padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}.tabbar{left:max(10px,var(--sal));right:max(10px,var(--sar))}}
+@media(max-width:767px){.main{padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}}
 @media(min-width:768px){:root{--side:calc(236px + var(--sal))}.side{padding-left:calc(14px + var(--sal))}.main{padding-right:max(32px,calc(var(--sar) + 16px))}}
 @media(min-width:768px) and (max-width:1023px){:root{--side:calc(208px + var(--sal))}.main{padding-right:max(24px,calc(var(--sar) + 16px))}}
 @media(min-width:768px){.side{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}}

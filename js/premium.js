@@ -1,4 +1,4 @@
-/* Bankroll : expérience premium — tickets Wallet, tableau de bord personnalisable, gestes, apparence, confidentialité. */
+/* Mizlio : expérience premium — tickets Wallet, tableau de bord personnalisable, gestes, apparence, confidentialité. */
 (()=>{
 const M=window.BRM;if(!M)return;
 const B=M.B,$=B.$,esc=B.esc,H=document.documentElement,ui=B.ui;
@@ -7,8 +7,8 @@ const anim=()=>!B.reduce();
 const findBet=id=>B.bets.find(b=>b.id===id);
 
 /* ================= 9. Apparence ================= */
-const ACC={blue:['Bleu','#4955dc'],green:['Vert','#14895a'],violet:['Violet','#7446d8'],orange:['Orange','#c35a12'],pink:['Rose','#cc3570']};
-const AP0={acK:'blue',ac:'',glass:84,blur:22,chart:'area',card:'m',density:'normal',motion:'full',haptic:'on'};
+const ACC={blue:['Mizlio','#8C8FF0'],green:['Vert','#14895a'],violet:['Violet','#7446d8'],orange:['Orange','#c35a12'],pink:['Rose','#cc3570']};
+const AP0={acK:'blue',ac:'',glass:62,blur:28,chart:'area',card:'m',density:'normal',motion:'full',haptic:'on'};
 const ap=()=>({...AP0,...(ui.ap||{})});
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const mixBlack=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
@@ -18,8 +18,8 @@ function applyAp(){
  const a=ap(),d=H.dataset;
  for(const [k,def] of [['chart','area'],['card','m'],['density','normal'],['motion','full']])a[k]===def?delete d[k]:d[k]=a[k];
  if(a.acK==='blue'&&!a.ac){delete d.accent;H.style.removeProperty('--ac')}else{d.accent='';H.style.setProperty('--ac',a.ac||ACC[a.acK]?.[1]||ACC.blue[1])}
- a.glass===84?H.style.removeProperty('--gO'):H.style.setProperty('--gO',a.glass+'%');
- a.blur===22?H.style.removeProperty('--gB'):H.style.setProperty('--gB',a.blur+'px');
+ a.glass===62?H.style.removeProperty('--gO'):H.style.setProperty('--gO',a.glass+'%');
+ a.blur===28?H.style.removeProperty('--gB'):H.style.setProperty('--gB',a.blur+'px');
  a.haptic==='off'?d.haptic='off':delete d.haptic;
 }
 function setAp(k,v){ui.ap={...(ui.ap||{}),[k]:v};if(k==='acK'&&v!=='custom')ui.ap.ac='';B.saveUi();applyAp();if(k==='chart'||k==='acK'||k==='ac')B.drawChart(false);paintAp()}
@@ -51,7 +51,7 @@ function apUI(){
   $('apCustom').addEventListener('change',()=>B.drawChart(false));
   $('apGlass').addEventListener('input',e=>setAp('glass',+e.target.value));
   $('apBlur').addEventListener('input',e=>setAp('blur',+e.target.value));
-  $('apReset').onclick=()=>{delete ui.ap;ui.theme='system';B.saveUi();B.applyTheme();B.syncTheme();applyAp();B.drawChart(false);paintAp();B.toast('Apparence par défaut rétablie')};
+  $('apReset').onclick=()=>{delete ui.ap;ui.theme='dark';B.saveUi();B.applyTheme();B.syncTheme();applyAp();B.drawChart(false);paintAp();B.toast('Apparence par défaut rétablie')};
  }
  paintAp();M.open(d);
 }
@@ -66,7 +66,7 @@ function paintAp(){
  B.syncTheme();
  const r=$('apRow');if(r)r.querySelector('.t2').textContent=apSum();
 }
-const apSum=()=>{const a=ap();return[{system:'Auto',light:'Clair',dark:'Sombre',oled:'OLED'}[ui.theme]||'Auto',a.acK==='custom'?'Accent personnalisé':ACC[a.acK]?.[0],{s:'cartes compactes',m:'',l:'grandes cartes'}[a.card]].filter(Boolean).join(' · ')};
+const apSum=()=>{const a=ap();return[{system:'Automatique',light:'Riviera (clair)',dark:'Minuit (sombre)',oled:'Noir pur'}[ui.theme]||'Automatique',a.acK==='custom'?'Accent personnalisé':ACC[a.acK]?.[0],{s:'cartes compactes',m:'',l:'grandes cartes'}[a.card]].filter(Boolean).join(' · ')};
 
 /* ================= 10. Confidentialité ================= */
 const PV0={dbl:true,auto:false,cover:true,auth:true};
@@ -96,7 +96,7 @@ document.addEventListener('click',e=>{if(document.querySelector('.dash.edit'))re
  if(!e.target.closest('#hBank'))return;clearTimeout(tapT);if(!pv().dbl)return M.fixBalance?.();if(lastTap.t)tapT=setTimeout(()=>{if(lastTap.t)M.fixBalance?.()},340)});
 document.addEventListener('dblclick',e=>{if(e.target.closest('#hBank')&&e.pointerType!=='touch')e.preventDefault()});
 /* masquage automatique en arrière-plan et protection de l'aperçu */
-const cover=document.createElement('div');cover.id='privCover';cover.setAttribute('aria-hidden','true');cover.innerHTML=`<div>${M.ic('shield')}<b>Bankroll</b></div>`;document.body.append(cover);
+const cover=document.createElement('div');cover.id='privCover';cover.setAttribute('aria-hidden','true');cover.innerHTML=`<div>${M.ic('shield')}<b>Mizlio</b></div>`;document.body.append(cover);
 const hideAway=()=>{const p=pv();if(p.cover)cover.classList.add('on');if(p.auto&&!ui.hide)B.toggleHide()};
 document.addEventListener('visibilitychange',()=>{document.visibilityState==='hidden'?hideAway():setTimeout(()=>cover.classList.remove('on'),B.locked?0:120)});
 addEventListener('pagehide',hideAway);addEventListener('pageshow',()=>cover.classList.remove('on'));
@@ -123,7 +123,7 @@ function enhance(art){
  const isC=art.classList.contains('combo'),id=art.dataset.bet||art.dataset.combo,b=findBet(id);if(!b||art.dataset.w)return;
  art.dataset.w='1';art.classList.add('wal','st-'+b.status);
  const live=isC?b.legs.some(l=>B.LIVE.link[b.id+':'+l.id]?.live):B.LIVE.link[b.id]?.live;if(live&&ui.track)art.classList.add('live');
- if(art.classList.contains('mini'))return;
+ if(art.classList.contains('mini')||art.classList.contains('tkc'))return;
  const h=art.querySelector('.bet-h');
  if(h&&b.book)h.insertAdjacentHTML('afterbegin',`<span class="bk" style="--bk:${bkCol(b.book)}" title="${esc(b.book)}" aria-hidden="true">${esc(bkMono(b.book))}</span>`);
  const kb=h?.querySelector('[data-menu]');kb?.insertAdjacentHTML('beforebegin',`<button class="ib flipb" type="button" data-flip aria-label="Voir le verso du ticket">${M.ic('flip')}</button>`);
@@ -172,7 +172,8 @@ document.addEventListener('click',e=>{
  if(art.classList.contains('flipped')){e.stopImmediatePropagation();return}
  if(art.classList.contains('swiped')){e.stopImmediatePropagation();closeSwipe();return}
  e.stopImmediatePropagation();
- if(art.classList.contains('mini')){B.openDet(art.dataset.bet||art.dataset.combo);return}
+ if(art.matches('.tkc.combo')){B.toggleTk(art);M.haptic();return}
+ if(art.matches('.mini,.tkc')){B.openDet(art.dataset.bet||art.dataset.combo);return}
  if(dblWait&&dblWait.art===art){clearTimeout(dblWait.t);dblWait=null;toggleFlip(art);return}
  const tg=e.target;clearTimeout(dblWait?.t);
  dblWait={art,t:setTimeout(()=>{dblWait=null;if(!tg.isConnected)return;passClick=true;tg.click()},280)};
@@ -256,15 +257,17 @@ addEventListener('touchend',()=>{if(!S)return;const s=S;S=null;if(!s.on)return;
 
 /* ================= 7. Tableau de bord personnalisable ================= */
 const dash=document.querySelector('.dash');
-const WD={bal:'Solde et graphique',lim:'Limite de la semaine',profit:'Bénéfice net',roi:'ROI',pend:'Paris en cours',pn:'Nombre de paris en cours',staked:'Argent engagé',stats:'Réussite et cote moyenne',goal:'Objectif',bud:'Budget',form:'Derniers résultats',recent:'Derniers paris',cal:'Calendrier',moves:'Transactions récentes'};
+const WD={bal:'Résultat et graphique',sol:'Solde et en jeu',lim:'Limite de la semaine',profit:'Bénéfice net',roi:'ROI',pend:'Paris en cours',pn:'Nombre de paris en cours',staked:'Argent engagé',stats:'Réussite et cote moyenne',goal:'Objectif',bud:'Budget',form:'Derniers résultats',recent:'Derniers paris',cal:'Calendrier',moves:'Transactions récentes'};
 /* l'essentiel par défaut ; les autres blocs restent disponibles dans « Personnaliser » */
 const REST=[['profit','S',1],['roi','S',1],['pn','S',1],['staked','S',1],['stats','M',1],['bud','M',1],['form','M',1],['cal','M',1],['moves','M',1]];
-const DEF={phone:[['bal','L'],['lim','L'],['pend','L'],['recent','L'],['goal','L'],...REST.map(([k,s])=>[k,s==='M'?'L':s,1])],
- tablet:[['bal','L'],['lim','L'],['pend','L'],['recent','L'],['goal','L'],...REST]};
+const DEF={phone:[['bal','L'],['sol','L'],['pend','L'],['lim','L'],['goal','L'],['recent','L',1],...REST.map(([k,s])=>[k,s==='M'?'L':s,1])],
+ tablet:[['bal','L'],['sol','L'],['pend','M'],['recent','M'],['lim','M'],['goal','M'],...REST]};
 const dev=()=>innerWidth>=768?'tablet':'phone';
 let DZ=M.store('dash',{});
 /* passage à l'accueil allégé : l'ancienne disposition personnalisée est gardée dans « Dispositions » */
 if(!DZ.v2){for(const k of ['phone','tablet'])if(DZ[k]){(DZ.named||(DZ.named=[])).push({n:'Ancien accueil',dev:k,items:DZ[k]});delete DZ[k]}DZ.v2=1;M.save('dash',DZ)}
+/* passage à Mizlio : même principe, la disposition d'avant reste dans « Dispositions » */
+if(!DZ.v3){for(const k of ['phone','tablet'])if(DZ[k]){(DZ.named||(DZ.named=[])).push({n:'Avant Mizlio',dev:k,items:DZ[k]});delete DZ[k]}DZ.v3=1;M.save('dash',DZ)}
 const items=()=>{const cur=DZ[dev()]||DEF[dev()].map(([k,sz,h])=>({k,sz,h:!!h}));const ks=new Set(cur.map(i=>i.k));return[...cur.filter(i=>WD[i.k]),...DEF[dev()].filter(([k])=>!ks.has(k)).map(([k,sz])=>({k,sz,h:true}))]};
 const W={};
 function buildDash(){
@@ -276,7 +279,7 @@ function buildDash(){
  const mk=(k,el)=>{const w=document.createElement('div');w.className='wg';w.dataset.w=k;w.append(el);W[k]=w;return w};
  const cal=document.createElement('div');cal.className='card';cal.id='calCard';
  const mv=document.createElement('div');mv.className='card';mv.id='mvCard';
- [['bal',dash.querySelector('.hero')],['profit',k1],['roi',k2],['lim',$('limCard')],['pend',$('pendCard')],['pn',pn],['staked',staked],['stats',ks],['goal',$('goalCard')],['bud',$('budCard')],['form',$('formCard')],['recent',$('recentCard')],['cal',cal],['moves',mv]].forEach(([k,el])=>dash.append(mk(k,el)));
+ [['bal',dash.querySelector('.hero')],['sol',$('solCard')],['profit',k1],['roi',k2],['lim',$('limCard')],['pend',$('pendCard')],['pn',pn],['staked',staked],['stats',ks],['goal',$('goalCard')],['bud',$('budCard')],['form',$('formCard')],['recent',$('recentCard')],['cal',cal],['moves',mv]].forEach(([k,el])=>dash.append(mk(k,el)));
  kp.remove();side.remove();dash.classList.add('cz');
  for(const k in W)W[k].insertAdjacentHTML('afterbegin',`<div class="wgt" aria-label="${WD[k]}"><button type="button" class="ib hd" data-dz="drag" aria-label="Déplacer ${WD[k]}">${M.SV('M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01','i')}</button><span class="wn">${WD[k]}</span><button type="button" class="ib" data-dz="up" aria-label="Monter">${M.SV('M12 19V5M6 11l6-6 6 6','i')}</button><button type="button" class="ib" data-dz="down" aria-label="Descendre">${M.SV('M12 5v14M6 13l6 6 6-6','i')}</button><button type="button" class="sz" data-dz="size" aria-label="Taille"></button><button type="button" class="ib" data-dz="vis"></button></div>`);
  applyDash();
@@ -362,7 +365,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(
 const MVL={dep:['Dépôt','g',1],wd:['Retrait','n',-1],fb:['Freebet','b',1]};
 function renderMoves(){
  const el=$('mvCard');if(!el)return;const L=[...B.moves].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0)).slice(0,5);
- el.innerHTML=`<div class="ch"><h3>Transactions récentes</h3><a class="lnk" href="#mouvements">Tout voir${B.ic('chev')}</a></div><div class="rows">${L.length?L.map(m=>{const [l0,c,s]=MVL[m.type]||MVL.dep,l=m.adj?'Ajustement du solde':l0;return`<div class="row"><span class="ico ${c}">${s>0?B.ic('plus'):M.SV('M5 12h14','i')}</span><div class="grow"><div class="t1">${l}</div><div class="t2">${esc(m.note||'')}${m.note?' · ':''}${B.fmtD(m.date)}</div></div><div class="amt tnum ${s>0?'pos':''}">${s>0?'+':'−'}${B.money(m.amt)}</div></div>`}).join(''):'<p class="hint">Aucun dépôt ni retrait enregistré.</p>'}</div>`;
+ el.innerHTML=`<div class="ch"><h3>Transactions récentes</h3><a class="lnk" href="#mouvements">Tout voir${B.ic('chev')}</a></div><div class="rows">${L.length?L.map(m=>{const [l0,c,s]=MVL[m.type]||MVL.dep,l=m.adj?'Ajustement du solde':l0;return`<div class="row"><span class="ico ${c}">${s>0?B.ic('plus'):M.SV('M5 12h14','i')}</span><div class="grow"><div class="t1">${l}</div><div class="t2">${esc(m.note||'')}${m.note?' · ':''}${B.fmtD(m.date)}</div></div><div class="amt tnum">${s>0?'+':'−'}${B.money(m.amt)}</div></div>`}).join(''):'<p class="hint">Aucun dépôt ni retrait enregistré.</p>'}</div>`;
 }
 function renderEng(t){const el=$('kEng');if(!el)return;const pre=B.today().slice(0,7),mon=B.bets.filter(b=>b.date?.startsWith(pre)&&b.status!=='void').reduce((a,b)=>a+B.realStake(b),0);el.textContent=`${B.money(t.pend)} en jeu · ${B.money(mon)} ce mois`}
 M.on('render',t=>{autoHide();renderCal();renderMoves();renderEng(t);enhanceAll($('detDlg'));return t});

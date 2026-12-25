@@ -310,10 +310,10 @@ async function shared(){
 function shareHelp(){
  const d=M.sheet('shareDlg','Lecture par l’iPhone (Raccourci Apple)');
  const url=location.origin+location.pathname;
- d.body.innerHTML=`<p class="hint">Une page web ne peut pas utiliser directement la reconnaissance de texte d’Apple. Un <b>Raccourci</b> gratuit le fait pour elle : iOS lit la capture <b>sur ton iPhone</b> avec « Extraire le texte de l’image », puis transmet <b>uniquement le texte</b> à Bankroll, qui l’analyse et te le fait vérifier. Aucune image n’est envoyée.</p>
+ d.body.innerHTML=`<p class="hint">Une page web ne peut pas utiliser directement la reconnaissance de texte d’Apple. Un <b>Raccourci</b> gratuit le fait pour elle : iOS lit la capture <b>sur ton iPhone</b> avec « Extraire le texte de l’image », puis transmet <b>uniquement le texte</b> à Mizlio, qui l’analyse et te le fait vérifier. Aucune image n’est envoyée.</p>
  <div class="grp">Créer le raccourci (une seule fois, iOS 16 ou plus)</div>
  <ol class="steps">
-  <li>Ouvre l’app <b>Raccourcis</b>, touche <b>+</b>, nomme-le <b>Bankroll</b>.</li>
+  <li>Ouvre l’app <b>Raccourcis</b>, touche <b>+</b>, nomme-le <b>Mizlio</b>.</li>
   <li>Touche <b>ⓘ</b> puis active <b>Afficher dans la feuille de partage</b> ; types acceptés : <b>Images</b> uniquement.</li>
   <li>Ajoute <b>Extraire le texte de l’image</b> (entrée : <i>Entrée du raccourci</i>).</li>
   <li>Ajoute <b>Combiner le texte</b> avec le séparateur <b>Personnalisé</b> : <code>###</code> (utile si tu partages plusieurs captures d’un même ticket).</li>
@@ -323,13 +323,13 @@ function shareHelp(){
  <p class="hint"><code id="shUrl">${esc(url)}#share=</code></p>
  <div class="two"><button type="button" class="btn ghost" id="shCopy">Copier l’adresse</button><button type="button" class="btn pri" id="shTest">Tester avec un exemple</button></div>
  <div class="grp">Utilisation</div>
- <p class="hint">Dans Photos ou juste après une capture : <b>Partager › Bankroll</b>. Le ticket s’ouvre directement dans l’écran de vérification, avec le texte lu par iOS consultable en bas.</p>
+ <p class="hint">Dans Photos ou juste après une capture : <b>Partager › Mizlio</b>. Le ticket s’ouvre directement dans l’écran de vérification, avec le texte lu par iOS consultable en bas.</p>
  <div class="grp">Sécurité</div>
  <p class="hint">Le texte est placé après le signe <code>#</code> : il n’est jamais transmis au serveur qui héberge l’appli, il est effacé de l’adresse dès l’ouverture, limité en taille, nettoyé des caractères invisibles et traité comme du texte brut (aucun code exécuté). Les mises et les cotes restent à vérifier avant l’enregistrement.</p>
- <div class="grp">Si Bankroll est sur ton écran d’accueil</div>
- <p class="hint">iOS ouvre les liens des Raccourcis dans Safari, dont les données sont séparées de celles de l’appli installée. Dans ce cas, remplace les étapes 5 et 6 par <b>Copier dans le presse-papiers</b> (entrée : <i>Texte combiné</i>), puis ouvre Bankroll : <b>Ajouter › Coller le texte d’un ticket › Coller</b>.</p>
+ <div class="grp">Si Mizlio est sur ton écran d’accueil</div>
+ <p class="hint">iOS ouvre les liens des Raccourcis dans Safari, dont les données sont séparées de celles de l’appli installée. Dans ce cas, remplace les étapes 5 et 6 par <b>Copier dans le presse-papiers</b> (entrée : <i>Texte combiné</i>), puis ouvre Mizlio : <b>Ajouter › Coller le texte d’un ticket › Coller</b>.</p>
  <div class="grp">Android, ordinateur</div>
- <p class="hint">Une fois l’appli installée (Chrome, Edge), « Bankroll » apparaît directement dans le menu Partager pour les images, lues par le moteur intégré.</p>`;
+ <p class="hint">Une fois l’appli installée (Chrome, Edge), « Mizlio » apparaît directement dans le menu Partager pour les images, lues par le moteur intégré.</p>`;
  $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url+'#share=');B.toast('Adresse copiée')}catch{B.toast('Copie impossible : sélectionne l’adresse à la main')}};
  $('shTest').onclick=()=>{B.closeSheet(d);const ex='Betclic\nSimple\nMarseille   2,15\nRésultat (T.Rég)\nMarseille - Lyon\ndim. 22 déc. • 20:45\nMise 10,00 €\nGains potentiels 21,50 €';setTimeout(()=>toReview([B.parseTicket(ex)],null,[ex]),220)};
  M.open(d);
@@ -412,7 +412,7 @@ if(ach){const box=document.createElement('div');box.className='two acs';box.inne
  $('addFile').onclick=()=>{B.closeSheet($('addDlg'));setTimeout(()=>importUI(),220)}}
 const REG=$('setAdv');
 if(REG){const g=document.createElement('div');g.innerHTML=`<div class="grp">Aide à la saisie</div><div class="list" id="autoList">
- ${M.row('xShare','share','b','Partage depuis l’iPhone','Envoyer une capture à Bankroll')}
+ ${M.row('xShare','share','b','Partage depuis l’iPhone','Envoyer une capture à Mizlio')}
  ${M.row('xImport','sheet','g','Importer des paris','CSV, Excel, PDF')}
  ${M.row('xDict','book','w','Dictionnaire personnel','Corrections retenues par l’appli')}
  <div class="li"><span class="ico g">${SV(P.mic)}</span><div class="grow"><div class="t1">Suggestions de matchs</div><div class="t2">Quand tu écris une équipe</div></div><button class="sw" type="button" role="switch" id="ctxSw" aria-checked="${ui.ctx!==false}" aria-label="Suggestions de matchs"></button></div></div>`;

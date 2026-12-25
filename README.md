@@ -1,4 +1,7 @@
-# Bankroll — gestion de paris sportifs
+# Mizlio — gestion de paris sportifs
+
+> Anciennement « Bankroll ». L'adresse du site, la base Supabase et les clés de stockage (`bankroll.*`) gardent ce nom pour ne perdre aucune donnée.
+> Identité : variables CSS au bloc « MIZLIO » de `index.html` (thèmes Minuit et Riviera), icônes Lucide (licence ISC).
 
 Application web (un seul fichier `index.html`, sans dépendance) pour suivre sa bankroll et ses paris sportifs.
 

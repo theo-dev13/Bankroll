@@ -1,4 +1,4 @@
-/* Bankroll : lecture des captures de tickets, entièrement sur l'appareil.
+/* Mizlio : lecture des captures de tickets, entièrement sur l'appareil.
    Moteur Tesseract hébergé avec l'appli (vendor/tesseract), aucune image envoyée.
    - un seul moteur à la fois, recréé après toute erreur, délai dépassé ou annulation ;
    - délai maximal par capture ; annulation qui arrête vraiment le moteur ;

@@ -28,10 +28,10 @@ async function off(at){
 }
 function why(){
  if(B.DEMO)return'Indisponibles en mode démo';
- if(ios()&&!installed())return'Ajoute d’abord Bankroll à l’écran d’accueil : bouton Partager, puis « Sur l’écran d’accueil »';
+ if(ios()&&!installed())return'Ajoute d’abord Mizlio à l’écran d’accueil : bouton Partager, puis « Sur l’écran d’accueil »';
  if(!can())return'Ce navigateur ne gère pas les notifications';
  if(!B.auth)return'Connecte-toi à ton compte pour les activer';
- if(Notification.permission==='denied')return'Bloquées sur cet appareil : autorise Bankroll dans les réglages de notifications';
+ if(Notification.permission==='denied')return'Bloquées sur cet appareil : autorise Mizlio dans les réglages de notifications';
  return'';
 }
 let busy=false;

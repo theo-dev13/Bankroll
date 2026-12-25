@@ -1,4 +1,4 @@
-/* Bankroll Replay : rejoue l'évolution réelle de la bankroll (chargé à la demande). */
+/* Mizlio Replay : rejoue l'évolution réelle de la bankroll (chargé à la demande). */
 (()=>{
 const M=window.BRM,B=M.B,$=B.$,esc=B.esc;
 const DAY=864e5,dn=s=>Math.round(new Date(s+'T12:00').getTime()/DAY),ds=n=>B.iso(new Date(n*DAY));
@@ -23,7 +23,7 @@ function build(per){
  return{from,end,days,vals,ev,v0:vals[0]};
 }
 function open(){
- const d=M.sheet('rpDlg','Bankroll Replay',{cls:'rpS'});
+ const d=M.sheet('rpDlg','Mizlio Replay',{cls:'rpS'});
  d.body.innerHTML=`<div class="rpH"><div><div class="label" id="rpD"></div><div class="amount tnum" id="rpV"></div><div class="chg" id="rpC"></div></div></div>
  <div class="rpW"><svg id="rpG" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="Rejeu de l’évolution de la bankroll"></svg></div>
  <div class="rpBar"><button type="button" class="ib" id="rpBack" aria-label="Revenir en arrière">${M.ic('rew')}</button><button type="button" class="ib pp" id="rpPlay" aria-label="Lecture">${M.ic('play')}</button>

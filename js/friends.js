@@ -119,7 +119,7 @@ function members(){
   ${S.blocks.includes(m.user_id)?`<button type="button" class="btn sm" data-unb="${m.user_id}">Débloquer</button>`:''}</div>`).join('')}</div>
  <button type="button" class="btn full lossb" id="frLeave" style="margin-top:16px">Quitter le groupe</button>`;
  $('frCp').onclick=async()=>{try{await navigator.clipboard.writeText(link);B.toast('Lien copié')}catch{B.ask('Lien d’invitation',`<input readonly value="${esc(link)}">`,'Fermer')}};
- $('frSh')&&($('frSh').onclick=()=>navigator.share({title:'Rejoins mon groupe Bankroll',text:`Code : ${S.grp.invite_code}`,url:link}).catch(()=>{}));
+ $('frSh')&&($('frSh').onclick=()=>navigator.share({title:'Rejoins mon groupe Mizlio',text:`Code : ${S.grp.invite_code}`,url:link}).catch(()=>{}));
  $('frRg')&&($('frRg').onclick=async()=>{try{S.grp.invite_code=await rpc('bankroll_regen_code',{g:S.g});members()}catch(e){B.toast(e.message)}});
  box.onclick=async e=>{
   const r=e.target.closest('[data-role]');if(r){try{await rpc('bankroll_set_role',{g:S.g,u:r.dataset.role,r:r.dataset.r});group(S.g)}catch(err){B.toast(err.message)}return}
