@@ -23,7 +23,7 @@ const fail=e=>{D.body.innerHTML=`<div class="frE"><p>${esc(e.message||e)}</p><bu
 async function open(code){
  sheet('Espace amis');M.open(D);
  if(B.DEMO){D.body.innerHTML='<p class="hint">L’espace amis utilise ton compte en ligne : il n’est pas disponible en mode démo.</p>';return}
- if(!B.auth){D.body.innerHTML=`<div class="frE"><p>Pour rejoindre ou créer un groupe privé, connecte-toi d’abord (Réglages › Synchronisation).</p><a class="btn pri sm" href="#reglages" id="frLog">Aller aux réglages</a></div>`;$('frLog').onclick=()=>B.closeSheet(D);if(code)M.save('joinCode',code);return}
+ if(!B.auth){D.body.innerHTML=`<div class="frE"><p>Pour rejoindre ou créer un groupe privé, connecte-toi d’abord (Réglages › Mon compte).</p><a class="btn pri sm" href="#reglages/compte" id="frLog">Aller aux réglages</a></div>`;$('frLog').onclick=()=>B.closeSheet(D);if(code)M.save('joinCode',code);return}
  busy();
  try{const p=await api(`bankroll_profiles?user_id=eq.${uid()}&select=*`);S.me=p[0]||null}catch(e){return fail(e)}
  if(!S.me)return profile(code);

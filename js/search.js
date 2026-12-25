@@ -38,11 +38,11 @@ const SET=[
  ['Apparence','theme sombre clair oled couleur accent flou transparence','palette',()=>M.apUI?.()],
  ['Masquer les montants','confidentialite cacher argent','eyeoff',()=>M.togglePriv?M.togglePriv():B.toggleHide()],
  ['Confidentialité','double tap face id masquage','shield',()=>M.privUI?.()],
- ['Bankroll de départ et objectif','capital initial objectif','target',()=>{go('#reglages');setTimeout(()=>$('sStart')?.focus(),200)}],
- ['Verrouillage et Face ID','code pin securite face id touch id','lock',()=>go('#reglages')],
- ['Synchronisation','compte connexion supabase appareils cloud','sync',()=>go('#reglages')],
- ['Sauvegarde et export','export json sauvegarde restaurer donnees','file',()=>go('#reglages')],
- ['Suivi des scores en direct','live espn scores validation automatique','chart',()=>go('#reglages')]];
+ ['Bankroll de départ et objectif','capital initial objectif','target',()=>{go('#reglages/bankroll');setTimeout(()=>$('sStart')?.focus(),200)}],
+ ['Verrouillage et Face ID','code pin securite face id touch id','lock',()=>go('#reglages/compte')],
+ ['Synchronisation','compte connexion supabase appareils cloud','sync',()=>go('#reglages/compte')],
+ ['Sauvegarde et export','export json sauvegarde restaurer donnees','file',()=>go('#reglages/donnees')],
+ ['Suivi des scores en direct','live espn scores validation automatique','chart',()=>go('#reglages/scores')]];
 function index(){
  const out=[],teams=new Map(),add=(m,k,n)=>{if(!k)return;const f=fold(k);if(f.length<2)return;const o=m.get(f)||{t:k,n:0};o.n++;m.set(f,o)},comps=new Map(),books=new Map(),sel=new Map();
  for(const b of B.bets){

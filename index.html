@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-YmOwvD3YiB+6cKjAAmZjXKQ8SonzzR/+6MoZRbKJmaE=' 'sha256-s8+1zzqWfLHSgXb95s6wdbFQNyLin8g7b8ci0TWdibc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://a.espncdn.com; connect-src 'self' blob: data: https://xnywpdxrhglsdbobrkja.supabase.co; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-YmOwvD3YiB+6cKjAAmZjXKQ8SonzzR/+6MoZRbKJmaE=' 'sha256-VZqoCOkAQ18F1XQXBzQRx0CnYAaS+6hTS3i2mMhfhbs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://a.espncdn.com; connect-src 'self' blob: data: https://xnywpdxrhglsdbobrkja.supabase.co; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Bankroll</title>
 <meta name="description" content="Suivi de bankroll et de paris sportifs : tableau de bord, paris, statistiques, calculateur Kelly, dépôts et retraits.">
@@ -820,6 +820,28 @@ input:focus,select:focus,textarea:focus{border-color:var(--blueFill);outline-col
 .adv p{margin:0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.4;background:var(--card2);color:var(--ink)}
 .adv p.warn{background:var(--warnS)}.adv p.danger{background:var(--lossS)}.adv p b{font-weight:650}
 .al-mini span{white-space:normal!important}
+/* ===== listes de réglages sans icônes ===== */
+[data-p=plus] .ico,[data-p=reglages] .ico,#dmTour .ico{display:none}
+.setp>div{max-width:680px}.setp .list>a,.setp .list>.li,[data-p=plus] .list>a{min-height:56px;padding:12px 16px}
+.setp .t2:empty{display:none}.setp a.lnk{text-decoration:none;display:inline-flex;min-height:44px;align-items:center}
+/* ===== Mes paris : une journée à la fois ===== */
+#dayBar{margin:14px 0 12px}
+.wkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.wkh .ib{width:44px;height:44px;color:var(--ink)}.wkh .ib:disabled{opacity:.25}
+.wkl{border:0;background:none;font-size:15px;font-weight:650;min-height:44px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.wkl svg{width:16px;height:16px;transform:rotate(90deg);transition:transform .2s;color:var(--mut)}.wkl[aria-expanded=true] svg{transform:rotate(-90deg)}
+.wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.wkd>span{font-size:12px;color:var(--mut);font-weight:600;padding:2px 0}
+.wkd button{position:relative;border:0;background:none;min-height:46px;border-radius:14px;font-size:15px;font-weight:650;color:var(--ink);padding:0 0 8px;display:grid;place-items:center}
+.wkd button:disabled{color:var(--mut2);font-weight:500;cursor:default}
+.wkd button::after{content:"";position:absolute;bottom:8px;width:6px;height:6px;border-radius:50%;background:transparent}
+.wkd .w::after{background:var(--acc)}.wkd .l::after{background:var(--loss)}.wkd .z::after{background:var(--mut2)}
+.wkd button[aria-pressed=true]{background:var(--nuit);color:#fff}[data-theme=dark] .wkd button[aria-pressed=true]{background:var(--nuit2)}
+.dcard{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.dch{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px 10px}.dch b{font-size:15.5px;font-weight:650}.dch small{display:block;font-size:13px;color:var(--mut);font-weight:500}.dch .r{font-size:17px}
+#list .dcard .bet.mini{border:0;border-top:1px solid var(--line);border-radius:0;animation:none;padding:10px 16px}
+.dmore{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;color:var(--blue);font-weight:650;font-size:14px}
+.mr .b small{font-weight:500;font-size:12px;color:var(--mut);margin-right:4px}.mr .lv{grid-column:1/-1;margin-top:3px}
+details.late>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px;font-weight:650;font-size:14.5px}details.late>summary::-webkit-details-marker{display:none}details.late>summary svg{transform:rotate(90deg);width:16px;height:16px;color:var(--mut)}details.late[open]>summary svg{transform:rotate(-90deg)}details.late[open]>summary{margin-bottom:12px}
+.card.late{padding:14px 16px;box-shadow:none}
 </style>
 </head>
 <body>
@@ -864,7 +886,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blueFill);outline-col
  <div class="dash">
   <div class="hero">
    <div class="top">
-    <div class="lb">Solde disponible<button class="ib" type="button" data-hide aria-label="Masquer les montants"><i data-i="eye"></i></button><a href="#reglages" class="sst" data-sst hidden></a></div>
+    <div class="lb">Solde disponible<button class="ib" type="button" data-hide aria-label="Masquer les montants"><i data-i="eye"></i></button><a href="#reglages/compte" class="sst" data-sst hidden></a></div>
    </div>
    <div class="amtw"><div class="amount tnum" id="hBank" title="Toucher pour corriger">0,00 €</div><button class="ib" type="button" data-fix aria-label="Corriger mon solde"><i data-i="edit"></i></button></div>
    <div class="hpend" id="hPend" hidden></div>
@@ -880,7 +902,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blueFill);outline-col
     <div class="kpi"><div class="label">ROI</div><div class="v tnum" id="kRoi">–</div><div class="s">argent réel, paris réglés</div></div>
    </div>
    <div class="card" id="goalCard">
-    <div class="ch"><h3>Objectif</h3><a class="lnk" href="#reglages">Modifier<i data-i="chev"></i></a></div>
+    <div class="ch"><h3>Objectif</h3><a class="lnk" href="#reglages/bankroll">Modifier<i data-i="chev"></i></a></div>
     <div id="goal"></div>
    </div>
    <div class="card" id="budCard"></div>
@@ -915,7 +937,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--blueFill);outline-col
  <div class="seg big" id="segStatus" role="group" aria-label="Statut"></div>
  <div class="chips" id="pfActive" hidden></div>
  <div class="sumbar" id="sum"></div>
- <div class="card late" id="late" hidden></div>
+ <div id="dayBar" hidden></div>
+ <details class="card late" id="late" hidden></details>
  <div class="bets cols2" id="list"></div>
 </section>
 
@@ -978,7 +1001,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blueFill);outline-col
   <label class="search"><i data-i="search"></i><input id="q" type="search" placeholder="Équipe, joueur, note…" aria-label="Rechercher dans mes paris" autocomplete="off"></label>
   <label class="fld"><span>Période</span><select id="qPeriod"><option value="">Tout</option><option value="7">7 jours</option><option value="30">30 jours</option><option value="90">90 jours</option></select></label>
   <div class="fld" id="chipsF"><span>Sport</span><div class="opt" id="chips" role="group" aria-label="Sport"></div></div>
-  <div class="fld"><span>Autres statuts</span><div class="opt"><button type="button" class="chip" id="pfOther"></button></div></div>
+  <div class="fld"><span>Résultat</span><div class="opt" id="pfRes" role="group" aria-label="Résultat"></div></div>
  </div>
  <div class="sf"><div class="two"><button type="button" class="btn ghost" id="pfReset">Tout effacer</button><button type="button" class="btn pri" id="pfDone">Voir les paris</button></div></div>
 </dialog>
@@ -989,7 +1012,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blueFill);outline-col
  <div class="list">
   <a href="#mouvements"><span class="ico b"><i data-i="swap"></i></span><div class="grow"><div class="t1">Dépôts et retraits</div><div class="t2" id="plusMv">Historique des mouvements</div></div><i data-i="chev" class="chev"></i></a>
   <a href="#budget"><span class="ico w"><i data-i="target"></i></span><div class="grow"><div class="t1">Budget</div><div class="t2">Limites, alertes et pause</div></div><i data-i="chev" class="chev"></i></a>
-  <a href="#reglages"><span class="ico n"><i data-i="settings"></i></span><div class="grow"><div class="t1">Réglages</div><div class="t2">Compte, apparence, notifications, sauvegarde</div></div><i data-i="chev" class="chev"></i></a>
+  <a href="#reglages"><span class="ico n"><i data-i="settings"></i></span><div class="grow"><div class="t1">Réglages</div><div class="t2">Compte, limites, notifications, affichage</div></div><i data-i="chev" class="chev"></i></a>
  </div>
  <details class="list tools" id="toolsBox"><summary><span class="ico g"><i data-i="calc"></i></span><div class="grow"><div class="t1">Outils</div><div class="t2">Calculateur, Replay, Wrapped, amis…</div></div><i data-i="chev" class="chev"></i></summary>
   <div class="list in" id="toolsList"><a href="#calculateur"><span class="ico g"><i data-i="calc"></i></span><div class="grow"><div class="t1">Calculateur</div><div class="t2">Mise Kelly, unité, cote d'un combiné</div></div><i data-i="chev" class="chev"></i></a></div>
@@ -1084,45 +1107,53 @@ input:focus,select:focus,textarea:focus{border-color:var(--blueFill);outline-col
 </section>
 
 <!-- REGLAGES -->
-<section class="page" data-p="reglages" hidden>
- <header class="ph"><div class="t"><a class="ib back mob" href="#plus" aria-label="Retour"><i data-i="back"></i></a><h1>Réglages</h1></div></header>
- <div class="cols">
-  <div>
-   <div class="grp">Bankroll</div>
-   <div class="card stack">
-    <div class="two">
-     <label class="fld"><span>Bankroll de départ (€)</span><input id="sStart" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
-     <label class="fld"><span>Objectif (€)</span><input id="sGoal" type="text" inputmode="decimal" placeholder="Aucun" autocomplete="off"></label>
-    </div>
-    <button type="button" class="btn pri full" id="sSave">Enregistrer</button>
+<section class="page setp" data-p="reglages" hidden>
+ <header class="ph"><div class="t"><a class="ib back" href="#plus" id="setBack" aria-label="Retour"><i data-i="back"></i></a><h1 id="setT">Réglages</h1></div></header>
+ <div data-set="">
+  <div class="list"><a href="#reglages/compte"><div class="grow"><div class="t1">Mon compte</div><div class="t2" data-sum="compte"></div></div><i data-i="chev" class="chev"></i></a><a href="#reglages/bankroll"><div class="grow"><div class="t1">Bankroll et limites</div><div class="t2" data-sum="bankroll"></div></div><i data-i="chev" class="chev"></i></a><a href="#reglages/scores"><div class="grow"><div class="t1">Scores et notifications</div><div class="t2" data-sum="scores"></div></div><i data-i="chev" class="chev"></i></a><a href="#reglages/affichage"><div class="grow"><div class="t1">Affichage</div><div class="t2" data-sum="affichage"></div></div><i data-i="chev" class="chev"></i></a><a href="#reglages/donnees"><div class="grow"><div class="t1">Mes données</div><div class="t2" data-sum="donnees"></div></div><i data-i="chev" class="chev"></i></a></div>
+  <p style="margin:14px 4px"><a class="lnk" href="#reglages/avance">Réglages avancés</a></p>
+ </div>
+ <div data-set="compte" hidden>
+  <div class="card" id="syncCard"></div>
+  <p style="margin:12px 4px 0"><a href="#reglages/compte" class="sst" data-sst hidden></a></p>
+  <div id="secCard" style="margin-top:14px"></div>
+ </div>
+ <div data-set="bankroll" hidden>
+  <div class="card stack">
+   <div class="two">
+    <label class="fld"><span>Bankroll de départ (€)</span><input id="sStart" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+    <label class="fld"><span>Objectif (€)</span><input id="sGoal" type="text" inputmode="decimal" placeholder="Aucun" autocomplete="off"></label>
    </div>
-   <div class="grp">Affichage</div>
-   <div class="list">
-    <div class="li"><span class="ico n"><i data-i="sun"></i></span><div class="grow"><div class="t1">Thème</div></div><div class="seg" id="themeSeg" role="group" aria-label="Thème" style="flex:none"><button type="button" data-v="system">Auto</button><button type="button" data-v="light">Clair</button><button type="button" data-v="dark">Sombre</button></div></div>
-    <div class="li"><span class="ico g"><i data-i="chart"></i></span><div class="grow"><div class="t1">Suivi des scores en direct</div><div class="t2" id="trackInfo">Foot, NHL, NBA et tennis · résultats ESPN.</div></div><button class="sw" type="button" role="switch" id="trackSw" aria-label="Suivi des scores en direct" aria-checked="true"></button></div>
-    <div class="li"><span class="ico g"><i data-i="check"></i></span><div class="grow"><div class="t1">Valider automatiquement</div><div class="t2">Dès que le score le permet, même appli fermée si tu es connecté</div></div><button class="sw" type="button" role="switch" id="autoSw" aria-label="Valider automatiquement" aria-checked="true"></button></div>
-    <div class="li"><span class="ico w"><i data-i="bell"></i></span><div class="grow"><div class="t1">Notifications</div><div class="t2" id="pushInfo">Reçois le résultat de tes paris, même appli fermée</div></div><button class="sw" type="button" role="switch" id="pushSw" aria-label="Notifications" aria-checked="false"></button></div>
-    <div class="li" id="quietRow" hidden><span class="ico n"><i data-i="moon"></i></span><div class="grow"><div class="t1">Silence la nuit</div><div class="t2">De minuit à 8 h, puis un seul bilan le matin</div></div><button class="sw" type="button" role="switch" id="quietSw" aria-label="Silence la nuit" aria-checked="true"></button></div>
-    <div class="li"><span class="ico n"><i data-i="eyeoff"></i></span><div class="grow"><div class="t1">Masquer les montants</div><div class="t2">Les pourcentages restent visibles</div></div><button class="sw" type="button" role="switch" id="hideSw" aria-label="Masquer les montants" aria-checked="false"></button></div>
-    <div class="li"><span class="ico n"><i data-i="scan"></i></span><div class="grow"><div class="t1">Lecture des captures par IA</div><div class="t2">Plus fiable : la capture est envoyée à Gemini (Google) pour être lue. Désactivé ou indisponible : lecture sur l’appareil</div></div><button class="sw" type="button" role="switch" id="aiScan" aria-checked="true" aria-label="Lecture des captures par IA"></button></div>
-    <div class="li"><span class="ico n"><i data-i="scan"></i></span><div class="grow"><div class="t1">Lecture des captures : délai maximal</div><div class="t2">Au-delà, la lecture s’arrête et garde ce qui a déjà été lu</div></div><select id="ocrT" aria-label="Délai maximal de lecture d’une capture" class="selx"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="240">4 min</option></select></div>
-   </div>
+   <button type="button" class="btn pri full" id="sSave">Enregistrer</button>
   </div>
-  <div>
-   <div class="grp">Synchronisation</div>
-   <div class="card" id="syncCard"></div>
-   <div class="grp">Sécurité</div>
-   <div id="secCard"></div>
-   <div class="grp">Données</div>
-   <div class="list">
-    <a href="#" id="xSnap"><span class="ico b"><i data-i="clock"></i></span><div class="grow"><div class="t1">Historique des sauvegardes</div><div class="t2">Revenir à une version précédente</div></div><i data-i="chev" class="chev"></i></a>
-    <a href="#" id="xJson"><span class="ico b"><i data-i="down"></i></span><div class="grow"><div class="t1">Exporter une sauvegarde</div><div class="t2">Fichier complet (.json) pour tout restaurer</div></div></a>
-    <a href="#" id="xImp"><span class="ico w"><i data-i="upload"></i></span><div class="grow"><div class="t1">Importer une sauvegarde</div><div class="t2">Depuis un fichier .json, avec aperçu</div></div></a>
-    <a href="#" id="xCsv"><span class="ico g"><i data-i="file"></i></span><div class="grow"><div class="t1">Exporter en CSV</div><div class="t2">S’ouvre dans Excel, Numbers ou Google Sheets</div></div></a>
-   </div>
-   <input type="file" id="bkFile" accept=".json,application/json" hidden>
-   <p class="hint" style="margin:12px 4px" id="store" data-store></p><p style="margin:0 4px"><a href="#reglages" class="sst" data-sst hidden></a></p>
+  <div class="list" style="margin-top:14px"><a href="#budget"><div class="grow"><div class="t1">Mes limites et ma pause</div></div><i data-i="chev" class="chev"></i></a><a href="#mouvements"><div class="grow"><div class="t1">Dépôts et retraits</div></div><i data-i="chev" class="chev"></i></a></div>
+ </div>
+ <div data-set="scores" hidden>
+  <div class="list">
+   <div class="li"><div class="grow"><div class="t1">Suivi des scores en direct</div><div class="t2" id="trackInfo">Foot, NHL, NBA et tennis · résultats ESPN.</div></div><button class="sw" type="button" role="switch" id="trackSw" aria-label="Suivi des scores en direct" aria-checked="true"></button></div>
+   <div class="li"><div class="grow"><div class="t1">Valider automatiquement</div><div class="t2">Tes paris se règlent tout seuls quand le score le permet</div></div><button class="sw" type="button" role="switch" id="autoSw" aria-label="Valider automatiquement" aria-checked="true"></button></div>
+   <div class="li"><div class="grow"><div class="t1">Notifications</div><div class="t2" id="pushInfo">Reçois le résultat de tes paris, même appli fermée</div></div><button class="sw" type="button" role="switch" id="pushSw" aria-label="Notifications" aria-checked="false"></button></div>
+   <div class="li" id="quietRow" hidden><div class="grow"><div class="t1">Silence la nuit</div><div class="t2">De minuit à 8 h</div></div><button class="sw" type="button" role="switch" id="quietSw" aria-label="Silence la nuit" aria-checked="true"></button></div>
   </div>
+ </div>
+ <div data-set="affichage" hidden>
+  <div class="list">
+   <div class="li"><div class="grow"><div class="t1">Thème</div></div><div class="seg" id="themeSeg" role="group" aria-label="Thème" style="flex:none"><button type="button" data-v="system">Auto</button><button type="button" data-v="light">Clair</button><button type="button" data-v="dark">Sombre</button></div></div>
+   <div class="li"><div class="grow"><div class="t1">Masquer les montants</div></div><button class="sw" type="button" role="switch" id="hideSw" aria-label="Masquer les montants" aria-checked="false"></button></div>
+  </div>
+ </div>
+ <div data-set="donnees" hidden>
+  <div class="list"><a href="#" id="xJson"><div class="grow"><div class="t1">Exporter une sauvegarde</div><div class="t2">Un fichier pour tout restaurer</div></div><i data-i="chev" class="chev"></i></a><a href="#" id="xImp"><div class="grow"><div class="t1">Importer une sauvegarde</div></div><i data-i="chev" class="chev"></i></a><a href="#" id="xSnap"><div class="grow"><div class="t1">Revenir à une version précédente</div></div><i data-i="chev" class="chev"></i></a><a href="#" id="xCsv"><div class="grow"><div class="t1">Exporter pour Excel</div></div><i data-i="chev" class="chev"></i></a></div>
+  <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  <p class="hint" style="margin:12px 4px" id="store" data-store></p>
+ </div>
+ <div data-set="avance" hidden>
+  <div class="grp">Lecture des captures</div>
+  <div class="list">
+   <div class="li"><div class="grow"><div class="t1">Lecture par IA</div><div class="t2">Plus fiable : la capture est envoyée à Gemini (Google) pour être lue. Sinon, elle est lue sur l’appareil</div></div><button class="sw" type="button" role="switch" id="aiScan" aria-label="Lecture par IA" aria-checked="true"></button></div>
+   <div class="li"><div class="grow"><div class="t1">Durée maximale de lecture</div></div><select id="ocrT" aria-label="Délai maximal de lecture d’une capture" class="selx"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="240">4 min</option></select></div>
+  </div>
+  <div id="setAdv"></div>
  </div>
 </section>
 </main>
@@ -1326,7 +1357,7 @@ const SAFE=(()=>{
  return{bet,move,cfg:cfgs,all:d=>({bets:(Array.isArray(d?.bets)?d.bets:[]).map(bet).filter(Boolean),moves:(Array.isArray(d?.moves)?d.moves:[]).map(move).filter(Boolean),cfg:cfgs(d?.cfg)})};
 })();
 /* ---------- data (inchangé : clé bankroll.v1) ---------- */
-let bets=[],moves=[],cfg={start:0,goal:0},editing=null,store=null,fStat='pending',fSport='',listN=60,listK='';const PAGE_N=60;
+let bets=[],moves=[],cfg={start:0,goal:0},editing=null,store=null,fStat='pending',fSport='',listN=20,listK='';const PAGE_N=20;
 /* argent au centime, comme chez le bookmaker : le retour (mise × cote) est arrondi avant tout calcul */
 const r2=n=>{const x=Math.round((Math.abs(n)+1e-7)*100)/100;return x?n<0?-x:x:0};
 const payout=b=>b.freebet?r2(b.stake*(b.odds-1)):r2(b.stake*b.odds);
@@ -1430,7 +1461,7 @@ function syncState(busy){if(!auth||store!==local)return null;
  if(syncErr)return['err','Erreur de synchro'];
  if(busy||Object.keys(sm.pend).length)return['pend','En attente'];
  return['ok','Synchronisé'+(sm.last?' · '+hhmm(sm.last):'')]}
-function renderSync(busy){
+function renderSync(busy){if(cur==='reglages')setSums();
  window.BRN?.paint();
  const ss=syncState(busy);document.querySelectorAll('[data-sst]').forEach(e=>{e.hidden=!ss;if(ss){e.className='sst '+ss[0];e.innerHTML=`<i></i>${ss[1]}`;e.title=ss[1]}});
  const st=auth?(busy?'Synchronisation…':syncErr?'Synchronisation en attente : '+syncErr:'Synchronisé avec ton compte'+(sm.last?' · '+hhmm(sm.last):'')+'.'):'Données enregistrées sur cet appareil uniquement. Connecte-toi dans Réglages pour les retrouver sur tous tes appareils.';
@@ -1472,7 +1503,7 @@ document.addEventListener('click',async e=>{
 let recov=false;
 async function authLink(){
  const h=new URLSearchParams(location.hash.slice(1));if(!h.has('access_token')&&!h.has('error_description'))return;
- history.replaceState(null,'',location.pathname+location.search+'#reglages');
+ history.replaceState(null,'',location.pathname+location.search+'#reglages/compte');
  if(h.has('error_description')){setTimeout(()=>toast('Ce lien n’est plus valable : demande-en un nouveau'),800);return}
  try{const r=await fetch(SB+'/auth/v1/user',{headers:{apikey:SBK,Authorization:'Bearer '+h.get('access_token')}});if(!r.ok)throw 0;const u=await r.json();setSession({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,user:u});
   if(h.get('type')==='recovery')recov=true;setTimeout(()=>recov?newPass():toast('Compte confirmé, tu es connecté'),700)}catch{setTimeout(()=>toast('Ce lien n’est plus valable : demande-en un nouveau'),800)}
@@ -1541,16 +1572,21 @@ const uniq=k=>[...new Set(bets.map(b=>b[k]).filter(Boolean))].sort((a,b)=>a.loca
 const ROUTES={accueil:'Tableau de bord',paris:'Mes paris',stats:'Statistiques',plus:'Plus',calculateur:'Calculateur',mouvements:'Dépôts et retraits',reglages:'Réglages',budget:'Budget'};
 const ALIAS={tableau:'accueil',statistiques:'stats','':'accueil'};
 let cur='';
+/* réglages : le menu, puis une partie à la fois (#reglages/affichage) */
+const SETS={compte:'Mon compte',bankroll:'Bankroll et limites',scores:'Scores et notifications',affichage:'Affichage',donnees:'Mes données',avance:'Réglages avancés'};
+function setView(k){k=SETS[k]?k:'';document.querySelectorAll('[data-set]').forEach(e=>{e.hidden=e.dataset.set!==k});$('setT').textContent=k?SETS[k]:'Réglages';$('setBack').href=k?'#reglages':'#plus';if(!k)setSums();scrollTo(0,0)}
+function setSums(){const W=limUse().find(x=>x.k==='week'),S={compte:auth?.email||'Pas connecté',bankroll:W?`Limite : ${money(W.max)} par semaine`:'Aucune limite de la semaine',scores:`Scores ${ui.track?'activés':'désactivés'}`,affichage:({light:'Clair',dark:'Sombre',oled:'Sombre'})[ui.theme]||'Automatique',donnees:'Sauvegarde et export'};
+ document.querySelectorAll('[data-sum]').forEach(e=>{e.textContent=S[e.dataset.sum]||''})}
 function route(){
- let h=location.hash.slice(1);h=ALIAS[h]??h;if(!ROUTES[h])h='accueil';
- const changed=h!==cur;cur=h;
+ let[h,sub='']=location.hash.slice(1).split('/');h=ALIAS[h]??h;if(!ROUTES[h])h='accueil';
+ const changed=h!==cur;cur=h;if(h==='reglages')setView(sub);
  document.querySelectorAll('[data-p]').forEach(p=>{const on=p.dataset.p===h;p.hidden=!on;if(on&&changed){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter')}});
  document.querySelectorAll('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',false)||a.dataset.nav===h&&a.setAttribute('aria-current','page'));
  const tb=['calculateur','mouvements','reglages','plus','budget'].includes(h)?'plus':h;
  document.querySelectorAll('[data-tab]').forEach(a=>{a.removeAttribute('aria-current');if(a.dataset.tab===tb)a.setAttribute('aria-current','page')});
  document.title=(h==='accueil'?'':ROUTES[h]+' · ')+'Bankroll';
  closeMenu();
- if(h==='paris'&&changed){fStat=bets.length&&!bets.some(b=>!settled(b))?'':'pending';renderList()}
+ if(h==='paris'&&changed){fStat=bets.length&&!bets.some(b=>!settled(b))?'':'pending';fDay='9999';calOpen=false;dayOpen.clear();renderList()}
  if(h==='accueil')drawChart(changed);
  if(h==='stats')renderStats();
  if(h==='budget')renderBudget();
@@ -1676,7 +1712,7 @@ new ResizeObserver(()=>{if(cur==='accueil')drawChart(false)}).observe($('chartw'
 function filtered(){
  const q=$('q').value.trim().toLowerCase(),p=+$('qPeriod').value;
  let lim='';if(p){const d=new Date();d.setDate(d.getDate()-p);lim=iso(d)}
- return bets.filter(b=>(!fStat||(fStat==='other'?['void','cashout'].includes(b.status):b.status===fStat))&&(!fSport||b.sport===fSport)&&(!lim||b.date>=lim)&&(!q||[b.event,b.pick,b.book,b.sport,b.comp,b.note,...(b.legs||[]).flatMap(l=>[l.event,l.pick,l.comp,l.sport,mkLabel(l)])].join(' ').toLowerCase().includes(q)))
+ return bets.filter(b=>(!fStat?q||settled(b):(fStat==='other'?['void','cashout'].includes(b.status):b.status===fStat))&&(!fSport||b.sport===fSport)&&(!lim||b.date>=lim)&&(!q||[b.event,b.pick,b.book,b.sport,b.comp,b.note,...(b.legs||[]).flatMap(l=>[l.event,l.pick,l.comp,l.sport,mkLabel(l)])].join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>(b.status==='pending')-(a.status==='pending')||byDate(a,b));
 }
 const openCombos=new Set();
@@ -1697,14 +1733,27 @@ function comboCard(b){
  <button type="button" class="xp" data-xp="${id}" aria-expanded="${op}">${op?'Masquer les sélections':'Voir les sélections'}${ic('chev')}</button>
  ${op?`<div class="cl">${b.legs.map((l,i)=>legRow(b,l,i)).join('')}${b.manual?'<p class="hint" style="margin-top:8px">Résultat corrigé manuellement.</p>':''}${histHTML(b)}</div>`:''}</article>`}
 /* pari réglé : une ligne ; toucher ouvre le détail, glisser ou appui long gardent les actions */
-function miniCard(b){const c=isCombo(b),p=profit(b),id=esc(b.id),n=b.legs?.length||0;
+function miniCard(b){const c=isCombo(b),pend=!settled(b),p=profit(b),id=esc(b.id),n=b.legs?.length||0,on=c&&ui.track?b.legs.filter(l=>LIVE.link[b.id+':'+l.id]?.live).length:0;
  const a=c?`${b.bb?'Bet Builder':'Combiné'} · ${n} sélections`:b.pick||(b.market?mkLabel(b):'')||b.event,s=c?b.legs.map(l=>l.event).filter(Boolean).join(' · '):a===b.event?[b.sport,b.comp].filter(Boolean).join(' · '):b.event;
- return `<article class="bet mini${c?' combo':''}" data-${c?'combo':'bet'}="${id}"><div class="mr"><span class="a">${esc(a)}</span><b class="b tnum ${cls(p)}">${smoney(p)}</b><span class="c">${esc(s||'')}</span><span class="d tnum">${isAdj(b)?'':`${money(b.stake)} à ${dec(b.odds)}`}${b.status==='void'?' · remboursé':b.status==='cashout'?' · cash out':''}</span></div><button type="button" data-menu="${id}" tabindex="-1" aria-label="Actions"></button></article>`}
+ return `<article class="bet mini${c?' combo':''}" data-${c?'combo':'bet'}="${id}"><div class="mr"><span class="a">${esc(a)}</span>${pend?`<b class="b tnum"><small>gain</small>${money(potRet(b))}</b>`:`<b class="b tnum ${cls(p)}">${smoney(p)}</b>`}<span class="c">${esc(s||'')}</span><span class="d tnum">${isAdj(b)?'':`${money(b.stake)} à ${dec(b.odds)}`}${b.status==='void'?' · remboursé':b.status==='cashout'?' · cash out':''}</span>${pend?c?on?`<div class="lv on"><i></i>${on} match${on>1?'s':''} en cours</div>`:'':liveTag(b.id):''}</div><button type="button" data-menu="${id}" tabindex="-1" aria-label="Actions"></button></article>`}
 const dayLbl=d=>d===today()?'Aujourd’hui':d===addDays(today(),-1)?'Hier':(x=>x[0].toUpperCase()+x.slice(1))(new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',...(d.slice(0,4)!==today().slice(0,4)?{year:'numeric'}:{})}));
-/* paris en cours en premier, puis un groupe par jour ; le total du jour porte sur tous les paris réglés ce jour-là */
-function dayList(rows,all){let k='',h='';for(const b of rows){const g=settled(b)?b.date:'p';
-  if(g!==k){k=g;const D=g==='p'?0:bets.filter(x=>settled(x)&&x.date===g).reduce((a,x)=>a+profit(x),0);h+=`<div class="dayh"><span>${g==='p'?'En cours':dayLbl(g)}</span>${g!=='p'&&all?`<b class="tnum ${cls(D)}">${smoney(D)}</b>`:''}</div>`}
-  h+=settled(b)?miniCard(b):betCard(b)}return h}
+/* une carte par jour ; le résultat affiché porte sur tous les paris réglés ce jour-là */
+const nb=(n,w='pari')=>`${n} ${w}${n>1?'s':''}`,dayOpen=new Set(),DAY_N=8;
+function dayCard(k,L,all){const p=k==='p',D=p?L.reduce((a,b)=>a+realStake(b),0):L.reduce((a,b)=>a+profit(b),0),cut=all&&!dayOpen.has(k)&&L.length>DAY_N+1?DAY_N:L.length;
+ return `<section class="dcard"><div class="dch"><b>${p?'En cours':dayLbl(k)}<small>${nb(L.length)}${p?` · ${money(D)} en jeu`:''}</small></b>${p||!all?'':`<b class="r tnum ${cls(D)}">${smoney(D)}</b>`}</div>${L.slice(0,cut).map(miniCard).join('')}${cut<L.length?`<button type="button" class="dmore" data-dmore="${k}">Voir les ${L.length-cut} autres</button>`:''}</section>`}
+function dayList(rows){const G=new Map();for(const b of rows){const k=settled(b)?b.date:'p';G.has(k)?G.get(k).push(b):G.set(k,[b])}return[...G].map(([k,L])=>dayCard(k,L)).join('')}
+/* choix du jour : la semaine, ou le mois en touchant son nom ; les flèches sautent les périodes sans pari */
+let fDay='',calOpen=false;
+const dayMap=()=>{const m=new Map();for(const b of bets)if(settled(b))m.set(b.date,(m.get(b.date)||0)+profit(b));return m};
+const mondayOf=d=>{const x=new Date(d+'T12:00:00');return addDays(d,-((x.getDay()+6)%7))};
+function dayBar(){const M=dayMap(),K=[...M.keys()].sort();if(!K.length)return'';if(!M.has(fDay))fDay=K.filter(d=>d<=fDay).at(-1)||K.at(-1);
+ const per=d=>calOpen?d.slice(0,7):mondayOf(d),P=per(fDay),prev=K.filter(d=>per(d)<P).at(-1),next=K.find(d=>per(d)>P),nxt=next&&K.filter(d=>per(d)===per(next)).at(-1);
+ const s0=calOpen?mondayOf(P+'-01'):P,n=calOpen?Math.ceil((new Date(+P.slice(0,4),+P.slice(5,7),0).getDate()+(new Date(P+'-01T12:00:00').getDay()+6)%7)/7)*7:7,D=Array.from({length:n},(_,i)=>addDays(s0,i));
+ const t=new Date(fDay+'T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ return `<div class="wkh"><button type="button" class="ib" data-day="${prev||''}"${prev?'':' disabled'} aria-label="${calOpen?'Mois précédent':'Semaine précédente'}">${ic('back')}</button><button type="button" class="wkl" data-cal aria-expanded="${calOpen}">${t[0].toUpperCase()+t.slice(1)}${ic('chev')}</button><button type="button" class="ib" data-day="${nxt||''}"${nxt?'':' disabled'} aria-label="${calOpen?'Mois suivant':'Semaine suivante'}">${ic('chev')}</button></div>
+ <div class="wkd">${['L','M','M','J','V','S','D'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${D.map(d=>{if(calOpen&&d.slice(0,7)!==P)return'<i></i>';const v=M.get(d);return `<button type="button" data-day="${d}" class="${v==null?'':v>0?'w':v<0?'l':'z'}"${v==null?' disabled':''} aria-pressed="${d===fDay}" aria-label="${dayLbl(d)}${v==null?', aucun pari':', '+smoney(v)}">${+d.slice(8)}</button>`}).join('')}</div>`}
+$('dayBar').addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(e.target.closest('[data-cal]')){calOpen=!calOpen;return renderList()}if(d?.dataset.day){fDay=d.dataset.day;renderList()}});
+$('list').addEventListener('click',e=>{const m=e.target.closest('[data-dmore]');if(m){dayOpen.add(m.dataset.dmore);renderList()}});
 document.addEventListener('click',e=>{const a=e.target.closest('#list .bet.mini');if(!a||e.target.closest('button,a'))return;e.stopImmediatePropagation();openDet(a.dataset.bet||a.dataset.combo)});
 function betCard(b){if(isCombo(b))return comboCard(b);const p=profit(b),pend=b.status==='pending',id=esc(b.id);
  const meta=[b.sport,b.book,b.type&&b.type!=='Simple'?b.type:'',b.freebet?'Freebet':'',b.boost?'Cote boostée':''].filter(Boolean).map(esc).join(' · ');
@@ -1712,41 +1761,41 @@ function betCard(b){if(isCombo(b))return comboCard(b);const p=profit(b),pend=b.s
  <div class="bet-ev">${esc(b.event)}</div>${liveTag(b.id)}${b.comp||b.pick||b.market?`<div class="bet-pick">${[b.market?mkLabel(b):'',b.pick,b.comp].filter(Boolean).map(esc).join(' · ')}</div>`:''}${b.note?`<div class="bet-note">${esc(b.note)}</div>`:''}
  <div class="bet-f"><div class="kv"><span>Cote</span><b class="tnum">${isAdj(b)?'–':dec(b.odds)}</b></div><div class="kv"><span>Mise</span><b class="tnum">${money(b.stake)}</b></div><div class="kv r"><span>${pend?'Retour potentiel':'Résultat net'}</span><b class="tnum ${pend?'':cls(p)}">${pend?money(potRet(b)):smoney(p)}</b></div></div>
  ${pend?`<div class="bet-s"><span class="badge pending">En cours</span><div class="qs"><button class="btn sm win" type="button" data-a="won" data-id="${id}">${ic('check')}Gagné</button><button class="btn sm lossb" type="button" data-a="lost" data-id="${id}">${ic('x')}Perdu</button></div></div>`:''}${b.hist?.length?histHTML(b):''}</article>`}
-const plFilters=()=>[...($('q').value.trim()?[['q',`« ${$('q').value.trim()} »`]]:[]),...($('qPeriod').value?[['per',$('qPeriod').value+' jours']]:[]),...(fSport?[['sport',fSport]]:[]),...(fStat==='other'?[['other','Remboursés et cash out']]:[])];
+const plFilters=()=>[...($('q').value.trim()?[['q',`« ${$('q').value.trim()} »`]]:[]),...($('qPeriod').value?[['per',$('qPeriod').value+' jours']]:[]),...(fSport?[['sport',fSport]]:[]),...(['won','lost','other'].includes(fStat)?[['res',{won:'Gagnés',lost:'Perdus',other:'Remboursés et cash out'}[fStat]]]:[])];
 function renderList(){
  renderLate();
  const cnt={'':bets.length,pending:0,won:0,lost:0,other:0};bets.forEach(b=>{if(['void','cashout'].includes(b.status))cnt.other++;else cnt[b.status]++});
- $('segStatus').innerHTML=[['pending','En cours'],['won','Gagnés'],['lost','Perdus'],['','Tous']].map(([k,l])=>`<button type="button" data-s="${k}" aria-pressed="${k===fStat}">${l}${k==='pending'&&cnt.pending?`<small>${cnt.pending}</small>`:''}</button>`).join('');
+ $('segStatus').innerHTML=[['pending','En cours'],['','Terminés']].map(([k,l])=>`<button type="button" data-s="${k}" aria-pressed="${k?fStat==='pending':fStat!=='pending'}">${l}${k==='pending'&&cnt.pending?`<small>${cnt.pending}</small>`:''}</button>`).join('');
  const sp=uniq('sport');if(fSport&&!sp.includes(fSport))fSport='';
  $('chips').innerHTML=sp.length>1?['',...sp].map(s=>`<button type="button" class="chip" data-sp="${esc(s)}" aria-pressed="${s===fSport}">${s?esc(s):'Tous les sports'}</button>`).join(''):'';
  $('chipsF').hidden=sp.length<2;
- $('pfOther').innerHTML=`Remboursés et cash out<small>${cnt.other}</small>`;$('pfOther').setAttribute('aria-pressed',fStat==='other');
+ $('pfRes').innerHTML=[['','Tous'],['won','Gagnés'],['lost','Perdus'],['other','Remboursés et cash out']].map(([k,l])=>`<button type="button" class="chip" data-res="${k}" aria-pressed="${k===fStat||!k&&fStat==='pending'}">${l}${k?`<small>&nbsp;${cnt[k]}</small>`:''}</button>`).join('');
  const F=plFilters();
  $('pfBtn').innerHTML=`${ic('filter')}Filtres${F.length?` <b>${F.length}</b>`:''}`;$('pfBtn').hidden=!bets.length;
  $('pfActive').hidden=!F.length;$('pfActive').innerHTML=F.map(([k,l])=>`<button type="button" class="chip on" data-pun="${k}" aria-label="Retirer le filtre ${esc(l)}">${esc(l)}${ic('x')}</button>`).join('');
  const rows=filtered(),fk=[fStat,fSport,$('q').value,$('qPeriod').value].join('|');if(fk!==listK){listK=fk;listN=PAGE_N}
- // aucun pari en cours : on montre les derniers paris plutôt qu'un écran vide
- const lastOnly=fStat==='pending'&&!rows.length&&!F.length&&bets.length>0;
- const pr=rows.reduce((a,b)=>a+profit(b),0),st=rows.filter(b=>settled(b)&&b.status!=='void').reduce((a,b)=>a+realStake(b),0),eng=rows.reduce((a,b)=>a+(settled(b)?0:realStake(b)),0);
- $('parisSub').textContent=bets.length?`${bets.length} pari${bets.length>1?'s':''} enregistré${bets.length>1?'s':''}`:'';
- $('sum').innerHTML=!bets.length||lastOnly?'':fStat==='pending'?`<span><b class="tnum">${money(eng)}</b> en jeu sur <b>${rows.length}</b> pari${rows.length>1?'s':''}</span>`:`<span><b>${rows.length}</b> pari${rows.length>1?'s':''}</span><span>Bénéfice <b class="${cls(pr)}">${smoney(pr)}</b></span><span>ROI <b class="${cls(pr)}">${st?dec(pr/st*100,1):'0'} %</b></span>`;
+ // sans filtre, « Terminés » montre une seule journée, choisie dans la barre des jours
+ const byDay=!fStat&&!F.length&&rows.length>0;$('dayBar').hidden=!byDay;$('dayBar').innerHTML=byDay?dayBar():'';
+ const pr=rows.reduce((a,b)=>a+profit(b),0),st=rows.filter(b=>settled(b)&&b.status!=='void').reduce((a,b)=>a+realStake(b),0);
+ $('parisSub').textContent='';
+ $('sum').innerHTML=!F.length||fStat==='pending'||!rows.length?'':`<span>${nb(rows.length)}</span><span>Résultat <b class="${cls(pr)}">${smoney(pr)}</b></span>${st?`<span>soit <b class="${cls(pr)}">${dec(pr/st*100,1)} %</b> des mises</span>`:''}`;
  $('list').innerHTML=!bets.length?`<div class="card" style="grid-column:1/-1">${emptyState('ticket','Aucun pari pour l’instant','Chaque pari ajouté ici alimente ton tableau de bord et tes statistiques.',true)}</div>`
- :lastOnly?`<div class="lasth" style="grid-column:1/-1"><p class="hint">Aucun pari en cours. Voici les derniers.</p></div>${dayList([...bets].sort(byDate).slice(0,10),1)}<button type="button" class="btn ghost more" data-goto-all style="grid-column:1/-1">Voir tous mes paris</button>`
- :rows.length?(fStat==='pending'?rows.slice(0,listN).map(betCard).join(''):dayList(rows.slice(0,listN),!fStat&&!F.length))+(rows.length>listN?`<button type="button" class="btn more" id="listMore" style="grid-column:1/-1">Afficher ${Math.min(PAGE_N,rows.length-listN)} paris de plus<small>&nbsp;· ${rows.length-listN} restants</small></button>`:''):`<div class="card" style="grid-column:1/-1">${emptyState('search','Aucun résultat',F.length?'Aucun pari ne correspond à ces filtres.':'Aucun pari dans cette liste.')}</div>`;
+ :byDay?dayCard(fDay,rows.filter(b=>b.date===fDay),1)
+ :rows.length?dayList(rows.slice(0,listN))+(rows.length>listN?`<button type="button" class="btn ghost more" id="listMore" style="grid-column:1/-1">Afficher la suite<small>&nbsp;· ${rows.length-listN} restants</small></button>`:'')
+ :`<div class="card" style="grid-column:1/-1">${emptyState('search',fStat==='pending'&&!F.length?'Aucun pari en cours':'Aucun résultat',F.length?'Aucun pari ne correspond à ces filtres.':fStat==='pending'?'Tes prochains paris s’afficheront ici.':'Aucun pari terminé.')}</div>`;
 }
 $('pfBtn').onclick=()=>openSheet($('pfDlg'));
 $('pfClose').onclick=$('pfDone').onclick=()=>closeSheet($('pfDlg'));
-const pfClear=k=>{if(!k||k==='q')$('q').value='';if(!k||k==='per')$('qPeriod').value='';if(!k||k==='sport')fSport='';if((!k||k==='other')&&fStat==='other')fStat='';renderList()};
+const pfClear=k=>{if(!k||k==='q')$('q').value='';if(!k||k==='per')$('qPeriod').value='';if(!k||k==='sport')fSport='';if((!k||k==='res')&&fStat!=='pending')fStat='';renderList()};
 $('pfReset').onclick=()=>pfClear();
-$('pfOther').onclick=()=>{fStat=fStat==='other'?'':'other';renderList()};
+$('pfRes').addEventListener('click',e=>{const b=e.target.closest('[data-res]');if(b){fStat=b.dataset.res;renderList()}});
 $('pfActive').addEventListener('click',e=>{const b=e.target.closest('[data-pun]');if(b)pfClear(b.dataset.pun)});
 $('list').addEventListener('click',e=>{if(e.target.closest('#listMore')){listN+=PAGE_N;renderList()}});
-if('IntersectionObserver'in window){const lio=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting)x.target.click()},{rootMargin:'600px'});new MutationObserver(()=>{const m=$('listMore');if(m&&!m.dataset.io){m.dataset.io=1;lio.observe(m)}}).observe($('list'),{childList:true})}
-$('segStatus').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;fStat=b.dataset.s;renderList()});
+$('segStatus').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;fStat=b.dataset.s;fDay='9999';dayOpen.clear();renderList()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;fSport=b.dataset.sp;renderList()});
 ['q','qPeriod'].forEach(i=>$(i).addEventListener('input',renderList));
 /* la page s'ouvre sur « En cours » ; ces liens choisissent l'onglet après l'ouverture */
-document.addEventListener('click',e=>{const p=e.target.closest('[data-goto-pending]'),a=e.target.closest('[data-goto-all]');if(!p&&!a)return;setTimeout(()=>{fStat=p?'pending':'';fSport='';$('q').value='';$('qPeriod').value='';renderList();if(a&&cur==='paris')scrollTo(0,0)},cur==='paris'?0:60)});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-goto-pending]'),a=e.target.closest('[data-goto-all]');if(!p&&!a)return;setTimeout(()=>{fDay='9999';fStat=p?'pending':'';fSport='';$('q').value='';$('qPeriod').value='';renderList();if(a&&cur==='paris')scrollTo(0,0)},cur==='paris'?0:60)});
 
 /* ---------- menu à trois points ---------- */
 const menu=$('menu');
@@ -2174,7 +2223,7 @@ function lateItems(){const n=Date.now(),t=today();return BRS.openItems(bets,addD
 function renderLate(){
  const el=$('late');if(!el)return;const L=fStat==='pending'&&!fSport&&!$('q').value.trim()?lateItems():[];
  el.hidden=!L.length;if(!L.length){el.innerHTML='';return}
- el.innerHTML=`<div class="ch"><h3>À régler</h3><span class="label">${L.length}</span></div><p class="hint">Le match est fini, mais le résultat reste à confirmer.</p>`+L.slice(0,12).map(({it,why})=>{
+ el.innerHTML=`<summary>${nb(L.length,'résultat')} à confirmer${ic('chev')}</summary>`+L.slice(0,12).map(({it,why})=>{
   const o=it.l||it.b,id=esc(it.b.id),at=st=>it.l?`data-ls="${st}" data-b="${id}" data-l="${esc(it.l.id)}"`:`data-a="${st}" data-id="${id}"`;
   return`<div class="row"><div class="grow"><div class="t1">${esc(o.pick||mkLabel(o)||it.event)}</div><div class="t2">${esc(it.event)}${it.l?' · combiné':''} · ${fmtD((it.dt||it.b.date).slice(0,10))}</div><div class="t2">${esc(why)}</div></div><div class="qs"><button class="ib ok" type="button" ${at('won')} aria-label="Gagné">${ic('check')}</button><button class="ib ko" type="button" ${at('lost')} aria-label="Perdu">${ic('x')}</button><button class="ib" type="button" ${at('void')} aria-label="Remboursé">${ic('undo')}</button></div></div>`}).join('')+(L.length>12?`<p class="hint" style="margin-top:8px">Et ${L.length-12} autres.</p>`:'')}
 /* affichage du score en direct */

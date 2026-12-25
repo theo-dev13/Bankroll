@@ -410,13 +410,13 @@ const ach=document.querySelector('#addDlg [data-step="choose"] .acs');
 if(ach){const box=document.createElement('div');box.className='two acs';box.innerHTML=`<button type="button" class="ac" id="addVoice">${SV(P.mic)}Dicter un pari</button><button type="button" class="ac" id="addFile">${SV(P.sheet)}Importer un fichier</button>`;ach.after(box);
  $('addVoice').onclick=()=>{B.closeSheet($('addDlg'));setTimeout(voiceUI,220)};
  $('addFile').onclick=()=>{B.closeSheet($('addDlg'));setTimeout(()=>importUI(),220)}}
-const REG=document.querySelector('[data-p="reglages"] .cols > div:last-child');
-if(REG){const g=document.createElement('div');g.innerHTML=`<div class="grp">Automatisation</div><div class="list" id="autoList">
- ${M.row('xShare','share','b','Partage depuis l’iPhone','Raccourci Apple : capture → Partager → Bankroll')}
- ${M.row('xImport','sheet','g','Importer des paris','CSV, Excel, PDF, captures, historique de bookmaker')}
- ${M.row('xDict','book','w','Dictionnaire personnel','Corrections mémorisées des lectures de tickets')}
- <div class="li"><span class="ico g">${SV(P.mic)}</span><div class="grow"><div class="t1">Suggestions de matchs</div><div class="t2">Pendant la saisie d’une équipe · football</div></div><button class="sw" type="button" role="switch" id="ctxSw" aria-checked="${ui.ctx!==false}" aria-label="Suggestions de matchs"></button></div></div>`;
- const dg=[...REG.querySelectorAll('.grp')].find(x=>/Données/.test(x.textContent));REG.insertBefore(g,dg||null);
+const REG=$('setAdv');
+if(REG){const g=document.createElement('div');g.innerHTML=`<div class="grp">Aide à la saisie</div><div class="list" id="autoList">
+ ${M.row('xShare','share','b','Partage depuis l’iPhone','Envoyer une capture à Bankroll')}
+ ${M.row('xImport','sheet','g','Importer des paris','CSV, Excel, PDF')}
+ ${M.row('xDict','book','w','Dictionnaire personnel','Corrections retenues par l’appli')}
+ <div class="li"><span class="ico g">${SV(P.mic)}</span><div class="grow"><div class="t1">Suggestions de matchs</div><div class="t2">Quand tu écris une équipe</div></div><button class="sw" type="button" role="switch" id="ctxSw" aria-checked="${ui.ctx!==false}" aria-label="Suggestions de matchs"></button></div></div>`;
+ REG.append(g);
  $('xShare').onclick=e=>{e.preventDefault();shareHelp()};$('xImport').onclick=e=>{e.preventDefault();importUI()};$('xDict').onclick=e=>{e.preventDefault();dictUI()};
  $('ctxSw').onclick=e=>{ui.ctx=ui.ctx===false;B.saveUi();e.currentTarget.setAttribute('aria-checked',ui.ctx!==false)}}
 M.dictUI=dictUI;M.voiceUI=voiceUI;M.shareHelp=shareHelp;
