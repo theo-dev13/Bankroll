@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-sU0Y2JQJAzWcmV5GQfTupQgJDryqzaBBODG2hCvg+CA=' 'sha256-q4kykGgGyU7btVtNQw/6VPuyIDuKi3wrZJnGE0TqoRU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://a.espncdn.com; connect-src 'self' blob: data: https://xnywpdxrhglsdbobrkja.supabase.co; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-sU0Y2JQJAzWcmV5GQfTupQgJDryqzaBBODG2hCvg+CA=' 'sha256-AEunqvRdY25z99QhriRAuylGZJMtbO6st0exvYhzOVc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://a.espncdn.com; connect-src 'self' blob: data: https://xnywpdxrhglsdbobrkja.supabase.co; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Mizlio</title>
 <meta name="description" content="Suivi de bankroll et de paris sportifs : tableau de bord, tickets, statistiques, calculateur Kelly, dépôts et retraits.">
@@ -1044,7 +1044,7 @@ details.card>summary{list-style:none;display:flex;align-items:center;justify-con
    <div class="hsub" id="hChg"></div>
    <div class="htot" id="hTot" hidden></div>
    <div class="chartw" id="chartw"><svg id="chart" role="img" aria-label="Résultat cumulé de tes tickets réglés"></svg></div>
-   <div class="periods" id="periods" role="group" aria-label="Période"><button type="button" data-per="7" aria-pressed="false">7J</button><button type="button" data-per="30" aria-pressed="false">1M</button><button type="button" data-per="90" aria-pressed="false">3M</button><button type="button" data-per="182" aria-pressed="false">6M</button><button type="button" data-per="365" aria-pressed="false">1A</button><button type="button" data-per="0" aria-pressed="false">MAX</button><button type="button" data-per="c" aria-pressed="false" aria-label="Période personnalisée"><i data-i="cal"></i></button></div>
+   <div class="periods" id="periods" role="group" aria-label="Période"><button type="button" data-per="1" aria-pressed="false">Jour</button><button type="button" data-per="7" aria-pressed="false">7J</button><button type="button" data-per="30" aria-pressed="false">1M</button><button type="button" data-per="90" aria-pressed="false">3M</button><button type="button" data-per="182" aria-pressed="false">6M</button><button type="button" data-per="365" aria-pressed="false">1A</button><button type="button" data-per="0" aria-pressed="false">MAX</button><button type="button" data-per="c" aria-pressed="false" aria-label="Période personnalisée"><i data-i="cal"></i></button></div>
   </div>
   <div class="card sol2" id="solCard">
    <div><span class="label">Solde disponible</span><b class="tnum" id="hBank" role="button" tabindex="0" title="Toucher pour corriger">0,00 €</b><small id="hBankS"></small></div>
@@ -1802,9 +1802,9 @@ function emptyState(icon,title,text,btn){return `<div class="empty"><span class=
 
 /* ---------- chart ---------- */
 /* courbe de l'accueil : résultat cumulé des paris, un point par pari, sans les dépôts ni les retraits */
-const PER=[[7,'7 derniers jours'],[30,'1 mois'],[90,'3 mois'],[182,'6 mois'],[365,'1 an'],[0,'depuis le début']];
+const PER=[[1,'aujourd’hui'],[7,'7 derniers jours'],[30,'1 mois'],[90,'3 mois'],[182,'6 mois'],[365,'1 an'],[0,'depuis le début']];
 let CH=null;
-const perR=()=>ui.per==='c'?[ui.pf||'',ui.pt||'9999']:[+ui.per?addDays(today(),1-ui.per):'','9999'],perLbl=()=>ui.per==='c'?`du ${fmtD(ui.pf)} au ${fmtD(ui.pt)}`:(PER.find(([d])=>d===+ui.per)||PER[5])[1];
+const perR=()=>ui.per==='c'?[ui.pf||'',ui.pt||'9999']:[+ui.per?addDays(today(),1-ui.per):'','9999'],perLbl=()=>ui.per==='c'?`du ${fmtD(ui.pf)} au ${fmtD(ui.pt)}`:(PER.find(([d])=>d===+ui.per)||PER.at(-1))[1];
 const perBets=()=>{const[a,z]=perR();return bets.filter(b=>settled(b)&&b.date>=a&&b.date<=z)};
 function profitPts(){
  const L=perBets().sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0));
@@ -1825,7 +1825,7 @@ function drawChart(anim){
  $('periods').querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===String(ui.per)));
  heroNow(anim);
  w.querySelector('.empty')?.remove();w.querySelector('.tip')?.remove();
- if(!pts.length){svg.innerHTML='';CH=null;const any=bets.some(settled),e=document.createElement('div');e.className='empty';e.innerHTML=`<div><b style="display:block;margin-bottom:4px">${any?'Aucun ticket réglé sur cette période':'Ta courbe démarre ici'}</b><p style="margin:0">${any?'Choisis une période plus longue.':'Elle se dessine dès ton premier ticket réglé.'}</p></div>`;w.append(e);return}
+ if(!pts.length){svg.innerHTML='';CH=null;const any=bets.some(settled),e=document.createElement('div');e.className='empty';e.innerHTML=`<div><b style="display:block;margin-bottom:4px">${any?(+ui.per===1?'Aucun ticket réglé aujourd’hui':'Aucun ticket réglé sur cette période'):'Ta courbe démarre ici'}</b><p style="margin:0">${any?(+ui.per===1?'La courbe du jour se dessinera au premier résultat.':'Choisis une période plus longue.'):'Elle se dessine dès ton premier ticket réglé.'}</p></div>`;w.append(e);return}
  CH={pts,XY:[]};if(!W)return;
  const P={l:16,r:18,t:18,b:26},vs=pts.map(p=>p.v),mx=Math.max(...vs),mn=Math.min(...vs),rg=Math.max(mx-mn,1),hi=mx+rg*.06,lo=mn-rg*.08,n=pts.length;
  const X=i=>P.l+(W-P.l-P.r)*i/(n-1),Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b),y0=Y(0),XY=pts.map((p,i)=>[X(i),Y(p.v)]);
@@ -2489,12 +2489,12 @@ async function aiRead(file,i,run,set){
  const P=await BROCR.prepare(file);if(run!==ADD.run){URL.revokeObjectURL(P.orig);return null}
  const th=$('busyList').querySelector(`[data-bi="${i}"] .bth`);if(th)th.innerHTML=`<img src="${P.thumb}" alt="">`;
  set(i,'Lecture par IA…',.25);
- const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60e3);let r,j={};
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),32e3);let r,j={};
  try{r=await fetch(SCAN_URL,{method:'POST',signal:ac.signal,headers:{apikey:SBK,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify({image:P.jpeg,mime:'image/jpeg',today:today()})});j=await r.json().catch(()=>({}))}
  catch(e){URL.revokeObjectURL(P.orig);throw Object.assign(new Error(e.name==='AbortError'?'délai dépassé':'pas de connexion'),{code:'net'})}
  finally{clearTimeout(to)}
  if(!r.ok){URL.revokeObjectURL(P.orig);const code=j.error==='nokey'||j.error==='key'||j.error==='auth'?j.error:r.status===429?'quota':'srv';
-  throw Object.assign(new Error(code==='nokey'?'clé Gemini pas encore configurée':code==='key'?'clé Gemini refusée':code==='auth'?'connecte-toi':code==='quota'?'limite gratuite du jour atteinte':'erreur '+r.status),{code})}
+  throw Object.assign(new Error(code==='nokey'?'clé Gemini pas encore configurée':code==='key'?'clé Gemini refusée':code==='auth'?'connecte-toi':code==='quota'?'limite gratuite du jour atteinte':'l’IA n’a pas répondu'),{code})}
  const L=Array.isArray(j.tickets)?j.tickets:[];
  if(!L.length){const T=parseTicket('');T.notTicket=true;set(i,'Aucun ticket reconnu',1);return[{T,cap:i,pos:0,n:1,thumbs:[P.thumb],origs:[P.orig]}]}
  set(i,`${L.length} ticket${L.length>1?'s':''} lu${L.length>1?'s':''} par IA`,1);

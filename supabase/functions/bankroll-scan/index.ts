@@ -58,9 +58,12 @@ Pour chaque ticket :
   - kickoff : date et heure du match (« Aujourd'hui 17:30 » → "${today}T17:30", « Sam. 19/12 18:00 » → année en cours, "2026-12-19T18:00"), sinon "".
 Les nombres utilisent un point décimal (« 2,83 » → 2.83). Si l'image ne montre aucun ticket de pari, renvoie {"tickets": []}.`;
 
-async function callGemini(key: string, model: string, b64: string, mime: string, today: string) {
+// un modèle qui ne répond pas ne bloque plus la lecture : on passe au suivant, et l'appli lit elle-même au-delà de TOTAL_MS
+const TOTAL_MS = 28_000, FIRST_MS = 16_000, MIN_MS = 4_000;
+async function callGemini(key: string, model: string, b64: string, mime: string, today: string, ms: number) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
+    signal: AbortSignal.timeout(ms),
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: prompt(today) }] }],
@@ -97,10 +100,14 @@ Deno.serve(async (req) => {
   const q = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/bankroll_scan_take`, { method: 'POST', headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY')!, Authorization: req.headers.get('authorization')!, 'Content-Type': 'application/json' }, body: '{}' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (q !== true) return json({ error: 'quota', message: 'Limite de lectures du jour atteinte.' }, 429);
   let last: any = null;
+  const t0 = Date.now();
   for (const m of MODELS) {
-    try { return json({ tickets: await callGemini(key, m, b64, mime, today), model: m }); }
+    const left = TOTAL_MS - (Date.now() - t0);
+    if (left < MIN_MS) break;
+    try { return json({ tickets: await callGemini(key, m, b64, mime, today, Math.min(FIRST_MS, left)), model: m }); }
     catch (e: any) {
       last = e;
+      if (e?.name === 'TimeoutError' || e?.name === 'AbortError') { last = Object.assign(new Error('délai dépassé'), { status: 504 }); continue; }
       // modèle inconnu ou quota de ce modèle épuisé : on essaie le suivant ; clé invalide : inutile d'insister
       if (e?.status === 400 && /API key|API_KEY/i.test(e.message)) break;
       if (e?.status === 403) break;

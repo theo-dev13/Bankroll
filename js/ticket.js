@@ -94,7 +94,7 @@ function joinTeams(R){const ok=r=>r&&/^[\p{L}][\p{L}.'’ -]{1,24}$/u.test(r.t),
   else if((m=r.t.match(new RegExp('^'+mid+'\\s+(\\p{L}.*)$','u')))&&a.x1<=r.x0&&b.x1<=r.x0)R.splice(i-1,3,{...r,t:`${a.t} ${b.t} ${m[1]} ${m[2]}`})}
  return R}
 function parseTicket(src,opt={}){
- const rows=joinTeams((typeof src==='string'?src.split(/\r?\n/).map(t=>({t,cf:100})):src).map(r=>({cf:r.cf??100,y:r.y,h:r.h,x0:r.x0,x1:r.x1,t:String(r.t||'').replace(/[|«»“”"]/g,' ').replace(/(\d)\s*,\s+(\d{2})\b/g,'$1,$2').replace(/\s[_;~]+(?=\s)/g,'').replace(/^[^\p{L}\d(+]{1,3}\s+/u,'').replace(/(\d)\/(\d{2})(?=\s*€)/g,'$1,$2').replace(/^([+-])\s*de\s*(\d)/i,'$1 de $2').replace(/^[@®©Œ°*•·]\s*/,'').replace(/\s+[x×✕X]$/,'').replace(/\(\s*t(?:ps|emps)?\.?\s*r[ée]g\w*\.?\s*\)/gi,'(t. rég)').replace(/\s+(?:(?!\([BP]\))[([{]\S{0,2}[\])}]|[@©®])$/u,'').replace(/\blat[êe]te\b/i,'la tête').replace(/\bfois\s?ou\s?\+/i,'fois ou +').replace(/\s+/g,' ').trim()})).filter(r=>r.t));
+ const rows=joinTeams((typeof src==='string'?src.split(/\r?\n/).map(t=>({t,cf:100})):src).map(r=>({cf:r.cf??100,y:r.y,h:r.h,x0:r.x0,x1:r.x1,t:String(r.t||'').replace(/[|«»“”"]/g,' ').replace(/(\d)\s*,\s+(\d{2})\b/g,'$1,$2').replace(/\s[_;~]+(?=\s)/g,'').replace(/^[^\p{L}\d(+]{1,3}\s+/u,'').replace(/(\d)\/(\d{2})(?=\s*€)/g,'$1,$2').replace(/^([+-])\s*de\s*(\d)/i,'$1 de $2').replace(/^[@®©Œ°*•·]\s*/,'').replace(/\s+[x×✕X]$/,'').replace(/\(\s*t(?:ps|emps)?\.?\s*r[ée]g\w*\.?\s*\)/gi,'(t. rég)').replace(/\s+(?:(?!\((?:[BP]|\d{1,2})\))[([{]\S{0,2}[\])}]|[@©®])$/u,'').replace(/\blat[êe]te\b/i,'la tête').replace(/\bfois\s?ou\s?\+/i,'fois ou +').replace(/\s+/g,' ').trim()})).filter(r=>r.t));
  const all=rows.map(r=>r.t).join('\n');
  const T={book:'',type:'',declN:0,status:'',stake:0,total:0,gains:[],free:false,boost:false,placed:'',legs:[],notes:[],cf:{}};
  const PAR=all.match(/\bparier\s+(\d{1,5}(?:[,.]\d{2})?)\s*€/i);
@@ -120,6 +120,10 @@ function parseTicket(src,opt={}){
   if(PAR&&T.kind==='draft'&&l.replace(/[^\d,.]/g,'')===PAR[1]&&!/\p{L}{2}/u.test(l))continue;
   if(T.kind!=='draft'&&tok.some(k=>k.t==='O')&&(T.stake||T.gains.length)&&/^(?:pari\s+)?(simple|combin[ée])(?=[\s(]|$)/i.test(l)){T.notes.push('Le début d’un autre ticket apparaît en bas de la capture : il est ignoré.');break}
   if(pend){const v=amtList(l);if(v.length&&l.replace(/[\d\s\u202f,.€]|eur|\be\b/gi,'').length<4){for(const x of v){const k=pend.shift();if(k)setMoney(T,k,x,cf,l)}if(!pend.length)pend=null;continue}}
+  // « avec MULTIBOOST 86,27 € » sous les gains barrés : c'est le gain réel
+  if(T.gains.length&&(m=l.match(/^avec\b[^\d€]{0,24}(\d[\d\s]*[,.]\d{2})\s*€?\s*$/i))&&pNum(m[1])>=Math.max(...T.gains.map(g=>g.v))){T.gains.push({v:pNum(m[1]),cf,boost:true});continue}
+  // rangée de petites horloges sous « Combiné (7) », lue comme une suite de O
+  if(!tok.length&&T.declN&&/^[O0QDCGe©®@()\s\d.]{3,}$/.test(l)&&/[O0QDC]{3}/.test(l)&&!/\d[,.]\d{2}/.test(l))continue;
   const lab=moneyLine(l);if(lab){if(lab.pend){pend=(pend||[]).concat(lab.pend);continue}pend=null;lab.set.forEach(([k,v,ln])=>setMoney(T,k,v,cf,ln));if(lab.free)T.free=true;continue}
   if(m=l.match(/plac[ée]\s+le\s+(.*)$/i)){const w=parseWhen(m[1],false);if(w){T.placed=w;T.cf.placed=cf>=80?'ok':'warn'}continue}
   if(m=l.match(/^(?:pari\s+)?(simple|combin[ée]|bet ?builder|cr[ée]ateur de paris)(?=[\s(]|$)\s*(?:\(?\s*(\d+)\s*\)?)?(.*)$/i)){if(!/\s(combin|syst)/i.test(l.replace(/^pari\s+/i,''))&&m[3].length<30){const k=m[1].toLowerCase();

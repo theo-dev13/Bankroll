@@ -1,5 +1,5 @@
 /* Mizlio : appli hors ligne. Le cache ne contient que les fichiers de l'appli, jamais tes données ni tes identifiants. */
-const V='bankroll-v30',EXT='bankroll-fonts',OCRC='bankroll-ocr-5.1.1';
+const V='bankroll-v31',EXT='bankroll-fonts',OCRC='bankroll-ocr-5.1.1';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./js/app.js','./js/scores.js','./js/notifs.js','./js/ticket.js','./js/ocr.js','./js/auto.js','./js/premium.js','./js/search.js','./js/solde.js','./js/replay.js','./js/wrapped.js','./js/demo.js','./js/friends.js','./css/app.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('bankroll-')&&k!==V&&k!==EXT&&k!==OCRC&&k!=='bankroll-share').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
